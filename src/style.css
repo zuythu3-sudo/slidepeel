@@ -52,7 +52,6 @@ a,
 .brand,
 .tools,
 nav,
-.import,
 .switch,
 #notes,
 #notes p,
@@ -154,6 +153,21 @@ h1 {
   margin-top: 11px;
   color: var(--mute);
   font-size: 16px;
+}
+.import {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 8px;
+}
+.manual {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #45495a;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 24px;
 }
 .primary {
   background: var(--violet);

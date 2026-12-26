@@ -31,7 +31,13 @@ function changed() {
   current().dateExample = false
   lastExport = null
   updateResult()
-  $('subtitle').textContent = t('subtitle')
+  updateSubtitle()
+}
+
+function updateSubtitle() {
+  const page = current()
+  const manual = page.manualImport && !page.boxes.length
+  $('subtitle').textContent = t(page.dateExample ? 'dateIntro' : manual ? 'manualIntro' : 'subtitle')
 }
 
 function notice(key) {
@@ -69,7 +75,9 @@ function hint() {
   const key = drawing
     ? 'marking'
     : !box
-      ? 'none'
+      ? current().manualImport
+        ? 'startDrawing'
+        : 'none'
       : !box.enabled
         ? 'muted'
         : box.complex
@@ -121,7 +129,7 @@ function renderLayers() {
   $('toggle').textContent = t(n === page.boxes.length ? 'selectNone' : 'selectAll')
   if (!page.boxes.length) {
     const p = document.createElement('p')
-    p.textContent = t('none')
+    p.textContent = t(page.manualImport ? 'skipped' : 'none')
     $('lines').append(p)
   }
   page.boxes.forEach((box, i) => {
@@ -179,7 +187,8 @@ function setMode(mode) {
 function switchPage(n) {
   index = n
   const page = current()
-  $('subtitle').textContent = t(page.dateExample ? 'dateIntro' : 'subtitle')
+  updateSubtitle()
+  $('scan').querySelector('span').textContent = t(page.manualImport ? 'scanPage' : 'scan')
   $('sample').hidden = !page.sample
   $('pageName').textContent = page.name
   $('size').textContent = page.width + ' × ' + page.height
@@ -188,6 +197,7 @@ function switchPage(n) {
   $('paper').style.setProperty('--limit', (650 * page.width) / page.height + 'px')
   for (const [i, node] of Array.from($('filmstrip').children).entries()) pressed(node, i === index)
   renderLayers()
+  if (page.manualImport && !page.boxes.length) setMode('draw')
 }
 
 function show(slides) {
@@ -371,19 +381,22 @@ async function openFiles(files) {
     }
     if (!queue.length || queue.length > 10) return notice('limit')
     const slides = []
+    const manualImport = $('manual').checked
     let failed = false
     for (const { blob, name } of queue) {
       error = 'badImage'
       const canvas = await readImage(blob)
       let regions = []
-      if (!failed) {
+      if (!manualImport && !failed) {
         try {
           regions = await scanCanvas(canvas, slides.length, queue.length)
         } catch {
           failed = true
         }
       }
-      slides.push(makePage(canvas, name, regions))
+      const page = makePage(canvas, name, regions)
+      page.manualImport = manualImport
+      slides.push(page)
     }
     show(slides)
     if (failed) notice('fail')

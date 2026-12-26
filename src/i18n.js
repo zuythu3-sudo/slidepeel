@@ -29,6 +29,20 @@ const copy = {
     '粘贴截图，点选要改的文字，导出后可在 PowerPoint 里继续编辑。',
   ],
   open: ['Open files', '打开文件'],
+  manual: ['Skip OCR on import and mark by hand', '导入时跳过 OCR，手动框选'],
+  manualIntro: [
+    'Draw a box around one line, then type the replacement text.',
+    '拖动框住一行文字，再输入替换内容。',
+  ],
+  skipped: [
+    'OCR skipped. To detect lines automatically, choose a language above and click Scan text.',
+    '已跳过 OCR。如需自动识别，在上方选择语言后点击「识别本页」。',
+  ],
+  startDrawing: [
+    'Choose Mark text area to draw a box around one line.',
+    '点「框选文字」，拖动框住一行字。',
+  ],
+  scanPage: ['Scan text', '识别本页'],
   sample: ['Example', '示例'],
   original: ['Original', '原图'],
   edit: ['Edit', '编辑'],

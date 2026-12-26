@@ -12,11 +12,13 @@ A client moved the event from May 14 to June 9. All you have is a flat image. Cl
 
 ## Try it with your own slide
 
-1. Choose **EN** or **中 + EN** for OCR. Paste a screenshot, drop images, or open a picture-only PPTX. The built-in example has pre-marked lines. Press **Re-scan** to run OCR on it.
+1. For a single change, check **Skip OCR on import and mark by hand** before pasting or opening the image. Drag a tight box around the old text and type its replacement. To find several lines automatically, leave the box unchecked and choose **EN** or **中 + EN** before import.
 2. Click a text box. Check dates, prices and names. Uncheck any line to preserve its pixels. If OCR misses a line, use **Mark text area**, draw a tight box and type the new text.
 3. Compare **Original** and **Edit**. Export a new PPTX. Check the text in PowerPoint before sharing it.
 
-OCR runs in the browser. First use downloads the engine and language files from the same site. SlidePeel sends no document data, uses no analytics and requires no account or API key. Reloading or opening a new batch clears your work.
+The example uses pre-marked lines. Click **Re-scan** to try real OCR. A manual import skips the engine and language downloads. You can still choose **Scan text** on a single page, which replaces that page's marks. Export your work first.
+
+OCR runs in the browser and downloads the engine and language files from this site on first use. SlidePeel sends no document data, uses no analytics and requires no account or API key. Reloading or opening a new batch clears your work.
 
 ### What changes in the file?
 

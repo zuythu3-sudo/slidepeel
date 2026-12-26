@@ -63,20 +63,46 @@ test('only the chosen date becomes a text box', async ({ page }) => {
   expect(xml.match(/<p:txBody>/g)).toHaveLength(1)
 })
 
-test('draw a missed region and export it at mobile width', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 845 })
-  await page.locator('#toggle').click()
-  await page.locator('#draw').click()
+async function drawDate(page) {
   const rect = await page.locator('#preview').boundingBox()
   await page.mouse.move(rect.x + rect.width * 0.05, rect.y + rect.height * 0.74)
   await page.mouse.down()
   await page.mouse.move(rect.x + rect.width * 0.28, rect.y + rect.height * 0.81)
   await page.mouse.up()
   await page.locator('#value').fill('September')
+}
+
+test('draw a missed region and export it at mobile width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 845 })
+  await page.locator('#toggle').click()
+  await page.locator('#draw').click()
+  await drawDate(page)
   const xml = await exportSlide(page)
   expect(xml).toContain('<a:t>September</a:t>')
   expect(xml.match(/<p:txBody>/g)).toHaveLength(1)
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390)
+})
+
+test('manual import opens a real PNG ready to draw and exports without OCR', async ({
+  page,
+  assets,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.getByRole('checkbox', { name: /skip OCR/i }).check()
+  await page.locator('#file').setInputFiles('examples/future-forms.png')
+  await expect(page.locator('#sample')).toBeHidden()
+  await expect(page.locator('#draw')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#lines')).toContainText('OCR skipped')
+  await expect(page.locator('#count')).toHaveText('0 / 0')
+  await drawDate(page)
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await page.getByRole('button', { name: 'Scan text' }).click()
+  await expect(page.locator('#value')).toHaveValue('September')
+  const xml = await exportSlide(page)
+  expect(xml).toContain('<a:t>September</a:t>')
+  expect(xml.match(/<p:txBody>/g)).toHaveLength(1)
+  expect(assets.filter((path) => path.startsWith('/ocr/'))).toEqual([])
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360)
 })
 
 async function makePicture(page, bilingual) {
@@ -108,6 +134,37 @@ async function checkRecognizedSlide(page) {
   expect(xml).not.toContain('May 14, 2027')
   return xml
 }
+
+test('pasted pages can skip OCR and scan one page later with the chosen language', async ({
+  page,
+  assets,
+}) => {
+  await page.locator('#locale').click()
+  await page.getByRole('checkbox', { name: /跳过 OCR/ }).check()
+  const image = await makePicture(page, false)
+  await page.evaluate((data) => {
+    const clipboardData = new DataTransfer()
+    const bytes = Uint8Array.from(atob(data.split(',')[1]), (c) => c.charCodeAt(0))
+    for (const name of ['first.png', 'second.png']) {
+      clipboardData.items.add(new File([bytes], name, { type: 'image/png' }))
+    }
+    window.dispatchEvent(new ClipboardEvent('paste', { clipboardData }))
+  }, image)
+  await expect(page.locator('#pageName')).toHaveText('first.png')
+  await page.locator('#filmstrip button').last().click()
+  await expect(page.locator('#draw')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#lines')).toContainText('已跳过 OCR')
+  expect(assets.filter((path) => path.startsWith('/ocr/'))).toEqual([])
+  await page.locator('#language').selectOption('eng')
+  await page.getByRole('button', { name: '识别本页' }).click()
+  await expect(page.locator('#lines')).toContainText(/Annual report/i, { timeout: 60_000 })
+  expect(assets).toContain('/ocr/eng.traineddata.gz')
+  expect(assets).not.toContain('/ocr/chi_sim.traineddata.gz')
+  await expect(page.locator('#scan')).toHaveText('重新识别')
+  await page.locator('#filmstrip button').first().click()
+  await expect(page.locator('#count')).toHaveText('0 / 0')
+  await expect(page.locator('#scan')).toHaveText('识别本页')
+})
 
 for (const language of ['eng', 'chi_sim+eng']) {
   test('read and export a PNG using ' + language, async ({ page, assets }) => {
