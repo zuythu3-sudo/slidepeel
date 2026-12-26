@@ -1,0 +1,4 @@
+interface:
+  display_name: "SlidePeel"
+  short_description: "Turn slide images into editable PowerPoint text"
+  default_prompt: "Use $slidepeel to make the text in these slide images editable in PowerPoint."

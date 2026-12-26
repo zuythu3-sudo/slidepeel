@@ -1,0 +1,11 @@
+node_modules/
+public/ocr/
+dist/
+*.log
+.DS_Store
+.env*
+playwright-report/
+test-results/
+*.pptx
+review.json
+corrected.json

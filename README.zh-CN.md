@@ -1,0 +1,52 @@
+# SlidePeel
+
+**把截图里的字变成可以继续编辑的 PowerPoint 文本框。**
+
+[打开中文编辑器](https://zuythu3-sudo.github.io/slidepeel/?lang=zh) · [查看示例原图](examples/future-forms.png) · [下载只改了日期的 PPTX](examples/date-only.pptx) · [English](README.md)
+
+明天要做汇报，活动日期临时变了，手里只剩一张图片。点选日期，点击「仅改此行」，输入新日期，导出后同事还能在 PowerPoint 里继续改。其他文字和图形都留在原图上。
+
+[![在浏览器里将英文日期改成中文](examples/editor-zh.png)](https://zuythu3-sudo.github.io/slidepeel/?lang=zh)
+
+## 1 分钟试用
+
+1. 选择英文或中英混合识别，粘贴截图或拖入图片。打开网页时的示例已预先标注，可以点「重新识别」测试实际效果。
+2. 点选要改的字，检查数字和人名。取消勾选的行保留在原图上。漏识别时点「框选文字」，贴着一行字画框，再手动输入。
+3. 在「原图」和「编辑」之间切换检查效果。导出后在 PowerPoint 里点选文本，确认还能改字。
+
+识别、修补和导出都在浏览器里完成。首次使用会从本站下载识别引擎和语言包。无需账户或 API 密钥，没有统计脚本。刷新或载入其他文件会清空当前编辑。
+
+## 适合哪些材料
+
+- 支持 PNG、JPEG、WebP 和每页只有一张未裁剪全屏 PNG 或 JPEG 的 PPTX。一次最多 10 页，合计 30 MB。复杂 PPTX 可截取需要的页面。暂不支持 PDF。
+- 只把勾选的文字转换成文本框，图表和照片留在底图上。素色和简单渐变背景效果较好，复杂纹理可能留下残影。短标题或特殊字体容易识别错，字号和位置也可能需要微调。
+- 图片会铺白底，最长边限制为 2560 像素，每页最多 400 万像素。超大图片和极端长宽比会被拒绝。新文件沿用首页比例，不保留母版、动画和备注。
+
+## 本地运行、批量处理和 Codex
+
+建议使用 Node 24。
+
+```sh
+git clone https://github.com/zuythu3-sudo/slidepeel.git
+cd slidepeel
+npm ci
+npm run build
+npm run preview
+```
+
+打开终端显示的本地网址。构建完成后，识别引擎和中英文语言包均可离线使用。命令行默认使用 Windows 自带的 Edge，其他环境可先执行 `npx playwright install chromium` 并安装中文字体。
+
+```sh
+node scripts/peel.js --lang zh --out draft.pptx --review review.json examples/future-forms.png
+node scripts/peel.js --lang zh --out final.pptx --fix review.json examples/future-forms.png
+```
+
+第一次运行后，可修改校对文件中各行的 `text` 和 `enabled`。将 `enabled` 设为 `false` 可保留原图。第二次运行需使用相同素材、顺序和识别语言。命令行拒绝覆盖已有文件。校对文件含原文和文件名，请保存在本地。
+
+用 Codex 打开仓库可试用[配套技能](.agents/skills/slidepeel/SKILL.md)。
+
+> 用 $slidepeel 处理 examples/future-forms.png，把日期改为 6 月 9 日，只让日期可编辑，其他部分保持原样。
+
+欢迎[反馈一次真实使用结果](https://github.com/zuythu3-sudo/slidepeel/issues/new?template=feedback.md)。说说哪一步需要手动修正，导出后能否继续编辑。请勿上传包含隐私的截图或校对文件。
+
+[MIT 许可证](LICENSE) · [技术说明与依赖](README.md#test-and-contribute)

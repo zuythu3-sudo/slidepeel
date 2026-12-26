@@ -1,0 +1,437 @@
+import { example, iconsInit } from './sample.js'
+import { translate, t } from './i18n.js'
+import { makePage, active, cleaned, readImage, exportPage, layer, paintText, canvasOf } from './model.js'
+import { buildDeck } from './deck.js'
+
+const $ = (id) => document.getElementById(id)
+const pressed = (node, value) => node.setAttribute('aria-pressed', String(value))
+const current = () => pages[index]
+const selected = () => current().boxes[current().selected]
+let pages = [],
+  index = 0,
+  dirty = false,
+  original = false,
+  drawing = false
+let cache, timer, drag
+const preview = $('preview')
+const ctx = preview.getContext('2d')
+
+function notice(key) {
+  clearTimeout(timer)
+  $('toast').textContent = t(key)
+  $('toast').hidden = false
+  timer = setTimeout(() => ($('toast').hidden = true), 5500)
+}
+
+function place(node, box) {
+  const { width, height } = current()
+  Object.assign(node.style, {
+    left: (box.x / width) * 100 + '%',
+    top: (box.y / height) * 100 + '%',
+    width: (box.w / width) * 100 + '%',
+    height: (box.h / height) * 100 + '%',
+  })
+}
+
+function drawPreview() {
+  const page = current()
+  if (original) {
+    ctx.drawImage(page.canvas, 0, 0)
+    return
+  }
+  cache ??= cleaned(page)
+  ctx.putImageData(cache, 0, 0)
+  for (const box of active(page)) {
+    box.overflow = paintText(ctx, box) > box.w * 1.09
+  }
+}
+
+function hint() {
+  const box = selected()
+  const key = drawing
+    ? 'marking'
+    : !box
+      ? 'none'
+      : !box.enabled
+        ? 'muted'
+        : box.complex
+          ? 'complex'
+          : box.overflow
+            ? 'overflow'
+            : box.confidence < 65
+              ? 'uncertain'
+              : 'helpLine'
+  $('hint').textContent = t(key)
+  $('hint').classList.toggle('warn', ['uncertain', 'complex', 'overflow'].includes(key))
+}
+
+function select(i, focus = false) {
+  const page = current()
+  page.selected = i
+  if (original || drawing) setMode('edit')
+  const box = selected()
+  for (const [n, row] of Array.from($('lines').children).entries())
+    row.classList.toggle('active', n === i)
+  for (const el of $('targets').children) pressed(el, +el.dataset.index === i)
+  for (const id of ['value', 'color', 'font', 'bold']) $(id).disabled = !box?.enabled
+  $('reset').disabled = !box
+  $('only').disabled = !box
+  $('reset').textContent = t(box?.manual ? 'remove' : 'reset')
+  $('value').value = box?.text ?? ''
+  $('hex').textContent = $('color').value = box?.color ?? '#000000'
+  $('font').value = box ? Math.round(box.fontSize) : ''
+  pressed($('bold'), !!box?.bold)
+  hint()
+  if (!box) return
+  const list = $('lines'),
+    row = list.children[i]
+  const y = row.getBoundingClientRect().top - list.getBoundingClientRect().top
+  if (y < 0 || y + row.offsetHeight > list.clientHeight) list.scrollTop += y - 8
+  if (focus && box.enabled) {
+    $('value').focus()
+    $('value').select()
+  }
+}
+
+function renderLayers() {
+  const page = current()
+  $('lines').replaceChildren()
+  $('targets').replaceChildren()
+  const n = active(page).length
+  $('count').textContent = n + ' / ' + page.boxes.length
+  $('toggle').disabled = !page.boxes.length
+  $('toggle').textContent = t(n === page.boxes.length ? 'selectNone' : 'selectAll')
+  if (!page.boxes.length) {
+    const p = document.createElement('p')
+    p.textContent = t('none')
+    $('lines').append(p)
+  }
+  page.boxes.forEach((box, i) => {
+    const row = document.createElement('div')
+    row.className = 'entry'
+    const check = document.createElement('input')
+    check.type = 'checkbox'
+    check.checked = box.enabled
+    check.setAttribute('aria-label', box.defaults.text || t('blank'))
+    check.onchange = () => {
+      dirty = true
+      box.enabled = check.checked
+      page.selected = i
+      renderLayers()
+    }
+    const button = document.createElement('button')
+    const label = document.createElement('span')
+    label.textContent = box.text || t('blank')
+    button.append(label)
+    if (box.complex || box.confidence < 65) {
+      const flag = document.createElement('em')
+      flag.textContent = t('check')
+      button.append(flag)
+    }
+    button.onclick = () => select(i, true)
+    row.append(check, button)
+    $('lines').append(row)
+    if (!box.enabled) return
+    const area = document.createElement('button')
+    area.className = 'area'
+    area.dataset.index = i
+    area.setAttribute('aria-label', box.text || t('blank'))
+    area.onclick = () => select(i, true)
+    place(area, box)
+    $('targets').append(area)
+  })
+  cache = null
+  setMode('edit')
+  select(page.selected)
+}
+
+function setMode(mode) {
+  drag = null
+  original = mode === 'original'
+  drawing = mode === 'draw'
+  $('rect').hidden = true
+  $('targets').hidden = original
+  $('paper').classList.toggle('drawing', drawing)
+  for (const key of ['draw', 'edit', 'original']) pressed($(key), mode === key)
+  $('draw').querySelector('span').textContent = t(drawing ? 'cancel' : 'draw')
+  drawPreview()
+  hint()
+}
+
+function switchPage(n) {
+  index = n
+  const page = current()
+  $('sample').hidden = !page.sample
+  $('pageName').textContent = page.name
+  $('size').textContent = page.width + ' × ' + page.height
+  preview.width = page.width
+  preview.height = page.height
+  $('paper').style.setProperty('--limit', (650 * page.width) / page.height + 'px')
+  for (const [i, node] of Array.from($('filmstrip').children).entries()) pressed(node, i === index)
+  renderLayers()
+}
+
+function show(slides) {
+  pages = slides
+  dirty = false
+  $('filmstrip').replaceChildren()
+  if (pages.length > 1)
+    pages.forEach((page, n) => {
+      const button = document.createElement('button')
+      const thumb = canvasOf(Math.ceil((60 * page.width) / page.height), 60)
+      thumb.getContext('2d').drawImage(page.canvas, 0, 0, thumb.width, 60)
+      const img = document.createElement('img')
+      img.src = thumb.toDataURL()
+      img.alt = ''
+      button.append(img, String(n + 1))
+      button.onclick = () => switchPage(n)
+      $('filmstrip').append(button)
+    })
+  switchPage(0)
+}
+
+function change(key, value) {
+  const box = selected()
+  if (!box?.enabled) return
+  if (original || drawing) setMode('edit')
+  dirty = true
+  box[key] = value
+  $('hex').textContent = box.color
+  pressed($('bold'), box.bold)
+  const i = current().selected
+  $('lines').children[i].querySelector('span').textContent = box.text || t('blank')
+  $('targets')
+    .querySelector('[data-index="' + i + '"]')
+    .setAttribute('aria-label', box.text || t('blank'))
+  drawPreview()
+  hint()
+}
+
+$('value').oninput = (e) => change('text', e.target.value)
+$('color').oninput = (e) => change('color', e.target.value)
+$('bold').onclick = () => change('bold', !selected().bold)
+$('only').onclick = () => {
+  for (const box of current().boxes) box.enabled = box === selected()
+  dirty = true
+  renderLayers()
+  select(current().selected, true)
+}
+$('font').oninput = (e) => {
+  if (e.target.validity.valid && e.target.value) change('fontSize', +e.target.value)
+}
+$('font').onblur = () => {
+  if (selected()) $('font').value = Math.round(selected().fontSize)
+}
+$('toggle').onclick = () => {
+  const boxes = current().boxes
+  const enable = !boxes.every((b) => b.enabled)
+  for (const b of boxes) b.enabled = enable
+  dirty = true
+  renderLayers()
+}
+$('reset').onclick = () => {
+  const page = current(),
+    box = selected()
+  if (box.manual) {
+    page.boxes.splice(page.selected, 1)
+    page.selected = Math.max(0, page.selected - 1)
+  } else Object.assign(box, box.defaults, { enabled: true })
+  dirty = true
+  renderLayers()
+}
+$('original').onclick = () => setMode('original')
+$('edit').onclick = () => setMode('edit')
+$('draw').onclick = () => setMode(drawing ? 'edit' : 'draw')
+window.addEventListener('keydown', (e) => {
+  if (drawing && e.key === 'Escape') setMode('edit')
+})
+
+// The mask stays in source pixels independently of zoom and viewport size.
+function point(e) {
+  const bounds = preview.getBoundingClientRect()
+  const px = (v) => Math.max(0, Math.min(1, v))
+  return {
+    x: Math.round(px((e.clientX - bounds.left) / bounds.width) * preview.width),
+    y: Math.round(px((e.clientY - bounds.top) / bounds.height) * preview.height),
+  }
+}
+function region(e) {
+  const { x, y } = point(e)
+  return {
+    x: Math.min(x, drag.x),
+    y: Math.min(y, drag.y),
+    w: Math.abs(x - drag.x),
+    h: Math.abs(y - drag.y),
+  }
+}
+$('paper').onpointerdown = (e) => {
+  if (!drawing || !e.isPrimary || e.button !== 0) return
+  drag = point(e)
+  $('paper').setPointerCapture(e.pointerId)
+}
+$('paper').onpointermove = (e) => {
+  if (!drag || !e.isPrimary) return
+  $('rect').hidden = false
+  place($('rect'), region(e))
+}
+$('paper').onpointercancel = () => setMode('edit')
+$('paper').onpointerup = (e) => {
+  if (!drag || !e.isPrimary) return
+  const box = region(e),
+    page = current()
+  setMode('edit')
+  if (box.w < 5 || box.h < 5) return
+  const b = layer(page, {
+    ...box,
+    manual: true,
+    text: '',
+    confidence: 100,
+    fontSize: Math.round(box.h * 1.14),
+  })
+  page.boxes.push(b)
+  page.selected = page.boxes.length - 1
+  dirty = true
+  renderLayers()
+  $('value').placeholder = t('newLine')
+  select(page.selected, true)
+}
+
+const busy = $('busy')
+busy.oncancel = (e) => e.preventDefault()
+function start(key) {
+  $('toast').hidden = true
+  $('step').textContent = t(key)
+  $('percent').value = 0
+  busy.showModal()
+}
+async function scanCanvas(canvas, n = 0, total = 1) {
+  $('step').textContent = t('scanStep') + ' · ' + (n + 1) + ' / ' + total
+  const { recognize } = await import('./ocr.js')
+  return recognize(canvas, $('language').value, (p) => {
+    $('percent').value = (n + p) / total
+  })
+}
+$('scan').onclick = async () => {
+  if (dirty && !confirm(t('rescan'))) return
+  start('scanStep')
+  try {
+    const { canvas, name } = current()
+    const regions = await scanCanvas(canvas)
+    const page = makePage(canvas, name, regions)
+    page.sample = current().sample
+    pages[index] = page
+    switchPage(index)
+  } catch {
+    notice('fail')
+  } finally {
+    busy.close()
+  }
+}
+async function openFiles(files) {
+  if (!files.length || busy.open) return
+  if (files.length > 10 || files.reduce((s, f) => s + f.size, 0) > 30 * 1024 * 1024)
+    return notice('limit')
+  if (dirty && !confirm(t('confirm'))) return
+  start('loading')
+  let error = 'limit'
+  try {
+    const queue = []
+    for (const file of files) {
+      if (/\.pptx$/i.test(file.name)) {
+        error = 'badDeck'
+        const { extractSlides } = await import('./import.js')
+        const blobs = extractSlides(new Uint8Array(await file.arrayBuffer()))
+        blobs.forEach((blob, i) => queue.push({ blob, name: file.name + ' · ' + (i + 1) }))
+      } else if (/^image\/(png|jpeg|webp)$/.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name)) {
+        queue.push({ blob: file, name: file.name || t('page') })
+      } else return notice('limit')
+    }
+    if (!queue.length || queue.length > 10) return notice('limit')
+    const slides = []
+    let failed = false
+    for (const { blob, name } of queue) {
+      error = 'badImage'
+      const canvas = await readImage(blob)
+      let regions = []
+      if (!failed) {
+        try {
+          regions = await scanCanvas(canvas, slides.length, queue.length)
+        } catch {
+          failed = true
+        }
+      }
+      slides.push(makePage(canvas, name, regions))
+    }
+    show(slides)
+    if (failed) notice('fail')
+  } catch {
+    notice(error)
+  } finally {
+    busy.close()
+  }
+}
+
+$('file').onchange = (e) => {
+  const files = Array.from(e.target.files)
+  e.target.value = ''
+  openFiles(files)
+}
+$('open').onclick = () => $('file').click()
+window.addEventListener('paste', (e) => {
+  if (!e.clipboardData?.files.length) return
+  e.preventDefault()
+  openFiles(Array.from(e.clipboardData.files))
+})
+window.addEventListener('dragover', (e) => {
+  if (e.dataTransfer.types.includes('Files')) {
+    e.preventDefault()
+    $('drop').hidden = false
+  }
+})
+window.addEventListener('dragleave', (e) => {
+  if (!e.relatedTarget) $('drop').hidden = true
+})
+window.addEventListener('drop', (e) => {
+  e.preventDefault()
+  $('drop').hidden = true
+  openFiles(Array.from(e.dataTransfer.files))
+})
+
+$('export').onclick = async () => {
+  if (!pages.some((p) => active(p).some((b) => b.text.trim())) && !confirm(t('empty'))) return
+  start('saving')
+  try {
+    const slides = []
+    for (const page of pages) {
+      await new Promise((r) => requestAnimationFrame(r))
+      slides.push(exportPage(page))
+      $('percent').value = slides.length / (pages.length + 1)
+    }
+    const blob = await buildDeck(slides)
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = 'SlidePeel.pptx'
+    document.body.append(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    notice('saved')
+  } catch {
+    notice('outputError')
+  } finally {
+    busy.close()
+  }
+}
+function demo() {
+  if (dirty && !confirm(t('confirm'))) return
+  const { canvas, boxes } = example()
+  show([makePage(canvas, 'future-forms.png', boxes, true)])
+}
+$('locale').onclick = () => {
+  translate(true)
+  switchPage(index)
+}
+$('demo').onclick = demo
+iconsInit()
+translate()
+demo()

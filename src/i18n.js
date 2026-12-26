@@ -1,0 +1,111 @@
+const copy = {
+  only: ['Only this line', '仅改此行'],
+  feedback: ['Share a result on GitHub ↗', '在 GitHub 上反馈使用效果 ↗'],
+  local: ['Processed on your device', '文件在本机处理'],
+  headline: ['Edit the text in a slide image.', '把截图文字变成 PPT 文本框'],
+  subtitle: [
+    'Paste a screenshot, fix a line and export editable PowerPoint text.',
+    '粘贴截图，点选要改的文字，导出后可在 PowerPoint 里继续编辑。',
+  ],
+  open: ['Open files', '打开文件'],
+  sample: ['Example', '示例'],
+  original: ['Original', '原图'],
+  edit: ['Edit', '编辑'],
+  draw: ['Mark text area', '框选文字'],
+  scan: ['Re-scan', '重新识别'],
+  lines: ['Text layers', '文字图层'],
+  replace: ['Edit text', '修改文字'],
+  reset: ['Reset line', '还原此行'],
+  save: ['Export PowerPoint', '导出 PowerPoint'],
+  note: [
+    'Drop PNG, JPG, WebP or image-only PPTX files here. You can also paste with Ctrl / ⌘ + V.',
+    '拖入 PNG、JPG、WebP 或纯图片型 PPTX 文件，也可以用 Ctrl / ⌘ + V 粘贴截图。',
+  ],
+  example: ['Reload example', '载入示例'],
+  help: ['File limits, privacy & how it works', '文件限制、隐私与使用说明'],
+  limits: [
+    'Open up to 10 slides, 30 MB total. PPTX import accepts one uncropped full-slide PNG or JPEG per page. Export creates a new deck, without notes, animations or masters. Large images are scaled to 2560 px and 4 MP per page. Choose English or Chinese + English before opening. Only checked lines are replaced. Charts and photos stay in the background. Fonts and placement are estimates.',
+    '一次最多 10 页、合计 30 MB。PPTX 仅支持每页一张未裁剪的全屏 PNG 或 JPEG。导出会新建文件，不保留备注、动画和母版。大图限制为长边 2560 像素、单页 400 万像素。打开前可选择英文或中英混合识别。只替换勾选的文字，图表和照片保留在底图上。字体和位置为估算值。',
+  ],
+  privacy: [
+    'OCR runs in your browser. The browser downloads the engine and language files from this site on first use. No slide data is sent. Edits disappear when you reload or open new files. The example has pre-marked text. Use Re-scan to test OCR.',
+    '文字识别在浏览器内进行。首次使用从本站加载引擎和语言包，幻灯片内容不会上传。刷新或打开新文件后当前编辑会消失。示例已预先标注文字，可点重新识别测试效果。',
+  ],
+  drop: ['Drop to open', '松开打开文件'],
+  wait: ['Working locally in this browser…', '正在浏览器内处理…'],
+  scanStep: ['Reading text', '正在识别文字'],
+  saving: ['Building PowerPoint…', '正在生成 PowerPoint…'],
+  loading: ['Opening slides…', '正在打开幻灯片…'],
+  selectAll: ['Select all', '全部勾选'],
+  selectNone: ['Clear all', '全不选'],
+  helpLine: [
+    'Uncheck a line to keep the original pixels. Click any text box to edit it.',
+    '取消勾选可保留原图，点选任意文字框即可修改。',
+  ],
+  complex: [
+    'Check for traces of old text on this background. Uncheck to keep the original.',
+    '此处背景较复杂，请检查文字残影。取消勾选可保留原图。',
+  ],
+  uncertain: ['Low OCR confidence. Check this line before export.', '识别把握较低，请在导出前校对。'],
+  overflow: [
+    'Text may run past the original area. Try a smaller size.',
+    '文字可能超出原区域，建议调小字号。',
+  ],
+  muted: [
+    'This line stays in the image. Check it to make the text editable.',
+    '此行将保留在底图上。勾选后可编辑文字。',
+  ],
+  none: [
+    'No text found. Mark an area to type a replacement or change OCR language and re-scan.',
+    '没有找到文字。可以框选区域手动改字，也可以切换语言后重新识别。',
+  ],
+  marking: ['Drag a tight rectangle around one line of text.', '拖动鼠标框住一行文字，尽量贴近字边。'],
+  blank: ['Erase only', '仅擦除'],
+  newLine: ['Replacement text', '替换文字'],
+  cancel: ['Cancel', '取消'],
+  confirm: ['Replace your edits with new slides?', '打开新文件会覆盖当前修改，继续吗？'],
+  rescan: ['Re-scan this page and discard its edits?', '重新识别此页并放弃本页修改？'],
+  limit: [
+    'Use up to 10 slides, 30 MB total. Choose PNG, JPEG, WebP or an image-only PPTX.',
+    '一次最多 10 页、共 30 MB。支持 PNG、JPEG、WebP 和纯图片型 PPTX。',
+  ],
+  badDeck: [
+    'Only simple image decks are supported. Try a screenshot of the slide instead.',
+    '只支持每页一张全屏图片的简单 PPTX，可改用幻灯片截图。',
+  ],
+  badImage: [
+    'Could not open that image. Try a smaller PNG or JPG.',
+    '无法打开图片，请尝试较小的 PNG 或 JPG。',
+  ],
+  fail: [
+    'OCR failed to load or run. Mark a text area manually or try again.',
+    '识别未成功，可手动框选文字或重试。',
+  ],
+  outputError: [
+    'Export failed. Try fewer images or reload after saving your edits.',
+    '导出失败，请减少图片数量后重试。',
+  ],
+  saved: [
+    'PowerPoint downloaded. Check the result before sharing.',
+    '已生成 PowerPoint 文件。分享前请检查排版。',
+  ],
+  empty: [
+    'No editable text selected. Export an image-only file?',
+    '没有选中可编辑文字，仍要导出纯图片文件吗？',
+  ],
+  page: ['Slide', '幻灯片'],
+  check: ['Check', '复核'],
+  remove: ['Remove area', '移除选区'],
+}
+
+let zh =
+  new URLSearchParams(location.search).get('lang') === 'zh' ||
+  (!location.search.includes('lang=') && navigator.language.startsWith('zh'))
+export const t = (key) => copy[key][+zh]
+export function translate(toggle = false) {
+  if (toggle) zh = !zh
+  document.documentElement.lang = zh ? 'zh-CN' : 'en'
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t)
+  document.getElementById('locale').textContent = zh ? 'English' : '中文'
+  document.getElementById('language').value = zh ? 'chi_sim+eng' : 'eng'
+}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Paste a slide screenshot, correct the text and export editable PowerPoint text boxes. Free local OCR for English and Simplified Chinese."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"
+    />
+    <title>SlidePeel — Editable text from slide screenshots</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand"><img src="./mark.svg" width="33" height="33" alt="" />SlidePeel</div>
+        <span class="security"><i data-icon="lock"></i><span data-t="local"></span></span>
+        <button id="locale" class="plain"></button>
+        <a href="https://github.com/zuythu3-sudo/slidepeel" target="_blank" rel="noopener noreferrer"
+          ><i data-icon="github"></i>GitHub</a
+        >
+      </nav>
+    </header>
+    <main>
+      <section id="intro">
+        <div>
+          <h1 data-t="headline"></h1>
+          <p data-t="subtitle"></p>
+        </div>
+        <div class="import">
+          <button id="open" class="primary">
+            <i data-icon="upload"></i><span data-t="open"></span>
+          </button>
+          <select id="language" aria-label="OCR">
+            <option value="eng">OCR · EN</option>
+            <option value="chi_sim+eng">OCR · 中 + EN</option>
+          </select>
+          <input type="file" hidden id="file" multiple accept=".jpg,.jpeg,.png,.webp,.pptx" />
+        </div>
+      </section>
+      <section class="workspace">
+        <div class="left">
+          <div class="tools">
+            <span id="pageName"></span><span class="badge" data-t="sample" id="sample"></span>
+            <div class="switch">
+              <button id="original" data-t="original"></button><button id="edit" data-t="edit"></button>
+            </div>
+          </div>
+          <div class="stage" id="stage">
+            <div id="paper">
+              <canvas id="preview"></canvas>
+              <div id="targets"></div>
+              <div id="rect" hidden></div>
+            </div>
+          </div>
+          <div id="filmstrip"></div>
+          <div class="tools bottom">
+            <button id="draw"><i data-icon="draw"></i><span data-t="draw"></span></button>
+            <button id="scan"><i data-icon="scan"></i><span data-t="scan"></span></button>
+            <span id="size"></span>
+          </div>
+        </div>
+        <aside>
+          <div class="row heading">
+            <h2 data-t="lines"></h2>
+            <span id="count"></span><button id="toggle"></button>
+          </div>
+          <div id="lines"></div>
+          <div class="panel">
+            <div class="row">
+              <label for="value" data-t="replace"></label><button id="only" data-t="only"></button
+              ><button id="reset" data-t="reset"></button>
+            </div>
+            <input type="text" id="value" autocomplete="off" maxlength="500" spellcheck="false" />
+            <div class="row style">
+              <label class="color"
+                ><input id="color" aria-label="Color" type="color" /><span id="hex"></span
+              ></label>
+              <label class="number"
+                ><input
+                  id="font"
+                  aria-label="Font size"
+                  type="number"
+                  min="4"
+                  max="600"
+                  step="1"
+                />px</label
+              >
+              <button id="bold" aria-label="Bold">B</button>
+            </div>
+            <p id="hint"></p>
+          </div>
+          <button id="export" class="primary">
+            <i data-icon="download"></i><span data-t="save"></span>
+          </button>
+        </aside>
+      </section>
+      <section id="notes">
+        <p><i data-icon="info"></i><span data-t="note"></span></p>
+        <button id="demo"><span data-t="example"></span></button>
+      </section>
+      <details>
+        <summary data-t="help"></summary>
+        <p data-t="limits"></p>
+        <p data-t="privacy"></p>
+      </details>
+      <a
+        class="feedback"
+        href="https://github.com/zuythu3-sudo/slidepeel/issues/new?template=feedback.md"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-t="feedback"
+      ></a>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <div id="drop" hidden><strong data-t="drop"></strong></div>
+    <dialog id="busy">
+      <b id="step"></b><progress max="1" id="percent"></progress><span data-t="wait"></span>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
