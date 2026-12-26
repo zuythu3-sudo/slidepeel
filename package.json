@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "node scripts/ocr-assets.js && vite --host 127.0.0.1",
-    "build": "node scripts/ocr-assets.js && vite build && npm run build:portable",
+    "build": "node scripts/ocr-assets.js && vite build && npm run build:portable && node scripts/lab.js",
     "build:portable": "node scripts/portable.js",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test test/*.test.js",

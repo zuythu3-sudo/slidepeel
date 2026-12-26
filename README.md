@@ -10,6 +10,8 @@ A client moved the event from May 14 to June 9. All you have is a flat image. Cl
 
 [Original PNG](examples/future-forms.png) · [Still preview](examples/editor-en.png) · [Open your own screenshot](https://zuythu3-sudo.github.io/slidepeel/?lang=en) · [Walkthrough](https://telegra.ph/How-to-change-one-date-in-a-slide-screenshot-and-keep-it-editable-in-PowerPoint-12-26)
 
+**Teaching the difference between a picture and a text box?** [Open the date exercise](https://zuythu3-sudo.github.io/slidepeel/date-lab.html?lang=en). Compare the original poster with its cleaned background, pick any date and save both formats. Try changing the date again in PowerPoint. This one-file exercise uses a prepared sample and works offline.
+
 **Working offline?** Download [SlidePeel.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html) and open it in a desktop browser to mark lines on images or picture-only PPTX slides by hand. For PDF import or automatic text detection, download the ZIP from [Releases](https://github.com/zuythu3-sudo/slidepeel/releases/latest) and follow START.txt.
 
 ## When the whole slide is one picture

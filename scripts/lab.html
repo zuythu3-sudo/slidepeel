@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>SlidePeel · A date you can edit in PowerPoint</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f6fa;
+        color: #152039;
+        font:
+          16px/1.5 Arial,
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      main {
+        width: min(1120px, 92%);
+        margin: auto;
+        padding: 24px 0 36px;
+      }
+      header,
+      footer,
+      nav,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+      }
+      .brand {
+        font-weight: 750;
+        font-size: 21px;
+        letter-spacing: -0.6px;
+      }
+      .mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background: linear-gradient(135deg, #5140e5 60%, #baaaff 60% 79%, #ff5729 79%);
+      }
+      button,
+      input,
+      a {
+        font: inherit;
+        color: inherit;
+      }
+      a {
+        text-underline-offset: 4px;
+      }
+      button,
+      input {
+        background: white;
+        border: 1px solid #d7d9e4;
+        border-radius: 9px;
+        padding: 10px 13px;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button {
+        font-size: 14px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover {
+        background: #eeecff;
+      }
+      :focus-visible {
+        outline: 3px solid #897bff;
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      h1 {
+        letter-spacing: -0.04em;
+        font-size: clamp(28px, 4vw, 46px);
+        line-height: 1.13;
+        margin: 34px 0 10px;
+      }
+      p {
+        color: #525d72;
+        margin: 0;
+      }
+      .workspace {
+        background: white;
+        border: 1px solid #dedee9;
+        border-radius: 20px;
+        margin: 24px 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 322px;
+        box-shadow: 0 16px 40px #25224408;
+      }
+      section,
+      aside {
+        min-width: 0;
+        padding: 24px;
+      }
+      nav {
+        gap: 5px;
+        flex-wrap: wrap;
+        margin-bottom: 17px;
+      }
+      nav button {
+        border-color: transparent;
+        color: #555f78;
+        padding: 8px 12px;
+      }
+      button[aria-pressed='true'] {
+        background: #eeecff;
+        color: #4232c4;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        border-radius: 8px;
+        background: #fff4dd;
+      }
+      #explain {
+        margin-top: 14px;
+        font-size: 15px;
+        min-height: 3em;
+      }
+      aside {
+        border-left: 1px solid #e4e5ed;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        justify-content: center;
+      }
+      label {
+        font-size: 20px;
+        font-weight: bold;
+      }
+      input {
+        width: 100%;
+        font-size: 17px;
+        min-height: 47px;
+        color: #152039;
+      }
+      #pptx {
+        background: #4b38ed;
+        color: white;
+        padding: 13px;
+        border-color: transparent;
+        margin-top: 8px;
+      }
+      #pptx:hover {
+        background: #3824d2;
+      }
+      aside p,
+      footer {
+        font-size: 14px;
+        color: #576076;
+      }
+      .check {
+        padding-top: 14px;
+        border-top: 1px solid #e8e8f2;
+        margin-top: 6px;
+      }
+      #try-own {
+        font-size: 14px;
+        color: #4334c7;
+        font-weight: 700;
+      }
+      footer {
+        flex-wrap: wrap;
+      }
+      html[lang='zh-CN'] h1 {
+        letter-spacing: 0;
+      }
+      @media (max-width: 800px) {
+        main {
+          padding: 16px 0 28px;
+        }
+        h1 {
+          margin-top: 20px;
+        }
+        .workspace {
+          grid-template-columns: 100%;
+          margin: 16px 0;
+        }
+        section,
+        aside {
+          padding: 15px;
+        }
+        aside {
+          border: 0;
+          border-top: 1px solid #e4e5ed;
+        }
+        #explain {
+          min-height: 0;
+          font-size: 14px;
+        }
+        nav {
+          gap: 2px;
+          margin-bottom: 12px;
+        }
+        nav button {
+          font-size: 13px;
+          padding: 7px 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand"><span class="mark"></span>SlidePeel</div>
+        <button id="locale">中文</button>
+      </header>
+      <h1 data-copy="title"></h1>
+      <p data-copy="intro"></p>
+      <div class="workspace">
+        <section>
+          <nav>
+            <button id="original" data-copy="original"></button>
+            <button id="background" data-copy="background"></button>
+            <button id="edited" data-copy="edited"></button>
+          </nav>
+          <canvas id="poster" width="1600" height="900" role="img"></canvas>
+          <p id="explain" aria-live="polite"></p>
+        </section>
+        <aside>
+          <label for="date" data-copy="date"></label>
+          <input type="date" id="date" min="1000-01-01" max="9999-12-31" value="2027-06-09" required />
+          <p id="status" aria-live="polite"></p>
+          <button id="pptx" data-copy="pptx" disabled></button>
+          <button id="png" data-copy="png" disabled></button>
+          <p class="check" data-copy="check"></p>
+          <a id="try-own" data-copy="own" target="_blank" rel="noopener noreferrer"></a>
+        </aside>
+      </div>
+      <footer>
+        <span data-copy="offline"></span>
+        <a
+          href="https://github.com/zuythu3-sudo/slidepeel"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-copy="source"
+        ></a>
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const words = {
+        title: ['Give a poster an editable date', '把海报上的日期变成可编辑文本框'],
+        intro: [
+          'The event was rescheduled. Compare the three views below, then pick a new date for the poster.',
+          '活动改期了。切换下方三个视图，看看原日期如何被替换，再选一个新日期试试。',
+        ],
+        offline: ['Practice with a sample poster. No files to upload.', '本练习使用示例海报，无需上传文件。'],
+        original: ['Original', '原图'],
+        background: ['Clean background', '修补后的底图'],
+        edited: ['New date', '新日期'],
+        date: ['Pick another date', '选择新日期'],
+        pptx: ['Save editable PowerPoint', '保存可编辑的 PPTX'],
+        png: ['Save poster as PNG', '保存海报 PNG'],
+        check: [
+          'Open the PPTX and click the date to edit it again. In the PNG, every letter is part of the image.',
+          '用 PowerPoint 打开 PPTX，点击日期就能继续改字。PNG 里的文字则已经和图像合在一起。',
+        ],
+        own: ['Try your own slide in SlidePeel ↗', '到 SlidePeel 试改自己的课件 ↗'],
+        source: ['Source on GitHub', '查看 GitHub 源码'],
+        originalNote: [
+          'The date is part of this image. In PowerPoint a click selects the entire poster.',
+          '原日期和图片已合在一起。放进 PowerPoint 后，点击日期会选中整张海报。',
+        ],
+        backgroundNote: [
+          'This is the actual background in the sample PPTX. SlidePeel filled the old date with the surrounding color.',
+          '这是示例 PPTX 里的实际底图。SlidePeel 取周围的颜色填补了原日期。',
+        ],
+        editedNote: [
+          'The new date sits on top as one text box. The title and illustration stay in the background.',
+          '新日期是叠放在底图上的独立文本框。标题和插图仍是背景的一部分。',
+        ],
+        invalid: ['Choose a valid date to download the poster.', '请选择有效日期后再下载。'],
+        save: ['Both files use', '两个文件都会使用'],
+        failed: [
+          'The practice file could not load. Open the full editor below.',
+          '练习文件加载失败，可点下方链接打开完整版。',
+        ],
+      }
+      const query = new URLSearchParams(location.search)
+      let zh = (query.get('lang') || navigator.language).startsWith('zh')
+      let mode = 'edited'
+      let ready = false
+      const t = (key) => words[key][Number(zh)]
+      const layout = /*LAYOUT*/ null
+      const deck = Uint8Array.from(atob('PPTX_BASE64'), (ch) => ch.charCodeAt(0))
+      const original = new Image()
+      const clean = new Image()
+      original.src = 'data:image/png;base64,SOURCE_BASE64'
+      clean.src = URL.createObjectURL(
+        new Blob([deck.subarray(layout.image.start, layout.image.end)], { type: 'image/png' }),
+      )
+      const poster = $('poster')
+      const input = $('date')
+      function dateLabel() {
+        if (!input.validity.valid) return ''
+        const [year, month, day] = input.value.split('-')
+        const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+        return months[Number(month) - 1] + ' ' + day + ', ' + year
+      }
+      function paint(canvas, view) {
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(view === 'original' ? original : clean, 0, 0)
+        if (view === 'edited') {
+          ctx.font = 'bold 58px Arial'
+          ctx.fillStyle = '#152039'
+          const m = ctx.measureText(dateLabel())
+          ctx.fillText(
+            dateLabel(),
+            84,
+            696.5 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+          )
+        }
+      }
+      function display(view) {
+        mode = view
+        for (const button of document.querySelectorAll('nav button'))
+          button.setAttribute('aria-pressed', String(button.id === mode))
+        const selected = dateLabel()
+        $('explain').textContent = view === 'edited' && !selected ? t('invalid') : t(mode + 'Note')
+        poster.setAttribute(
+          'aria-label',
+          'Future Forms · ' +
+            (mode === 'original' ? 'May 14, 2027' : mode === 'edited' ? selected : t('background')),
+        )
+        $('status').textContent = selected ? t('save') + ' ' + selected : t('invalid')
+        $('pptx').disabled = $('png').disabled = !ready || !selected
+        if (ready) paint(poster, mode)
+      }
+      function translate() {
+        document.documentElement.lang = zh ? 'zh-CN' : 'en'
+        document.title = 'SlidePeel · ' + t('title')
+        $('locale').textContent = zh ? 'English' : '中文'
+        $('try-own').href = 'https://zuythu3-sudo.github.io/slidepeel/?lang=' + (zh ? 'zh' : 'en')
+        for (const node of document.querySelectorAll('[data-copy]'))
+          node.textContent = t(node.dataset.copy)
+        display(mode)
+      }
+      function download(blob, ext) {
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(blob)
+        link.download = 'Future-Forms-' + input.value + '.' + ext
+        document.body.append(link)
+        link.click()
+        link.remove()
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+      }
+      // Keep every ZIP offset unchanged. Only the fixed-width ASCII date
+      // and the two copies of the slide XML's ZIP checksum change.
+      $('pptx').onclick = () => {
+        const date = new TextEncoder().encode(dateLabel())
+        if (date.length !== 12) return
+        const copy = deck.slice()
+        copy.set(date, layout.date)
+        const slide = layout.slide
+        let crc = -1
+        for (const byte of copy.subarray(slide.start, slide.end)) {
+          crc ^= byte
+          for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0)
+        }
+        const view = new DataView(copy.buffer)
+        for (const offset of slide.checksums) view.setUint32(offset, ~crc, true)
+        download(
+          new Blob([copy], {
+            type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+          }),
+          'pptx',
+        )
+      }
+      $('png').onclick = () => {
+        const canvas = poster.cloneNode()
+        paint(canvas, 'edited')
+        canvas.toBlob((blob) => download(blob, 'png'))
+      }
+      input.oninput = () => display('edited')
+      $('locale').onclick = () => {
+        zh = !zh
+        translate()
+      }
+      for (const button of document.querySelectorAll('nav button'))
+        button.onclick = () => display(button.id)
+      translate()
+      Promise.all([original.decode(), clean.decode()])
+        .then(() => {
+          ready = true
+          display(mode)
+        })
+        .catch(() => {
+          $('status').textContent = t('failed')
+        })
+    </script>
+  </body>
+</html>

@@ -10,6 +10,8 @@
 
 [查看示例原图](examples/future-forms.png) · [操作动图](examples/one-line.gif) · [试试自己的截图](https://zuythu3-sudo.github.io/slidepeel/?lang=zh)
 
+**课堂练习**　打开[改日期练习](https://zuythu3-sudo.github.io/slidepeel/date-lab.html?lang=zh)，对比原图和修补后的底图，选一个新日期，分别保存 PNG 和 PPTX。在 PowerPoint 里试试哪份还能改字。练习使用预制样例，网页保存为单个 HTML 后也能离线使用。另有[从 PDF 提取一页的图文教程](https://telegra.ph/PPT-一点就选中整张图从-PDF-里挑一页把日期改成可编辑的文本框-12-26)。
+
 **断网也能改。** 下载 [SlidePeel.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html)，在电脑上双击打开，粘贴截图后框住一行文字即可替换。单文件版支持图片和纯图片型 PPTX。需要离线打开 PDF 或自动识别时，请下载[完整版 ZIP](https://github.com/zuythu3-sudo/slidepeel/releases/latest)，按包内 START.txt 运行。
 
 ## 点击文字却选中整张幻灯片怎么办
