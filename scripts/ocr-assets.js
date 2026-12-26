@@ -1,4 +1,4 @@
-import { copyFile, mkdir } from 'node:fs/promises'
+import { copyFile, cp, mkdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { basename } from 'node:path'
 
@@ -24,9 +24,28 @@ const assets = [
 await mkdir(output, { recursive: true })
 await Promise.all(assets.map((file) => copyFile(file, new URL(basename(file), output))))
 
+// The PDF renderer requests fonts and decoder assets only when a page needs them.
+// Keep the original license files alongside those assets in offline builds.
+const pdf = new URL('../public/pdf/', import.meta.url)
+await mkdir(pdf, { recursive: true })
+for (const name of ['cmaps', 'standard_fonts', 'wasm', 'iccs', 'LICENSE']) {
+  await cp(new URL('../node_modules/pdfjs-dist/' + name, import.meta.url), new URL(name, pdf), {
+    recursive: true,
+  })
+}
+
 // Only ship the public fixtures, never a user's local inputs or review file.
 const examples = new URL('../public/examples/', import.meta.url)
 await mkdir(examples, { recursive: true })
-for (const file of ['editor-en.png', 'future-forms.png', 'date-only.pptx']) {
+for (const file of [
+  'editor-en.png',
+  'future-forms.png',
+  'date-only.pptx',
+  'workshop.pdf',
+  'pick-zh.png',
+  'workshop-editor-zh.png',
+  'workshop-office-zh.png',
+  'workshop-zh.pptx',
+]) {
   await copyFile(new URL('../examples/' + file, import.meta.url), new URL(file, examples))
 }

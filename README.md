@@ -1,8 +1,8 @@
 # SlidePeel
 
-**Change one line on a slide screenshot. Keep editing it in PowerPoint.**
+**Change one line in a screenshot, PDF or image-only deck. Keep editing it in PowerPoint.**
 
-[Try the date change](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en) · [Download the edited PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [Offline editor](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [中文说明](README.zh-CN.md)
+[Try the date change](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en) · [Try a two-page PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=en) · [Edited PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [Offline editor](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [中文说明](README.zh-CN.md)
 
 A client moved the event from May 14 to June 9. All you have is a flat image. Click the date, choose **Only this line**, type the new date and export. The recipient can click that date in PowerPoint and change it again. Everything else stays in the background.
 
@@ -10,7 +10,13 @@ A client moved the event from May 14 to June 9. All you have is a flat image. Cl
 
 [Original PNG](examples/future-forms.png) · [Still preview](examples/editor-en.png) · [Open your own screenshot](https://zuythu3-sudo.github.io/slidepeel/?lang=en) · [Walkthrough](https://telegra.ph/How-to-change-one-date-in-a-slide-screenshot-and-keep-it-editable-in-PowerPoint-12-26)
 
-**Working offline?** Download [SlidePeel.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html), open it in a modern desktop browser and draw a box around the line to replace. The editor and both sample files work without a connection, installation or local server. For automatic text detection, download the ZIP from [Releases](https://github.com/zuythu3-sudo/slidepeel/releases/latest) and follow START.txt.
+**Working offline?** Download [SlidePeel.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html) and open it in a desktop browser to mark lines on images or picture-only PPTX slides by hand. For PDF import or automatic text detection, download the ZIP from [Releases](https://github.com/zuythu3-sudo/slidepeel/releases/latest) and follow START.txt.
+
+## When the whole slide is one picture
+
+If clicking the title selects the full page, try the PDF export or an image-only PPTX. Open a single document to choose the pages you need. **Only the selected pages go into the new file.** To replace a single slide in a longer deck, copy the edited slide back into your original presentation.
+
+[Try the two-page workshop](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=en) or [save the PDF](examples/workshop.pdf). Pick page 2, choose **Open selection** and let the browser read it. Click “May 14, 2027”, choose **Only this line** and type “June 9, 2027”. Export and change it again in PowerPoint. This example uses real OCR. You can also check **Skip OCR** and draw a box yourself.
 
 ## Try it with your own slide
 
@@ -27,7 +33,8 @@ OCR runs in the browser and downloads the engine and language files from this si
 - Each enabled line becomes a native PowerPoint text box over a repaired background. The repair estimates local colors and gradients. A second OCR pass can suppress large graphics on flat backgrounds.
 - Fonts, position and line detection are approximate. Decorative lettering, short labels and textured backgrounds can cause misreads or leave traces. Use the original view to check. Charts, logos and photos remain pixels.
 - Open up to **10 slides, 30 MB total**. PNG, JPEG and WebP inputs are composited on white and scaled to at most 2560 px on the long edge and 4 MP. Very large images and extreme aspect ratios are rejected.
-- PPTX import targets one uncropped full-slide PNG or JPEG per page. Unsupported decks are rejected. Use a screenshot of the page you need. Output is a fresh deck with the first page's aspect ratio. Notes, animations and masters do not carry over. PDF input is unsupported.
+- Open one PDF or PPTX of up to 200 pages to choose up to 10 pages. Each selected PPTX page must contain one uncropped full-slide PNG or JPEG. Use a PDF export or screenshot for complex slides. Protected PDFs that require a password cannot be opened.
+- PDF pages are rendered as pictures before editing. Original links, text layers, notes, animations and masters do not carry over to the new deck. The first selected page sets the aspect ratio.
 
 ## Run locally
 
@@ -46,6 +53,12 @@ Open the loopback URL printed by Vite. With dependencies installed, the local bu
 `npm run build:portable` builds just the manual editor at `dist/SlidePeel.html`. Run `npm run test:portable` to check that the file works with the browser offline, that the bundled examples match the originals and that a drawn area becomes editable PowerPoint text.
 
 ## CLI and Codex
+
+To work with one page of a PDF or image-only PPTX, use its original page number. Keep the same `--pages` selection when applying a corrected review.
+
+```sh
+node scripts/peel.js --lang en --pages 2 --out page-two.pptx --review page-two.json examples/workshop.pdf
+```
 
 The CLI drives the same editor offline. It uses Edge on Windows if available. Otherwise run `npx playwright install chromium` once. On Linux, install browser dependencies and CJK fonts if needed.
 
@@ -67,4 +80,4 @@ Open this checkout in Codex to use the [repository skill](.agents/skills/slidepe
 
 [Share a result](https://github.com/zuythu3-sudo/slidepeel/issues/new?template=feedback.md) if you tried your own material. A brief description of what needed correction and whether it stayed editable is enough. Please keep private slides out of issues.
 
-[MIT](LICENSE) · Built with [Tesseract.js](https://github.com/naptha/tesseract.js), [tessdata](https://github.com/naptha/tessdata), [fflate](https://github.com/101arrowz/fflate) and [PptxGenJS](https://github.com/gitbrent/PptxGenJS). The site includes [dependency notices](https://zuythu3-sudo.github.io/slidepeel/licenses.txt).
+[MIT](LICENSE) · Built with [PDF.js](https://mozilla.github.io/pdf.js/), [Tesseract.js](https://github.com/naptha/tesseract.js), [tessdata](https://github.com/naptha/tessdata), [fflate](https://github.com/101arrowz/fflate) and [PptxGenJS](https://github.com/gitbrent/PptxGenJS). The site includes [dependency notices](https://zuythu3-sudo.github.io/slidepeel/licenses.txt).

@@ -10,7 +10,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' data: blob:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'"
     />
     <title>SlidePeel — Convert screenshots to editable PowerPoint text</title>
     <link rel="canonical" href="https://zuythu3-sudo.github.io/slidepeel/" />
@@ -147,6 +147,7 @@
       </section>
       <section class="examples" aria-label="SlidePeel">
         <button id="try-date" data-t="tryDate">Try the date change</button>
+        <button id="try-pdf" data-t="tryPdf" hidden>Try a two-page PDF</button>
         <a href="./examples/future-forms.png" download data-t="source">Example PNG</a>
         <a href="./examples/date-only.pptx" download data-t="output">Example PPTX</a>
         <button id="copy" data-t="copy">Copy demo link</button>
@@ -174,6 +175,29 @@
     </main>
     <div id="toast" role="status" hidden></div>
     <div id="drop" hidden><strong data-t="drop"></strong></div>
+    <dialog id="picker" aria-labelledby="picker-title" aria-describedby="picker-note">
+      <div class="row">
+        <h2 id="picker-title" data-t="pickPages"></h2>
+        <select id="range" aria-label="Pages"></select>
+      </div>
+      <p id="document-name"></p>
+      <p id="picker-note" data-t="pickNote"></p>
+      <div id="thumbnails"></div>
+      <div class="row">
+        <strong id="picked" aria-live="polite"></strong>
+        <button id="all-pages" data-t="selectAll"></button>
+        <button id="clear-pages" data-t="selectNone"></button>
+      </div>
+      <p id="preview-error" data-t="previewError" hidden></p>
+      <label class="manual">
+        <input id="manual-pages" type="checkbox" />
+        <span data-t="manual"></span>
+      </label>
+      <div class="row picker-actions">
+        <button id="cancel-pages" data-t="cancel"></button>
+        <button id="open-pages" class="primary" data-t="openPages" disabled></button>
+      </div>
+    </dialog>
     <dialog id="busy">
       <b id="step"></b><progress max="1" id="percent"></progress><span data-t="wait"></span>
     </dialog>

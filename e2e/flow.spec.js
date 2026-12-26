@@ -297,6 +297,104 @@ test('convert an image-only PowerPoint slide into editable text', async ({ page 
   await checkRecognizedSlide(page)
 })
 
+test('choose the second PDF page, scan it and export only the changed date', async ({
+  page,
+  assets,
+}) => {
+  expect(assets.some((path) => path.includes('pdf.worker'))).toBe(false)
+  await page.goto('/?demo=pdf&lang=en')
+  const picker = page.locator('#picker')
+  await expect(picker).toBeVisible()
+  await expect(picker.locator('canvas')).toHaveCount(2)
+  expect(assets.some((path) => path.startsWith('/ocr/'))).toBe(false)
+  await picker.getByRole('button', { name: 'Slide 2', exact: true }).click()
+  await page.locator('#open-pages').click()
+  await expect(page.locator('#pageName')).toHaveText('workshop.pdf · 2', { timeout: 60_000 })
+  expect(assets.some((path) => path.includes('pdf.worker'))).toBe(true)
+  expect(assets).toContain('/ocr/eng.traineddata.gz')
+  const date = page.locator('.entry').filter({ hasText: /May 14,? 2027/i })
+  await date.locator('button').click()
+  await page.locator('#only').click()
+  await page.locator('#value').fill('June 9, 2027')
+  const xml = await exportSlide(page)
+  expect(xml.match(/<p:txBody>/g)).toHaveLength(1)
+  expect(xml).toContain('<a:t>June 9, 2027</a:t>')
+})
+
+test('PDF picker fits a phone, cancels safely and can skip OCR on a real file', async ({
+  page,
+  assets,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.locator('#value').fill('Unsaved edit')
+  page.on('dialog', (d) => d.accept())
+  const file = page.locator('#file')
+  await file.setInputFiles('examples/workshop.pdf')
+  const picker = page.locator('#picker')
+  await expect(picker.locator('canvas')).toHaveCount(2)
+  expect(await picker.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.locator('#all-pages').click()
+  await expect(page.locator('#picked')).toContainText('2 / 2')
+  await page.keyboard.press('Escape')
+  await expect(picker).toBeHidden()
+  await expect(page.locator('#value')).toHaveValue('Unsaved edit')
+  await file.setInputFiles('examples/workshop.pdf')
+  await picker.getByRole('button', { name: 'Slide 2', exact: true }).click()
+  await page.locator('#manual-pages').check()
+  await page.locator('#open-pages').click()
+  await expect(page.locator('#pageName')).toHaveText('workshop.pdf · 2')
+  await expect(page.locator('#sample')).toBeHidden()
+  await expect(page.locator('#draw')).toHaveAttribute('aria-pressed', 'true')
+  await drawDate(page)
+  expect(await exportSlide(page)).toContain('<a:t>September</a:t>')
+  expect(assets.some((p) => p.startsWith('/ocr/'))).toBe(false)
+})
+
+test('unsupported PDF input never replaces the previous document', async ({ page }) => {
+  await page
+    .locator('#file')
+    .setInputFiles({
+      name: 'bad.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('not a document'),
+    })
+  await expect(page.locator('#toast')).toContainText('Cannot open this PDF')
+  await expect(page.locator('#busy')).toBeHidden()
+  await expect(page.locator('#value')).toHaveValue('May 14, 2027')
+})
+
+test('choose a picture slide after the tenth page without importing unsupported pages', async ({
+  page,
+  assets,
+}) => {
+  const deck = new PptxGenJS()
+  deck.layout = 'LAYOUT_WIDE'
+  const data = await makePicture(page, false)
+  for (let i = 1; i <= 12; i++) {
+    const s = deck.addSlide()
+    if (i === 1 || i === 12) s.addText('Keep this slide out of the export')
+    else s.addImage({ data, x: 0, y: 0, w: '100%', h: '100%' })
+  }
+  await page.locator('#file').setInputFiles({
+    name: 'training.pptx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    buffer: await deck.write({ outputType: 'nodebuffer' }),
+  })
+  const picker = page.locator('#picker')
+  await expect(picker).toBeVisible()
+  await expect(page.locator('#preview-error')).toBeVisible()
+  await expect(picker.getByRole('button', { name: 'Slide 1', exact: true })).toBeDisabled()
+  await page.locator('#range').selectOption('7')
+  await picker.getByRole('button', { name: 'Slide 11', exact: true }).click()
+  await page.locator('#manual-pages').check()
+  await page.locator('#open-pages').click()
+  await expect(page.locator('#pageName')).toHaveText('training.pptx · 11')
+  await expect(page.locator('#draw')).toHaveAttribute('aria-pressed', 'true')
+  await drawDate(page)
+  expect(await exportSlide(page)).toContain('<a:t>September</a:t>')
+  expect(assets.some((p) => p.startsWith('/ocr/'))).toBe(false)
+})
+
 test('date demo exports one text box and opens a real slide without discarding unsaved work', async ({
   page,
 }) => {

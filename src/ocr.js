@@ -47,6 +47,9 @@ export function extractLines(blocks, scaleX = 1, scaleY = 1) {
       const average =
         words.reduce((sum, word) => sum + (word.confidence ?? line.confidence ?? 0), 0) / words.length
       const confidence = Math.max(0, Math.min(100, Math.round(average)))
+      // Sparse OCR sometimes turns a solid bullet into a pair of brackets
+      // or bars. Leave those low-confidence fragments in the source image.
+      if (confidence < 65 && /^[\[\]|¦\s]+$/u.test(text)) continue
       result.push({ text, x, y, w, h, confidence })
     }
   }

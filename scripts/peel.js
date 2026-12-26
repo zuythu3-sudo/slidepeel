@@ -14,20 +14,30 @@ import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { chromium } from '@playwright/test'
 
-const usage =
-  'node scripts/peel.js --lang en|zh --out new.pptx [--review new.json] [--fix edits.json] input.png [more.jpg ... | slides.pptx]'
+const usage = [
+  'node scripts/peel.js --lang en|zh --out new.pptx [--review new.json] [--fix edits.json] [--pages 2,4-6] input ...',
+  'Use images or picture-only PPTX files in slide order, or one PDF. The total limit is 30 MB.',
+  'For one PDF or PPTX (up to 200 pages), --pages selects 1–10 distinct pages in the listed order.',
+  'Page numbers start at 1. Omit --pages to import all pages (up to 10).',
+].join('\n')
 const origin = 'https://slidepeel.invalid'
 const mime = {
   '.html': 'text/html',
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
   '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.bcmap': 'application/octet-stream',
+  '.icc': 'application/octet-stream',
+  '.pfb': 'application/octet-stream',
+  '.ttf': 'font/ttf',
   '.wasm': 'application/wasm',
   '.gz': 'application/gzip',
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.pdf': 'application/pdf',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 }
 
@@ -35,24 +45,48 @@ function check(condition, message) {
   if (!condition) throw new Error(message)
 }
 
+function parsePages(value) {
+  const pages = []
+  for (const item of value.split(',')) {
+    const match = /^([1-9]\d{0,2})(?:\s*-\s*([1-9]\d{0,2}))?$/.exec(item.trim())
+    check(match, 'Use positive page numbers or inclusive ranges such as --pages 2,4-6.')
+    const first = Number(match[1])
+    const last = Number(match[2] ?? match[1])
+    check(first <= last && last <= 200, 'Use ascending ranges within pages 1–200.')
+    check(pages.length + last - first + 1 <= 10, 'Select at most 10 pages.')
+    for (let n = first; n <= last; n++) {
+      check(!pages.includes(n), 'Duplicate page ' + n + ' in --pages.')
+      pages.push(n)
+    }
+  }
+  return pages
+}
+
 export function parseArgs(args) {
   const options = { inputs: [] }
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]
     if (!arg.startsWith('-')) {
-      check(/\.(png|jpe?g|webp|pptx)$/i.test(arg), 'Unsupported input: ' + arg)
+      check(/\.(png|jpe?g|webp|pptx|pdf)$/i.test(arg), 'Unsupported input: ' + arg)
       options.inputs.push(arg)
       continue
     }
-    check(/^--(lang|out|review|fix)$/.test(arg), 'Unknown option: ' + arg)
+    check(/^--(lang|out|review|fix|pages)$/.test(arg), 'Unknown option: ' + arg)
     const key = arg.slice(2)
     check(!options[key], 'Duplicate option: ' + arg)
     const value = args[++i]
     check(value && !value.startsWith('-'), 'Missing value for ' + arg)
-    options[key] = value
+    options[key] = key === 'pages' ? parsePages(value) : value
   }
   check(['en', 'zh'].includes(options.lang) && options.out && options.inputs.length, usage)
   check(options.inputs.length <= 10, 'Use up to 10 slides.')
+  if (options.inputs.some((path) => /\.pdf$/i.test(path)))
+    check(options.inputs.length === 1, 'Process one PDF at a time without other inputs.')
+  if (options.pages)
+    check(
+      options.inputs.length === 1 && /\.(pptx|pdf)$/i.test(options.inputs[0]),
+      '--pages requires one PDF or PPTX file.',
+    )
   check(/\.pptx$/i.test(options.out), '--out must be a .pptx file.')
   for (const key of ['fix', 'review']) {
     if (options[key]) check(/\.json$/i.test(options[key]), '--' + key + ' must be a .json file.')
@@ -83,21 +117,36 @@ export function applyFix(fresh, edits) {
   }
   check(
     isDeepStrictEqual(next, edits),
-    'Review mismatch. Use the same inputs, order and language. Edit only text and enabled.',
+    'Review mismatch. Use the same inputs, pages, order and language. Edit only text and enabled.',
   )
   return next
 }
 
+export function localAssetType(url) {
+  const { origin: host, pathname } = new URL(url)
+  if (host !== origin) return
+  if (
+    /^\/(index\.html|mark\.svg)$/.test(pathname) ||
+    /^\/assets\/[\w.-]+\.(m?js|css|svg|png|webp|jpe?g|wasm)$/.test(pathname) ||
+    /^\/ocr\/[\w.-]+\.(js|gz|wasm)$/.test(pathname) ||
+    /^\/pdf\/cmaps\/[\w.-]+\.bcmap$/.test(pathname) ||
+    /^\/pdf\/iccs\/[\w.-]+\.icc$/.test(pathname) ||
+    /^\/pdf\/wasm\/[\w.-]+\.(wasm|js)$/.test(pathname) ||
+    /^\/pdf\/standard_fonts\/[\w.-]+\.(ttf|pfb)$/.test(pathname)
+  )
+    return mime[extname(pathname)]
+}
+
 async function openPage(browser, dist) {
   const page = await browser.newPage({ locale: 'en-US', serviceWorkers: 'block', offline: true })
-  await page.route('**/*', async (route) => {
-    const { origin: host, pathname } = new URL(route.request().url())
-    if (host !== origin || !/^\/(index\.html|mark\.svg|(assets|ocr)\/[\w.-]+)$/.test(pathname))
-      return route.abort()
-    const contentType = mime[extname(pathname)]
+  await page.context().route('**/*', async (route) => {
+    const request = route.request()
+    const contentType = localAssetType(request.url())
+    if (request.method() !== 'GET' || !contentType) return route.abort()
     try {
+      const { pathname } = new URL(request.url())
       const path = realpathSync(join(dist, pathname))
-      if (contentType && path.startsWith(dist + sep)) return await route.fulfill({ path, contentType })
+      if (path.startsWith(dist + sep)) return await route.fulfill({ path, contentType })
     } catch {
       /* Missing build artifacts must never fall back to the network. */
     }
@@ -108,8 +157,15 @@ async function openPage(browser, dist) {
   return page
 }
 
-async function recognize(page, files, lang) {
+async function recognize(page, files, lang, pageNumbers) {
   await page.selectOption('#language', lang === 'zh' ? 'chi_sim+eng' : 'eng')
+  // An empty batch imports every page, bypassing the interactive picker.
+  await page
+    .locator('#file')
+    .evaluate(
+      (el, batch) => el.setAttribute('data-batch', batch),
+      pageNumbers ? JSON.stringify(pageNumbers) : '',
+    )
   await page.setInputFiles('#file', files)
   await page.waitForFunction(() => !document.querySelector('#busy').open, null, { timeout: 300000 })
   const error = await page.textContent('#toast')
@@ -118,10 +174,16 @@ async function recognize(page, files, lang) {
     error || 'Import failed. Refusing to export the demo.',
   )
   const count = (await page.locator('#filmstrip button').count()) || 1
+  if (pageNumbers) check(count === pageNumbers.length, 'Page count mismatch. Rebuild the local app.')
   const pages = []
   for (let i = 0; i < count; i++) {
     if (count > 1) await page.locator('#filmstrip button').nth(i).click()
     const name = await page.textContent('#pageName')
+    if (pageNumbers)
+      check(
+        name === files[0].name + ' · ' + pageNumbers[i],
+        'Source page mismatch. Rebuild the local app.',
+      )
     const lines = await page.locator('#lines .entry').evaluateAll((rows) =>
       rows.map((row, j) => {
         const original = row.querySelector('span').textContent
@@ -241,7 +303,7 @@ async function run(options) {
         name: f.name,
         sha256: createHash('sha256').update(f.buffer).digest('hex'),
       })),
-      pages: await recognize(page, files, lang),
+      pages: await recognize(page, files, lang, options.pages),
     }
     const result = fix ? applyFix(fresh, edits) : fresh
     await edit(page, result)

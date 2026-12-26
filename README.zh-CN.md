@@ -1,8 +1,8 @@
 # SlidePeel
 
-**把截图里的字变成可以继续编辑的 PowerPoint 文本框。**
+**把截图、PDF 或图片型 PPT 里的一行字变成可以继续编辑的 PowerPoint 文本框。**
 
-[在线试改日期](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh) · [下载可编辑的 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [离线版](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [English](README.md)
+[在线试改日期](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh) · [试用两页 PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=zh) · [下载可编辑的 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [离线版](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [English](README.md)
 
 明天要做汇报，活动日期临时变了，手里只剩一张图片。点选日期，点击「仅改此行」，输入新日期，导出后同事还能在 PowerPoint 里继续改。其他文字和图形都留在原图上。
 
@@ -10,7 +10,15 @@
 
 [查看示例原图](examples/future-forms.png) · [操作动图](examples/one-line.gif) · [试试自己的截图](https://zuythu3-sudo.github.io/slidepeel/?lang=zh)
 
-**断网也能改。** 下载 [SlidePeel.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html)，在电脑上双击打开，粘贴截图后框住一行文字即可替换。编辑器和两个示例都在这一个文件里，无需安装。需要离线自动识别时，请下载[完整版 ZIP](https://github.com/zuythu3-sudo/slidepeel/releases/latest)，按包内 START.txt 运行。
+**断网也能改。** 下载 [SlidePeel.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html)，在电脑上双击打开，粘贴截图后框住一行文字即可替换。单文件版支持图片和纯图片型 PPTX。需要离线打开 PDF 或自动识别时，请下载[完整版 ZIP](https://github.com/zuythu3-sudo/slidepeel/releases/latest)，按包内 START.txt 运行。
+
+## 点击文字却选中整张幻灯片怎么办
+
+单独打开一份 PDF 或纯图片型 PPTX，挑出要改的页面。**导出的新文件只包含所选页。** 如果原来有 15 页，只改第 11 页，可以把改好的那页复制回原稿。
+
+用[两页练习 PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=zh)试一下。选择第 2 页，点「打开所选页」，让浏览器识别文字。点选 May 14, 2027，选择「仅改此行」，输入「6 月 9 日」。在 PowerPoint 里打开成品，再把 9 改成 12，检查日期能否继续编辑。
+
+[原始 PDF](examples/workshop.pdf) · [导出的单页 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/workshop-zh.pptx) · [在 PowerPoint 再次修改后的效果](examples/workshop-office-zh.png)
 
 ## 1 分钟试用
 
@@ -24,7 +32,8 @@
 
 ## 适合哪些材料
 
-- 支持 PNG、JPEG、WebP 和每页只有一张未裁剪全屏 PNG 或 JPEG 的 PPTX。一次最多 10 页，合计 30 MB。复杂 PPTX 可截取需要的页面。暂不支持 PDF。
+- 支持 PNG、JPEG、WebP、PDF 和图片型 PPTX。一次最多处理 10 页，合计 30 MB。单独打开 PDF 或 PPTX 时，源文件可有最多 200 页。需要密码的 PDF 无法直接打开。
+- PDF 页面会先转成图片，原来的文字层和链接不会保留。所选 PPTX 页面须为一张未裁剪的全屏 PNG 或 JPEG。复杂 PPTX 可先另存为 PDF 或截图。
 - 只把勾选的文字转换成文本框，图表和照片留在底图上。素色和简单渐变背景效果较好，复杂纹理可能留下残影。短标题或特殊字体容易识别错，字号和位置也可能需要微调。
 - 图片会铺白底，最长边限制为 2560 像素，每页最多 400 万像素。超大图片和极端长宽比会被拒绝。新文件沿用首页比例，不保留母版、动画和备注。
 
@@ -49,7 +58,13 @@ node scripts/peel.js --lang zh --out draft.pptx --review review.json examples/fu
 node scripts/peel.js --lang zh --out final.pptx --fix review.json examples/future-forms.png
 ```
 
-第一次运行后，可修改校对文件中各行的 `text` 和 `enabled`。将 `enabled` 设为 `false` 可保留原图。第二次运行需使用相同素材、顺序和识别语言。命令行拒绝覆盖已有文件。校对文件含原文和文件名，请保存在本地。
+处理单份 PDF 或 PPTX 时，可用 `--pages 2` 指定第 2 页。例子如下。
+
+```sh
+node scripts/peel.js --lang zh --pages 2 --out page-two.pptx --review page-two.json examples/workshop.pdf
+```
+
+第一次运行后，可修改校对文件中各行的 `text` 和 `enabled`。将 `enabled` 设为 `false` 可保留原图。第二次运行需使用相同素材、选页、顺序和识别语言。命令行拒绝覆盖已有文件。校对文件含原文和文件名，请保存在本地。
 
 用 Codex 打开仓库可试用[配套技能](.agents/skills/slidepeel/SKILL.md)。
 

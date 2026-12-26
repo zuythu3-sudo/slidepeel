@@ -2,6 +2,7 @@ import { example, iconsInit } from './sample.js'
 import { translate, t, summary, onlyLabel } from './i18n.js'
 import { makePage, active, cleaned, readImage, exportPage, layer, paintText, canvasOf } from './model.js'
 import { buildDeck } from './deck.js'
+import { choosePages } from './choose.js'
 
 const $ = (id) => document.getElementById(id)
 const pressed = (node, value) => node.setAttribute('aria-pressed', String(value))
@@ -371,21 +372,75 @@ $('scan').onclick = async () => {
     busy.close()
   }
 }
-async function openFiles(files) {
-  if (!files.length || busy.open) return
+async function pick(name, count, preview) {
+  const request = $('file').getAttribute('data-batch')
+  if (request !== null) {
+    const selected = request ? JSON.parse(request) : Array.from({ length: count }, (_, i) => i + 1)
+    if (
+      !Array.isArray(selected) ||
+      !selected.length ||
+      selected.length > 10 ||
+      new Set(selected).size !== selected.length ||
+      selected.some((n) => !Number.isInteger(n) || n < 1 || n > count)
+    ) {
+      notice('pageBounds')
+      return null
+    }
+    return selected
+  }
+  if (count === 1) return [1]
+  busy.close()
+  const selected = await choosePages(name, count, preview)
+  if (selected) start('loading')
+  return selected
+}
+
+async function picturePreview(blob) {
+  const image = await createImageBitmap(blob)
+  try {
+    const scale = Math.min(1, 360 / Math.max(image.width, image.height))
+    const canvas = canvasOf(Math.round(image.width * scale), Math.round(image.height * scale))
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+    return canvas
+  } finally {
+    image.close()
+  }
+}
+
+let opening = false
+async function openFiles(files, examplePdf = false) {
+  if (!files.length || busy.open || opening) return
   if (files.length > 10 || files.reduce((s, f) => s + f.size, 0) > 30 * 1024 * 1024)
     return notice('limit')
   if (dirty && !confirm(t('confirm'))) return
+  opening = true
   start('loading')
   let error = 'limit'
+  let pdf
   try {
     const queue = []
     for (const file of files) {
-      if (/\.pptx$/i.test(file.name)) {
+      if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+        if (import.meta.env.SLIDEPEEL_PORTABLE) return notice('pdfUnavailable')
+        if (files.length !== 1) return notice('onePdf')
+        error = 'badPdf'
+        const { inspectPdf } = await import('./pdf.js')
+        pdf = await inspectPdf(new Uint8Array(await file.arrayBuffer()))
+        const ids = await pick(file.name, pdf.count, (n) => pdf.render(n, true))
+        if (!ids) return
+        for (const number of ids) queue.push({ number, name: file.name + ' · ' + number })
+      } else if (/\.pptx$/i.test(file.name)) {
         error = 'badDeck'
-        const { extractSlides } = await import('./import.js')
-        const blobs = extractSlides(new Uint8Array(await file.arrayBuffer()))
-        blobs.forEach((blob, i) => queue.push({ blob, name: file.name + ' · ' + (i + 1) }))
+        const { inspectSlides } = await import('./import.js')
+        const deck = inspectSlides(new Uint8Array(await file.arrayBuffer()))
+        const ids =
+          files.length === 1
+            ? await pick(file.name, deck.count, (n) => picturePreview(deck.extract([n])[0]))
+            : Array.from({ length: deck.count }, (_, i) => i + 1)
+        if (!ids) return
+        if (queue.length + ids.length > 10) return notice('limit')
+        const blobs = deck.extract(ids)
+        blobs.forEach((blob, i) => queue.push({ blob, name: file.name + ' · ' + ids[i] }))
       } else if (/^image\/(png|jpeg|webp)$/.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name)) {
         queue.push({ blob: file, name: file.name || t('page') })
       } else return notice('limit')
@@ -394,9 +449,9 @@ async function openFiles(files) {
     const slides = []
     const manualImport = import.meta.env.SLIDEPEEL_PORTABLE || $('manual').checked
     let failed = false
-    for (const { blob, name } of queue) {
-      error = 'badImage'
-      const canvas = await readImage(blob)
+    for (const { blob, name, number } of queue) {
+      error = pdf ? 'badPdf' : 'badImage'
+      const canvas = pdf ? await pdf.render(number) : await readImage(blob)
       let regions = []
       if (!manualImport && !failed) {
         try {
@@ -406,15 +461,21 @@ async function openFiles(files) {
         }
       }
       const page = makePage(canvas, name, regions)
+      if (examplePdf) {
+        page.sample = true
+        page.pdfExample = true
+      }
       page.manualImport = manualImport
       slides.push(page)
     }
     show(slides)
     if (failed) notice('fail')
-  } catch {
-    notice(error)
+  } catch (err) {
+    notice(err.name === 'PasswordException' ? 'lockedPdf' : error)
   } finally {
     busy.close()
+    opening = false
+    await pdf?.close().catch(() => {})
   }
 }
 
@@ -495,7 +556,8 @@ $('try-date').onclick = () => demo(true)
 $('try-own').onclick = () => $('file').click()
 $('copy').onclick = async () => {
   const lang = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en'
-  const link = 'https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=' + lang
+  const demoName = current().pdfExample ? 'pdf' : 'date'
+  const link = 'https://zuythu3-sudo.github.io/slidepeel/?demo=' + demoName + '&lang=' + lang
   try {
     await navigator.clipboard.writeText(link)
     notice('copied')
@@ -507,9 +569,29 @@ if (import.meta.env.SLIDEPEEL_PORTABLE) {
   $('scan').hidden = true
   $('language').hidden = true
   $('manual').closest('label').hidden = true
+  $('manual-pages').closest('label').hidden = true
 } else if (import.meta.env.PROD) {
   $('portable').hidden = false
 }
+if (!import.meta.env.SLIDEPEEL_PORTABLE) {
+  $('file').accept += ',.pdf'
+  $('try-pdf').hidden = false
+  $('try-pdf').onclick = async () => {
+    $('try-pdf').disabled = true
+    try {
+      const response = await fetch('./examples/workshop.pdf')
+      if (!response.ok) throw new Error('Sample unavailable')
+      const file = new File([await response.blob()], 'workshop.pdf', { type: 'application/pdf' })
+      await openFiles([file], true)
+    } catch {
+      notice('badPdf')
+    } finally {
+      $('try-pdf').disabled = false
+    }
+  }
+}
 iconsInit()
 translate()
-demo(new URLSearchParams(location.search).get('demo') === 'date')
+const requestedDemo = new URLSearchParams(location.search).get('demo')
+demo(requestedDemo === 'date')
+if (!import.meta.env.SLIDEPEEL_PORTABLE && requestedDemo === 'pdf') $('try-pdf').click()

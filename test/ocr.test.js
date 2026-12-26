@@ -52,6 +52,22 @@ test('returns no boxes for blank images or unusable lines', () => {
   assert.deepEqual(extractLines([block(word('  ', 0, 0, 30, 16), word('x', 2, 0, 2, 10))]), [])
 })
 
+test('ignore uncertain bracket fragments without dropping prices, labels or deliberate symbols', () => {
+  const blocks = [
+    block(
+      word('[|', 3, 3, 28, 28, 18),
+      word('[Q3]', 33, 3, 93, 28, 55),
+      word('¥29', 100, 3, 160, 28, 43),
+      word('||', 165, 3, 175, 28, 94),
+      word('+', 180, 3, 192, 28, 44),
+    ),
+  ]
+  assert.deepEqual(
+    extractLines(blocks).map((b) => b.text),
+    ['[Q3]', '¥29', '||', '+'],
+  )
+})
+
 test('rejects unavailable models and zero-area canvases before starting a worker', async () => {
   await assert.rejects(recognize({ width: 1, height: 1 }, 'fra'), /language/)
   await assert.rejects(recognize({ width: 1, height: 0 }), /empty image/)

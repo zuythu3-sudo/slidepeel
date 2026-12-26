@@ -26,6 +26,8 @@ jobs:
       - run: npm run test:portable
       - name: Run CLI on a real input image
         run: node scripts/peel.js --lang en --out out.pptx --review review.json examples/future-forms.png
+      - name: Convert only the second PDF page with the offline CLI
+        run: node scripts/peel.js --lang en --pages 2 --out pdf.pptx --review pdf-review.json examples/workshop.pdf
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

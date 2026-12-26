@@ -11,8 +11,9 @@ function check(condition, message = unsupported) {
   if (!condition) throw new Error(message)
 }
 
-function unpack(bytes) {
+function unpack(bytes, paths) {
   check(bytes instanceof Uint8Array && bytes.length <= 30 * MB, 'Choose a PPTX up to 30 MB.')
+  const wanted = new Set(paths)
   const seen = new Set()
   let total = 0
   return unzipSync(bytes, {
@@ -26,9 +27,9 @@ function unpack(bytes) {
         'Unsafe or duplicate PPTX entry.',
       )
       seen.add(name.toLowerCase())
-      return /^ppt\/(?:presentation\.xml|_rels\/presentation\.xml\.rels|(?:slides|slideLayouts|slideMasters)\/(?:_rels\/)?[^/]+\.xml(?:\.rels)?|media\/[^/]+\.(?:png|jpe?g))$/i.test(
-        name,
-      )
+      // Only inflate the requested parts, even for large decks. Paths come
+      // from the fixed presentation entry point or the allowlist in target().
+      return wanted.has(name)
     },
   })
 }
@@ -59,10 +60,13 @@ function only(parent, ns, ...names) {
   for (const el of parent.children) check(el.namespaceURI === ns && names.includes(el.localName))
 }
 
+function relPath(part) {
+  return part.replace(/([^/]+)$/, '_rels/$1.rels')
+}
+
 function relations(files, part) {
-  const path = part.replace(/([^/]+)$/, '_rels/$1.rels')
   const links = new Map()
-  const root = xml(files, path, 'Relationships', REL)
+  const root = xml(files, relPath(part), 'Relationships', REL)
   only(root, REL, 'Relationship')
   for (const rel of root.children) {
     const id = rel.getAttribute('Id')
@@ -162,29 +166,39 @@ function pictureId(slide, width, height) {
 
 // A layout or master can add visible artwork behind a transparent image.
 // Allow empty templates and template placeholders, but no actual artwork.
-function checkTemplates(files, links, checked) {
+function checkTemplates(bytes, parents) {
   for (const [type, tag] of [
     ['slideLayout', 'sldLayout'],
     ['slideMaster', 'sldMaster'],
   ]) {
-    const matches = [...links.values()].filter((rel) => rel.getAttribute('Type') === R + '/' + type)
-    if (!matches.length) return
-    check(matches.length === 1)
-    const part = target(matches[0], type)
-    if (checked.has(part)) return
-    checked.add(part)
-    const root = xml(files, part, tag)
-    const content = one(root, 'cSld')
-    const tree = one(content, 'spTree')
-    only(tree, P, 'nvGrpSpPr', 'grpSpPr', 'sp', 'extLst')
-    for (const shape of tree.getElementsByTagNameNS(P, 'sp'))
-      check(shape.getElementsByTagNameNS(P, 'ph').length)
-    const bg = one(content, 'bg', P, true)
-    if (bg) {
-      const ref = one(bg, 'bgRef')
-      check(ref.getAttribute('idx') === '1001' && one(ref, 'schemeClr', A).getAttribute('val') === 'bg1')
+    const parts = new Set()
+    for (const links of parents) {
+      const matches = [...links.values()].filter((rel) => rel.getAttribute('Type') === R + '/' + type)
+      check(matches.length <= 1)
+      if (matches.length) parts.add(target(matches[0], type))
     }
-    if (type === 'slideLayout') links = relations(files, part)
+    if (!parts.size) return
+    const files = unpack(
+      bytes,
+      [...parts].flatMap((part) => (type === 'slideLayout' ? [part, relPath(part)] : [part])),
+    )
+    parents = []
+    for (const part of parts) {
+      const root = xml(files, part, tag)
+      const content = one(root, 'cSld')
+      const tree = one(content, 'spTree')
+      only(tree, P, 'nvGrpSpPr', 'grpSpPr', 'sp', 'extLst')
+      for (const shape of tree.getElementsByTagNameNS(P, 'sp'))
+        check(shape.getElementsByTagNameNS(P, 'ph').length)
+      const bg = one(content, 'bg', P, true)
+      if (bg) {
+        const ref = one(bg, 'bgRef')
+        check(
+          ref.getAttribute('idx') === '1001' && one(ref, 'schemeClr', A).getAttribute('val') === 'bg1',
+        )
+      }
+      if (type === 'slideLayout') parents.push(relations(files, part))
+    }
   }
 }
 
@@ -207,28 +221,60 @@ function dimensions(data, png) {
   throw new Error(unsupported)
 }
 
-export function extractSlides(bytes) {
-  const files = unpack(bytes)
-  const doc = xml(files, 'ppt/presentation.xml', 'presentation')
+export function selectSlideParts(parts, pageNumbers) {
+  check(
+    Array.isArray(pageNumbers) && pageNumbers.length > 0 && pageNumbers.length <= 10,
+    'Choose 1–10 slides.',
+  )
+  const seen = new Set()
+  return Array.from(pageNumbers, (n) => {
+    check(
+      Number.isInteger(n) && n > 0 && n <= parts.length && !seen.has(n),
+      'Invalid or duplicate slide number.',
+    )
+    seen.add(n)
+    return parts[n - 1]
+  })
+}
+
+// Inspect only the presentation order. Slide XML, templates and image bytes
+// are loaded in batches once the caller chooses page numbers (starting at 1).
+export function inspectSlides(bytes) {
+  const path = 'ppt/presentation.xml'
+  const files = unpack(bytes, [path, relPath(path)])
+  const doc = xml(files, path, 'presentation')
   const ids = one(doc, 'sldIdLst')
   only(ids, P, 'sldId')
-  check(ids.children.length > 0 && ids.children.length <= 10, 'Choose a PPTX with 1–10 slides.')
+  check(ids.children.length > 0 && ids.children.length <= 200, 'Choose a PPTX with 1–200 slides.')
   const size = one(doc, 'sldSz')
   const width = number(size, 'cx'),
     height = number(size, 'cy')
   check(width > 0 && height > 0)
-  const links = relations(files, 'ppt/presentation.xml')
-  const seen = new Set(),
-    templates = new Set()
+  const links = relations(files, path)
+  const parts = Array.from(ids.children, (id) => target(links.get(id.getAttributeNS(R, 'id')), 'slide'))
+  check(new Set(parts).size === parts.length)
+  return {
+    count: parts.length,
+    extract(pageNumbers) {
+      return readPictures(bytes, selectSlideParts(parts, pageNumbers), width, height)
+    },
+  }
+}
+
+function readPictures(bytes, parts, width, height) {
+  const slides = unpack(
+    bytes,
+    parts.flatMap((part) => [part, relPath(part)]),
+  )
+  const links = parts.map((part) => relations(slides, part))
+  const paths = parts.map((part, i) => {
+    const imageId = pictureId(xml(slides, part, 'sld'), width, height)
+    return target(links[i].get(imageId), 'image')
+  })
+  checkTemplates(bytes, links)
+  const files = unpack(bytes, paths)
   const images = new Map()
-  return Array.from(ids.children, (id) => {
-    const part = target(links.get(id.getAttributeNS(R, 'id')), 'slide')
-    check(!seen.has(part))
-    seen.add(part)
-    const imageId = pictureId(xml(files, part, 'sld'), width, height)
-    const resources = relations(files, part)
-    checkTemplates(files, resources, templates)
-    const path = target(resources.get(imageId), 'image')
+  return paths.map((path) => {
     if (!images.has(path)) {
       const data = files[path],
         png = /\.png$/i.test(path)
@@ -240,4 +286,10 @@ export function extractSlides(bytes) {
     }
     return images.get(path)
   })
+}
+
+export function extractSlides(bytes) {
+  const deck = inspectSlides(bytes)
+  check(deck.count <= 10, 'Choose a PPTX with 1–10 slides.')
+  return deck.extract(Array.from({ length: deck.count }, (_, i) => i + 1))
 }

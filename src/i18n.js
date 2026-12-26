@@ -12,6 +12,35 @@ const copy = {
     '此文件没有可编辑文字。勾选一行或框选文字后再导出。',
   ],
   tryDate: ['Try the date change', '试试只改日期'],
+  tryPdf: ['Try a two-page PDF', '试用两页 PDF'],
+  pickPages: ['Choose pages', '选择页面'],
+  pageRange: ['Page range', '浏览页码'],
+  pages: ['pages', '页'],
+  pickNote: [
+    'Pick up to 10 pages. Only these pages will be exported, in their original order.',
+    '最多选 10 页。导出只包含选中的页面，按原顺序排列。',
+  ],
+  picked: ['Selected', '已选'],
+  unavailable: ['Unavailable', '无法打开'],
+  previewError: [
+    'Some pages cannot be read. You can still select the others or paste a screenshot.',
+    '部分页面无法读取，仍可选择其他页面，或改用截图。',
+  ],
+  openPages: ['Open selection', '打开所选页'],
+  pdfUnavailable: [
+    'Use the full editor for PDF, or paste a screenshot here.',
+    '单文件版可粘贴截图。请使用完整版打开 PDF。',
+  ],
+  onePdf: ['Open one PDF at a time.', '请单独打开一个 PDF 文件。'],
+  pageBounds: [
+    'Choose 1–10 distinct pages from the document with --pages.',
+    '请用 --pages 指定文档内 1 至 10 个不重复的页码。',
+  ],
+  badPdf: [
+    'Cannot open this PDF. Try an unlocked document with 1–200 pages, or paste a screenshot.',
+    '无法打开此 PDF。请使用 1 至 200 页的未加密文档，或粘贴截图。',
+  ],
+  lockedPdf: ['This PDF needs a password. Try a screenshot instead.', '此 PDF 需要密码，请改用截图。'],
   source: ['Example PNG', '示例原图 PNG'],
   output: ['Example PPTX', '示例成品 PPTX'],
   copy: ['Copy public demo link', '复制公开示例链接'],
@@ -53,8 +82,8 @@ const copy = {
   reset: ['Reset line', '还原此行'],
   save: ['Export PowerPoint', '导出 PowerPoint'],
   note: [
-    'Drop PNG, JPG, WebP or image-only PPTX files here. You can also paste with Ctrl / ⌘ + V.',
-    '拖入 PNG、JPG、WebP 或纯图片型 PPTX 文件，也可以用 Ctrl / ⌘ + V 粘贴截图。',
+    'Drop a PDF, image-only PPTX, PNG, JPG or WebP. Paste a screenshot with Ctrl / ⌘ + V.',
+    '拖入 PDF、纯图片型 PPTX、PNG、JPG 或 WebP，也可以用 Ctrl / ⌘ + V 粘贴截图。',
   ],
   example: ['Reload example', '载入示例'],
   help: ['File limits, privacy & how it works', '文件限制、隐私与使用说明'],
@@ -64,8 +93,8 @@ const copy = {
     '双击 HTML 文件即可手动框选，无需安装。这个版本不含自动识别。',
   ],
   limits: [
-    'Open up to 10 slides, 30 MB total. PPTX import accepts one uncropped full-slide PNG or JPEG per page. Export creates a new deck, without notes, animations or masters. Large images are scaled to 2560 px and 4 MP per page. Choose English or Chinese + English before opening. Only checked lines are replaced. Charts and photos stay in the background. Fonts and placement are estimates.',
-    '一次最多 10 页、合计 30 MB。PPTX 仅支持每页一张未裁剪的全屏 PNG 或 JPEG。导出会新建文件，不保留备注、动画和母版。大图限制为长边 2560 像素、单页 400 万像素。打开前可选择英文或中英混合识别。只替换勾选的文字，图表和照片保留在底图上。字体和位置为估算值。',
+    'Open a single PDF or picture-only PPTX of up to 200 pages to choose 1–10 pages. Limit 30 MB total. PDFs are rendered as images. Each selected PPTX page needs one uncropped full-slide PNG or JPEG. Export creates a new deck without notes, animations or masters. Only checked lines are replaced. Check fonts and placement.',
+    '单独打开 200 页以内的 PDF 或纯图片型 PPTX，可选 1 至 10 页。文件合计不超过 30 MB。PDF 按图片处理，所选 PPTX 页面须为一张未裁剪的全屏 PNG 或 JPEG。导出为新文件，不保留备注、动画和母版。仅替换勾选的行，字体与位置需要校对。',
   ],
   privacy: [
     'OCR runs in your browser. The browser downloads the engine and language files from this site on first use. No slide data is sent. Edits disappear when you reload or open new files. The example has pre-marked text. Use Re-scan to test OCR.',
@@ -111,8 +140,8 @@ const copy = {
   confirm: ['Replace your edits with new slides?', '打开新文件会覆盖当前修改，继续吗？'],
   rescan: ['Re-scan this page and discard its edits?', '重新识别此页并放弃本页修改？'],
   limit: [
-    'Use up to 10 slides, 30 MB total. Choose PNG, JPEG, WebP or an image-only PPTX.',
-    '一次最多 10 页、共 30 MB。支持 PNG、JPEG、WebP 和纯图片型 PPTX。',
+    'Import up to 10 pages, 30 MB total. For page selection, open a single file.',
+    '每次处理最多 10 页、合计 30 MB。想挑选页面时，请单独打开一个文件。',
   ],
   badDeck: [
     'Only simple image decks are supported. Try a screenshot of the slide instead.',
@@ -140,6 +169,10 @@ const copy = {
 }
 
 if (import.meta.env.SLIDEPEEL_PORTABLE) {
+  copy.note = [
+    'Drop an image or picture-only PPTX, or paste a screenshot. Use the full editor for PDF.',
+    '拖入图片、纯图片型 PPTX 或粘贴截图。需要导入 PDF 时，请使用完整版。',
+  ]
   copy.local = ['Offline · Manual editing', '离线版 · 手动框选']
   copy.subtitle = [
     'Paste a screenshot, draw a box around one line and type its replacement.',

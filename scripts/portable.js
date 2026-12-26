@@ -31,8 +31,10 @@ function single(suffix) {
 
 const chunk = single('.js')
 assert(
-  !Object.keys(chunk.modules).some((name) => /tesseract|[/\\]src[/\\]ocr\.js$/.test(name)),
-  'Unexpected OCR module',
+  !Object.keys(chunk.modules).some((name) =>
+    /tesseract|pdfjs-dist|[/\\]src[/\\](ocr|pdf)\.js$/.test(name),
+  ),
+  'Unexpected OCR or PDF module',
 )
 const js = chunk.code.replace(/\r\n?/g, '\n').replace(/<\/script/gi, '<\\/script')
 const hash = createHash('sha256').update(js).digest('base64')
