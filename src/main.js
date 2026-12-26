@@ -518,13 +518,20 @@ async function picturePreview(blob) {
   }
 }
 
-let opening = false
-async function openFiles(files, examplePdf = false) {
-  if (!files.length || busy.open || opening) return
+let opening = Promise.resolve()
+function openFiles(files, examplePdf = false) {
+  if (!files.length || busy.open || $('picker').open) return
   if (files.length > 10 || files.reduce((s, f) => s + f.size, 0) > 30 * 1024 * 1024)
     return notice('limit')
+  // The picker disappears before its close event and the final preview finish.
+  // Serialize a new drop with that cleanup so the next file isn't discarded.
+  const begin = () => importFiles(files, examplePdf)
+  opening = opening.then(begin, begin)
+  return opening
+}
+
+async function importFiles(files, examplePdf) {
   if (dirty && !confirm(t('confirm'))) return
-  opening = true
   start('loading')
   let error = 'limit'
   let pdf
@@ -585,7 +592,6 @@ async function openFiles(files, examplePdf = false) {
     notice(err.name === 'PasswordException' ? 'lockedPdf' : error)
   } finally {
     busy.close()
-    opening = false
     await pdf?.close().catch(() => {})
   }
 }

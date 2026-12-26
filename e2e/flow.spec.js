@@ -350,6 +350,24 @@ test('PDF picker fits a phone, cancels safely and can skip OCR on a real file', 
   expect(assets.some((p) => p.startsWith('/ocr/'))).toBe(false)
 })
 
+test('an immediate drop after cancelling the picker survives preview cleanup', async ({ page }) => {
+  await page.locator('#file').setInputFiles('examples/workshop.pdf')
+  await expect(page.locator('#picker')).toBeVisible()
+  await page.evaluate(async () => {
+    const pdf = await (await fetch('./examples/workshop.pdf')).blob()
+    const dataTransfer = new DataTransfer()
+    dataTransfer.items.add(new File([pdf], 'retry.pdf', { type: 'application/pdf' }))
+    // close() hides the dialog synchronously, but its close event runs later.
+    document.getElementById('cancel-pages').click()
+    window.dispatchEvent(new DragEvent('drop', { dataTransfer }))
+  })
+  await expect(page.locator('#document-name')).toContainText('retry.pdf')
+  await expect(page.locator('#picker canvas')).toHaveCount(2)
+  await expect(page.locator('#open-pages')).toBeDisabled()
+  await page.locator('#cancel-pages').click()
+  await expect(page.locator('#value')).toHaveValue('May 14, 2027')
+})
+
 test('unsupported PDF input never replaces the previous document', async ({ page }) => {
   await page.locator('#file').setInputFiles({
     name: 'bad.pdf',
