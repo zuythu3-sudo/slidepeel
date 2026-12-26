@@ -81,6 +81,19 @@ const copy = {
   replace: ['Edit text', '修改文字'],
   reset: ['Reset line', '还原此行'],
   save: ['Export PowerPoint', '导出 PowerPoint'],
+  savePng: ['Save PNG', '保存本页 PNG'],
+  copyPng: ['Copy image', '复制本页图片'],
+  copiedPng: ['Current page copied as an image.', '已将本页复制为图片。'],
+  copyFailed: [
+    'Cannot copy here. Choose Save PNG to get the image.',
+    '无法写入剪贴板，请保存本页 PNG。',
+  ],
+  saveFailed: ['Could not save this image. Try a smaller page.', '图片保存失败，请改用更小的页面。'],
+  moveLine: [
+    'Drag to move. Use arrow keys for a precise adjustment.',
+    '拖动文字可移动位置，方向键可微调。',
+  ],
+  restorePosition: ['Reset position', '还原位置'],
   note: [
     'Drop a PDF, image-only PPTX, PNG, JPG or WebP. Paste a screenshot with Ctrl / ⌘ + V.',
     '拖入 PDF、纯图片型 PPTX、PNG、JPG 或 WebP，也可以用 Ctrl / ⌘ + V 粘贴截图。',
@@ -108,8 +121,8 @@ const copy = {
   selectAll: ['Select all', '全部勾选'],
   selectNone: ['Clear all', '全不选'],
   helpLine: [
-    'Uncheck a line to keep the original pixels. Click any text box to edit it.',
-    '取消勾选可保留原图，点选任意文字框即可修改。',
+    'Click a line to edit it, or drag it to move. Uncheck it to keep the original.',
+    '点选文字可修改，拖动可调整位置。取消勾选可保留原图。',
   ],
   switchLine: [
     'To switch lines, click the original text in the image and choose “Only this line”.',
@@ -121,6 +134,10 @@ const copy = {
     '此处背景较复杂，请检查文字残影。取消勾选可保留原图。',
   ],
   uncertain: ['Low OCR confidence. Check this line before export.', '识别把握较低，请在导出前校对。'],
+  clipped: [
+    'Text crosses the page edge. Move it or reduce the font size.',
+    '文字超出页面边缘，请移动文字或缩小字号。',
+  ],
   overflow: [
     'Text may run past the original area. Try a smaller size.',
     '文字可能超出原区域，建议调小字号。',

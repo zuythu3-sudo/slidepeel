@@ -16,17 +16,20 @@
 
 单独打开一份 PDF 或纯图片型 PPTX，挑出要改的页面。**导出的新文件只包含所选页。** 如果原来有 15 页，只改第 11 页，可以把改好的那页复制回原稿。
 
-用[两页练习 PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=zh)试一下。选择第 2 页，点「打开所选页」，让浏览器识别文字。点选 May 14, 2027，选择「仅改此行」，输入「6 月 9 日」。在 PowerPoint 里打开成品，再把 9 改成 12，检查日期能否继续编辑。
+| [练习 PDF](https://zuythu3-sudo.github.io/slidepeel/examples/workshop.pdf) 第 2 页原图 | 在 PowerPoint 里再次修改后 |
+| --- | --- |
+| <img src="examples/future-forms.png" alt="海报原日期为 May 14, 2027" width="440"> | <img src="examples/workshop-office-zh.png" alt="在 PowerPoint 中将日期改为 6 月 12 日" width="440"> |
 
-[原始 PDF](examples/workshop.pdf) · [导出的单页 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/workshop-zh.pptx) · [在 PowerPoint 再次修改后的效果](examples/workshop-office-zh.png)
+[在线试改 PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=zh)，勾选第 2 页，点「打开所选页」。识别完成后点选 May 14, 2027，选择「仅改此行」，输入「6 月 9 日」。导出或直接[下载单页 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/workshop-zh.pptx)，日期是唯一的文本框。右图是在 PowerPoint 里把 9 改成 12、保存再打开后的效果。
 
 ## 1 分钟试用
 
 1. 只改一行时，先勾选「导入时跳过 OCR，手动框选」，再粘贴截图或拖入图片。贴着原文字画框，输入新内容。需要批量找字时，保持默认设置，选好英文或中英混合识别再导入。
 2. 核对数字和人名。想改另一行时，点选原图中的文字，再点「仅改此行」。这个操作只影响当前页。想同时改两行，可在列表中勾选两行。漏识别时点「框选文字」手动补上。
-3. 在「原图」和「编辑」之间切换检查效果。导出后在 PowerPoint 里点选文本，确认还能改字。
+3. 拖动替换后的文字调整位置。焦点在画面里的文字框上时，按方向键移动 1 像素，按住 **Shift** 加方向键移动 10 像素。点「还原位置」会保留改好的文字和样式。
+4. 在「原图」和「编辑」之间切换检查效果。点「导出 PowerPoint」可保留所选页上的可编辑文本框。「保存本页 PNG」和「复制本页图片」只输出当前页，修改后的文字会合并到图片里。
 
-打开网页时的示例已预先标注，可以点「重新识别」测试实际效果。手动导入可以省去下载识别引擎和语言包的时间。想切换为自动识别时，点「识别本页」。这会替换本页的手动标注，请先导出需要保留的改动。
+日期示例已预先标注，可以点「重新识别」测试 OCR。手动导入无需下载识别引擎和语言包。「识别本页」会替换本页的手动标注，请先导出需要保留的改动。
 
 识别、修补和导出都在浏览器里完成。首次自动识别时会从本站下载识别引擎和语言包。无需账户或 API 密钥，没有统计脚本。刷新或载入其他文件会清空当前编辑。
 

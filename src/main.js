@@ -1,8 +1,19 @@
 import { example, iconsInit } from './sample.js'
 import { translate, t, summary, onlyLabel } from './i18n.js'
-import { makePage, active, cleaned, readImage, exportPage, layer, paintText, canvasOf } from './model.js'
+import {
+  makePage,
+  active,
+  cleaned,
+  readImage,
+  exportPage,
+  layer,
+  paintText,
+  textLayout,
+  canvasOf,
+} from './model.js'
 import { buildDeck } from './deck.js'
 import { choosePages } from './choose.js'
+import { copyPng, downloadPng } from './snapshot.js'
 
 const $ = (id) => document.getElementById(id)
 const pressed = (node, value) => node.setAttribute('aria-pressed', String(value))
@@ -67,7 +78,9 @@ function drawPreview() {
   cache ??= cleaned(page)
   ctx.putImageData(cache, 0, 0)
   for (const box of active(page)) {
-    box.overflow = paintText(ctx, box) > box.w * 1.09
+    const { width, minX, maxX, minY, maxY } = paintText(ctx, box)
+    box.clipped = box.x < minX || box.x > maxX || box.y < minY || box.y > maxY
+    box.overflow = width > box.w * 1.09
   }
 }
 
@@ -76,6 +89,7 @@ function hintKey() {
   if (drawing) return 'marking'
   if (!box) return current().manualImport ? 'startDrawing' : 'none'
   if (!box.enabled) return 'muted'
+  if (box.clipped) return 'clipped'
   if (box.complex) return 'complex'
   if (box.overflow) return 'overflow'
   if (box.confidence < 65) return 'uncertain'
@@ -85,7 +99,7 @@ function hintKey() {
 function hint() {
   const key = hintKey()
   $('hint').textContent = t(key)
-  $('hint').classList.toggle('warn', ['uncertain', 'complex', 'overflow'].includes(key))
+  $('hint').classList.toggle('warn', ['uncertain', 'complex', 'overflow', 'clipped'].includes(key))
 }
 
 function select(i, focus = false) {
@@ -98,6 +112,7 @@ function select(i, focus = false) {
   for (const el of $('targets').children) pressed(el, +el.dataset.index === i)
   for (const id of ['value', 'color', 'font', 'bold']) $(id).disabled = !box?.enabled
   $('reset').disabled = !box
+  updatePositionControl(box)
   $('only').disabled = !box
   if (box && !box.enabled) $('only').setAttribute('aria-describedby', 'hint')
   else $('only').removeAttribute('aria-describedby')
@@ -120,6 +135,91 @@ function select(i, focus = false) {
     // Picking a line in the image must not change which edits get exported.
     $('only').focus({ preventScroll: true })
     $('only').closest('.panel').scrollIntoView({ block: 'nearest' })
+  }
+}
+
+function updatePositionControl(box) {
+  $('restore-position').hidden = !box?.enabled || (box.x === box.defaults.x && box.y === box.defaults.y)
+}
+
+function positionLine(box, area, x, y) {
+  box.x = x
+  box.y = y
+  place(area, box)
+  drawPreview()
+  hint()
+}
+
+function moveLine(box, area, x, y) {
+  const { minX, maxX, minY, maxY } = textLayout(ctx, box)
+  // When text cannot fit at any position, leave that axis in place and warn.
+  positionLine(
+    box,
+    area,
+    minX > maxX ? box.x : Math.max(minX, Math.min(maxX, x)),
+    minY > maxY ? box.y : Math.max(minY, Math.min(maxY, y)),
+  )
+}
+
+// A short press still opens the text input. Only commit a move on pointer-up,
+// so a touch cancellation or Escape can leave the edit history untouched.
+function movable(area, box, i) {
+  let start,
+    moved = false
+  area.setAttribute('aria-description', t('moveLine'))
+  area.title = t('moveLine')
+  area.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return
+    moved = false
+    start = {
+      ...point(e),
+      left: box.x,
+      top: box.y,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      pointerId: e.pointerId,
+    }
+    area.setPointerCapture(e.pointerId)
+  }
+  area.onpointermove = (e) => {
+    if (start?.pointerId !== e.pointerId) return
+    if (!moved && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 4) return
+    if (!moved) select(i)
+    moved = true
+    const p = point(e)
+    moveLine(box, area, start.left + p.x - start.x, start.top + p.y - start.y)
+  }
+  area.onpointerup = (e) => {
+    if (start?.pointerId !== e.pointerId) return
+    if (moved && (start.left !== box.x || start.top !== box.y)) changed()
+    if (moved) updatePositionControl(box)
+    start = null
+  }
+  function cancelMove() {
+    if (!start) return
+    if (moved) positionLine(box, area, start.left, start.top)
+    start = null
+  }
+  area.onlostpointercapture = cancelMove
+  area.onpointercancel = cancelMove
+  area.onclick = (e) => {
+    if (!moved || e.detail === 0) select(i, true)
+    moved = false
+  }
+  area.onkeydown = (e) => {
+    if (e.key === 'Escape') cancelMove()
+    if (start || e.altKey || e.ctrlKey || e.metaKey) return
+    const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
+      e.key
+    ]
+    if (!direction) return
+    e.preventDefault()
+    select(i)
+    const step = e.shiftKey ? 10 : 1
+    const { x, y } = box
+    moveLine(box, area, x + direction[0] * step, y + direction[1] * step)
+    if (box.x !== x || box.y !== y) changed()
+    updatePositionControl(box)
   }
 }
 
@@ -172,8 +272,9 @@ function renderLayers() {
       area.classList.add('muted')
       area.setAttribute('aria-description', t('pickLine'))
     }
-    area.onclick = () => select(i, true)
-    place(area, box)
+    if (box.enabled) movable(area, box, i)
+    else area.onclick = () => select(i, true)
+    place(area, box.enabled ? box : box.defaults)
     $('targets').append(area)
   })
   cache = null
@@ -282,6 +383,16 @@ $('reset').onclick = () => {
   renderLayers()
 }
 $('original').onclick = () => setMode('original')
+$('restore-position').onclick = () => {
+  const box = selected()
+  if (!box?.enabled) return
+  const area = $('targets').querySelector('[data-index="' + current().selected + '"]')
+  setMode('edit')
+  positionLine(box, area, box.defaults.x, box.defaults.y)
+  changed()
+  updatePositionControl(box)
+  area.focus({ preventScroll: true })
+}
 $('edit').onclick = () => setMode('edit')
 $('draw').onclick = () => setMode(drawing ? 'edit' : 'draw')
 window.addEventListener('keydown', (e) => {
@@ -504,6 +615,22 @@ window.addEventListener('drop', (e) => {
   $('drop').hidden = true
   openFiles(Array.from(e.dataTransfer.files))
 })
+
+$('png').onclick = async () => {
+  try {
+    await downloadPng(current(), index)
+  } catch {
+    notice('saveFailed')
+  }
+}
+$('copy-png').onclick = async () => {
+  try {
+    await copyPng(current())
+    notice('copiedPng')
+  } catch {
+    notice('copyFailed')
+  }
+}
 
 $('export').onclick = async () => {
   if (!pages.some((p) => active(p).some((b) => b.text.trim())) && !confirm(t('empty'))) return

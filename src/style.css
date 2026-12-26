@@ -285,6 +285,12 @@ h1 {
 }
 .area:not(.muted) {
   z-index: 1;
+  cursor: grab;
+  touch-action: none;
+}
+.area:active:not(.muted) {
+  cursor: grabbing;
+  z-index: 2;
 }
 .area.muted {
   outline: none;
@@ -516,6 +522,21 @@ input[type='color']::-webkit-color-swatch {
 }
 #hint.warn {
   color: #916015;
+}
+.image-output {
+  display: flex;
+  gap: 6px;
+}
+.image-output button {
+  flex: 1;
+  border: 1px solid var(--line);
+  color: #45495a;
+  font-size: 13px;
+}
+#restore-position {
+  color: var(--violet);
+  padding: 4px 0;
+  font-size: 13px;
 }
 #notes {
   margin: 18px 0 12px;

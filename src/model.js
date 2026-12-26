@@ -30,7 +30,8 @@ export function layer(page, region) {
   const stats = analyze(page.source, region)
   const bold = region.bold ?? region.h >= page.height * 0.045
   const { fontSize } = typography({ ...region, bold })
-  const defaults = { color: region.color ?? stats.color, bold, fontSize, text: region.text }
+  const { x, y, w, h } = region
+  const defaults = { x, y, w, h, color: region.color ?? stats.color, bold, fontSize, text: region.text }
   return { ...region, ...defaults, defaults, complex: stats.complex, enabled: true }
 }
 
@@ -43,7 +44,12 @@ export function makePage(canvas, name, regions, sample = false) {
 }
 
 export const active = (page) => page.boxes.filter((box) => box.enabled)
-export const cleaned = (page) => repair(page.source, active(page))
+// The source ink stays where it was when the replacement is dragged away.
+export const cleaned = (page) =>
+  repair(
+    page.source,
+    active(page).map((box) => box.defaults),
+  )
 
 export function exportPage(page) {
   const { width, height } = page
@@ -54,15 +60,28 @@ export function exportPage(page) {
   return { width, height, background, boxes: active(page) }
 }
 
-export function paintText(ctx, box) {
+// The replacement can be taller or wider than its original OCR rectangle.
+// Preserve the rectangle as a handle while also keeping the ink on the page.
+export function textLayout(ctx, box) {
   const { fontFamily, fontSize, bold } = typography(box)
   ctx.font = (bold ? 'bold ' : '') + fontSize + 'px "' + fontFamily + '"'
   const m = ctx.measureText(box.text)
-  ctx.fillStyle = box.color
-  ctx.fillText(
-    box.text,
-    box.x,
-    box.y + (box.h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+  const extra = Math.ceil(
+    Math.max(0, (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent - box.h) / 2),
   )
-  return m.width
+  return {
+    width: m.width,
+    baseline: (box.h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+    minX: Math.ceil(Math.max(0, m.actualBoundingBoxLeft)),
+    maxX: Math.floor(ctx.canvas.width - Math.max(box.w, m.actualBoundingBoxRight)),
+    minY: extra,
+    maxY: ctx.canvas.height - box.h - extra,
+  }
+}
+
+export function paintText(ctx, box) {
+  const layout = textLayout(ctx, box)
+  ctx.fillStyle = box.color
+  ctx.fillText(box.text, box.x, box.y + layout.baseline)
+  return layout
 }

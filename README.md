@@ -14,17 +14,22 @@ A client moved the event from May 14 to June 9. All you have is a flat image. Cl
 
 ## When the whole slide is one picture
 
-If clicking the title selects the full page, try the PDF export or an image-only PPTX. Open a single document to choose the pages you need. **Only the selected pages go into the new file.** To replace a single slide in a longer deck, copy the edited slide back into your original presentation.
+Open a PDF or image-only PPTX and pick the pages you need. **Only the selected pages go into the new deck.** You can copy an edited slide back into the original presentation.
 
-[Try the two-page workshop](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=en) or [save the PDF](examples/workshop.pdf). Pick page 2, choose **Open selection** and let the browser read it. Click “May 14, 2027”, choose **Only this line** and type “June 9, 2027”. Export and change it again in PowerPoint. This example uses real OCR. You can also check **Skip OCR** and draw a box yourself.
+| Original poster on page 2 of the [PDF](https://zuythu3-sudo.github.io/slidepeel/examples/workshop.pdf) | After a second edit in PowerPoint |
+| --- | --- |
+| <img src="examples/future-forms.png" alt="Original date on the poster, May 14, 2027" width="440"> | <img src="examples/workshop-office-zh.png" alt="PowerPoint slide showing June 12 in Chinese" width="440"> |
+
+[Try the PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=en). Pick page 2 and click **Open selection**. After OCR, click “May 14, 2027”, choose **Only this line** and type “6 月 9 日” (June 9). Export or [download the one-slide PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/workshop-zh.pptx). The date is its only text box. The image on the right shows the slide after changing 9 to 12 in PowerPoint, saving and reopening it.
 
 ## Try it with your own slide
 
 1. For a single change, check **Skip OCR on import and mark by hand** before pasting or opening the image. Drag a tight box around the old text and type its replacement. To find several lines automatically, leave the box unchecked and choose **EN** or **中 + EN** before import.
 2. Check dates, prices and names. Click another line in the picture and choose **Only this line** to switch the editable line on that page. To keep both lines, check both boxes in the list. If OCR misses a line, use **Mark text area**.
-3. Compare **Original** and **Edit**. Export a new PPTX. Check the text in PowerPoint before sharing it.
+3. Drag a replacement line to move it. With its box focused on the slide, use the arrow keys to move 1 px or hold **Shift** to move 10 px. **Reset position** keeps your text and formatting.
+4. Compare **Original** and **Edit**. Choose **Export PowerPoint** for editable text on the selected pages. **Save PNG** and **Copy image** give you a flat image of just the current page, with your edits applied.
 
-The example uses pre-marked lines. Click **Re-scan** to try real OCR. A manual import skips the engine and language downloads. You can still choose **Scan text** on a single page, which replaces that page's marks. Export your work first.
+The date demo uses pre-marked lines. Click **Re-scan** to try OCR. A manual import skips the engine and language downloads. **Scan text** replaces the marks on the current page, so export your work first.
 
 OCR runs in the browser and downloads the engine and language files from this site on first use. SlidePeel sends no document data, uses no analytics and requires no account or API key. Reloading or opening a new batch clears your work.
 

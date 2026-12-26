@@ -310,7 +310,7 @@ test('choose the second PDF page, scan it and export only the changed date', asy
   await picker.getByRole('button', { name: 'Slide 2', exact: true }).click()
   await page.locator('#open-pages').click()
   await expect(page.locator('#pageName')).toHaveText('workshop.pdf · 2', { timeout: 60_000 })
-  expect(assets.some((path) => path.includes('pdf.worker'))).toBe(true)
+  expect(assets.some((path) => /pdf\.worker[^/]*\.js$/.test(path))).toBe(true)
   expect(assets).toContain('/ocr/eng.traineddata.gz')
   const date = page.locator('.entry').filter({ hasText: /May 14,? 2027/i })
   await date.locator('button').click()
@@ -351,13 +351,11 @@ test('PDF picker fits a phone, cancels safely and can skip OCR on a real file', 
 })
 
 test('unsupported PDF input never replaces the previous document', async ({ page }) => {
-  await page
-    .locator('#file')
-    .setInputFiles({
-      name: 'bad.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from('not a document'),
-    })
+  await page.locator('#file').setInputFiles({
+    name: 'bad.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('not a document'),
+  })
   await expect(page.locator('#toast')).toContainText('Cannot open this PDF')
   await expect(page.locator('#busy')).toBeHidden()
   await expect(page.locator('#value')).toHaveValue('May 14, 2027')
