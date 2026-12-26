@@ -23,3 +23,10 @@ const assets = [
 
 await mkdir(output, { recursive: true })
 await Promise.all(assets.map((file) => copyFile(file, new URL(basename(file), output))))
+
+// Only ship the public fixtures, never a user's local inputs or review file.
+const examples = new URL('../public/examples/', import.meta.url)
+await mkdir(examples, { recursive: true })
+for (const file of ['editor-en.png', 'future-forms.png', 'date-only.pptx']) {
+  await copyFile(new URL('../examples/' + file, import.meta.url), new URL(file, examples))
+}

@@ -12,7 +12,20 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"
     />
-    <title>SlidePeel — Editable text from slide screenshots</title>
+    <title>SlidePeel — Convert screenshots to editable PowerPoint text</title>
+    <link rel="canonical" href="https://zuythu3-sudo.github.io/slidepeel/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SlidePeel — Change one line in a slide screenshot" />
+    <meta
+      property="og:description"
+      content="Try the date example or paste your own image. Export a PowerPoint text box you can edit again. Local OCR, no uploads."
+    />
+    <meta
+      property="og:image"
+      content="https://zuythu3-sudo.github.io/slidepeel/examples/editor-en.png"
+    />
+    <meta property="og:image:alt" content="SlidePeel editing only the date on an event poster" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
@@ -30,8 +43,10 @@
     <main>
       <section id="intro">
         <div>
-          <h1 data-t="headline"></h1>
-          <p data-t="subtitle"></p>
+          <h1 data-t="headline">Edit the text in a slide image.</h1>
+          <p id="subtitle" data-t="subtitle">
+            Paste a screenshot, fix a line and export editable PowerPoint text.
+          </p>
         </div>
         <div class="import">
           <button id="open" class="primary">
@@ -44,6 +59,11 @@
           <input type="file" hidden id="file" multiple accept=".jpg,.jpeg,.png,.webp,.pptx" />
         </div>
       </section>
+      <noscript
+        >Enable JavaScript to edit slides locally, or
+        <a href="./examples/date-only.pptx" download>download a sample with an editable date</a
+        >.</noscript
+      >
       <section class="workspace">
         <div class="left">
           <div class="tools">
@@ -99,7 +119,33 @@
           <button id="export" class="primary">
             <i data-icon="download"></i><span data-t="save"></span>
           </button>
+          <section id="result" hidden aria-live="polite">
+            <strong id="summary"></strong>
+            <p id="verify"></p>
+            <button id="try-own" data-t="tryOwn"></button>
+            <div class="actions">
+              <a
+                id="star"
+                href="https://github.com/zuythu3-sudo/slidepeel"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-t="star"
+              ></a>
+              <a
+                href="https://github.com/zuythu3-sudo/slidepeel/issues/new?template=feedback.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-t="report"
+              ></a>
+            </div>
+          </section>
         </aside>
+      </section>
+      <section class="examples" aria-label="SlidePeel">
+        <button id="try-date" data-t="tryDate">Try the date change</button>
+        <a href="./examples/future-forms.png" download data-t="source">Example PNG</a>
+        <a href="./examples/date-only.pptx" download data-t="output">Example PPTX</a>
+        <button id="copy" data-t="copy">Copy demo link</button>
       </section>
       <section id="notes">
         <p><i data-icon="info"></i><span data-t="note"></span></p>

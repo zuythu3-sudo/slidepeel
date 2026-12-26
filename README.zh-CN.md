@@ -2,11 +2,13 @@
 
 **把截图里的字变成可以继续编辑的 PowerPoint 文本框。**
 
-[打开中文编辑器](https://zuythu3-sudo.github.io/slidepeel/?lang=zh) · [查看示例原图](examples/future-forms.png) · [下载只改了日期的 PPTX](examples/date-only.pptx) · [English](README.md)
+[在线试改日期](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh) · [下载可编辑的 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [离线版](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [English](README.md)
 
 明天要做汇报，活动日期临时变了，手里只剩一张图片。点选日期，点击「仅改此行」，输入新日期，导出后同事还能在 PowerPoint 里继续改。其他文字和图形都留在原图上。
 
-[![在浏览器里将英文日期改成中文](examples/editor-zh.png)](https://zuythu3-sudo.github.io/slidepeel/?lang=zh)
+[![在浏览器里只修改日期，其他四行保留原图](examples/editor-zh.png)](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh)
+
+[查看示例原图](examples/future-forms.png) · [操作动图](examples/one-line.gif) · [试试自己的截图](https://zuythu3-sudo.github.io/slidepeel/?lang=zh)
 
 ## 1 分钟试用
 

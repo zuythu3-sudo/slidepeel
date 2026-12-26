@@ -1,5 +1,5 @@
 import { example, iconsInit } from './sample.js'
-import { translate, t } from './i18n.js'
+import { translate, t, summary } from './i18n.js'
 import { makePage, active, cleaned, readImage, exportPage, layer, paintText, canvasOf } from './model.js'
 import { buildDeck } from './deck.js'
 
@@ -15,6 +15,24 @@ let pages = [],
 let cache, timer, drag
 const preview = $('preview')
 const ctx = preview.getContext('2d')
+let lastExport = null
+
+function updateResult() {
+  $('result').hidden = !lastExport
+  if (!lastExport) return
+  $('summary').textContent = summary(pages.length, lastExport.count)
+  $('verify').textContent = t(lastExport.count ? 'verify' : 'imageOnly')
+  $('try-own').hidden = !current().sample
+  $('star').hidden = !lastExport.count
+}
+
+function changed() {
+  dirty = true
+  current().dateExample = false
+  lastExport = null
+  updateResult()
+  $('subtitle').textContent = t('subtitle')
+}
 
 function notice(key) {
   clearTimeout(timer)
@@ -114,7 +132,7 @@ function renderLayers() {
     check.checked = box.enabled
     check.setAttribute('aria-label', box.defaults.text || t('blank'))
     check.onchange = () => {
-      dirty = true
+      changed()
       box.enabled = check.checked
       page.selected = i
       renderLayers()
@@ -161,6 +179,7 @@ function setMode(mode) {
 function switchPage(n) {
   index = n
   const page = current()
+  $('subtitle').textContent = t(page.dateExample ? 'dateIntro' : 'subtitle')
   $('sample').hidden = !page.sample
   $('pageName').textContent = page.name
   $('size').textContent = page.width + ' × ' + page.height
@@ -174,6 +193,8 @@ function switchPage(n) {
 function show(slides) {
   pages = slides
   dirty = false
+  lastExport = null
+  updateResult()
   $('filmstrip').replaceChildren()
   if (pages.length > 1)
     pages.forEach((page, n) => {
@@ -194,7 +215,7 @@ function change(key, value) {
   const box = selected()
   if (!box?.enabled) return
   if (original || drawing) setMode('edit')
-  dirty = true
+  changed()
   box[key] = value
   $('hex').textContent = box.color
   pressed($('bold'), box.bold)
@@ -212,7 +233,7 @@ $('color').oninput = (e) => change('color', e.target.value)
 $('bold').onclick = () => change('bold', !selected().bold)
 $('only').onclick = () => {
   for (const box of current().boxes) box.enabled = box === selected()
-  dirty = true
+  changed()
   renderLayers()
   select(current().selected, true)
 }
@@ -226,7 +247,7 @@ $('toggle').onclick = () => {
   const boxes = current().boxes
   const enable = !boxes.every((b) => b.enabled)
   for (const b of boxes) b.enabled = enable
-  dirty = true
+  changed()
   renderLayers()
 }
 $('reset').onclick = () => {
@@ -236,7 +257,7 @@ $('reset').onclick = () => {
     page.boxes.splice(page.selected, 1)
     page.selected = Math.max(0, page.selected - 1)
   } else Object.assign(box, box.defaults, { enabled: true })
-  dirty = true
+  changed()
   renderLayers()
 }
 $('original').onclick = () => setMode('original')
@@ -290,7 +311,7 @@ $('paper').onpointerup = (e) => {
   })
   page.boxes.push(b)
   page.selected = page.boxes.length - 1
-  dirty = true
+  changed()
   renderLayers()
   $('value').placeholder = t('newLine')
   select(page.selected, true)
@@ -320,6 +341,8 @@ $('scan').onclick = async () => {
     const page = makePage(canvas, name, regions)
     page.sample = current().sample
     pages[index] = page
+    lastExport = null
+    updateResult()
     switchPage(index)
   } catch {
     notice('fail')
@@ -415,23 +438,47 @@ $('export').onclick = async () => {
     link.click()
     link.remove()
     setTimeout(() => URL.revokeObjectURL(link.href), 30000)
-    notice('saved')
+    dirty = false
+    lastExport = { count: slides.reduce((n, s) => n + s.boxes.filter((b) => b.text.trim()).length, 0) }
   } catch {
     notice('outputError')
   } finally {
     busy.close()
   }
+  updateResult()
+  if (lastExport) $('result').scrollIntoView({ block: 'nearest' })
 }
-function demo() {
+function demo(dateOnly = false) {
   if (dirty && !confirm(t('confirm'))) return
   const { canvas, boxes } = example()
-  show([makePage(canvas, 'future-forms.png', boxes, true)])
+  const page = makePage(canvas, 'future-forms.png', boxes, true)
+  if (dateOnly) {
+    page.dateExample = true
+    page.boxes.forEach((box, i) => {
+      box.enabled = i === page.selected
+    })
+    page.boxes[page.selected].text = 'June 9, 2027'
+  }
+  show([page])
 }
 $('locale').onclick = () => {
   translate(true)
   switchPage(index)
+  updateResult()
 }
-$('demo').onclick = demo
+$('demo').onclick = () => demo()
+$('try-date').onclick = () => demo(true)
+$('try-own').onclick = () => $('file').click()
+$('copy').onclick = async () => {
+  const lang = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en'
+  const link = 'https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=' + lang
+  try {
+    await navigator.clipboard.writeText(link)
+    notice('copied')
+  } catch {
+    prompt(t('manualCopy'), link)
+  }
+}
 iconsInit()
 translate()
-demo()
+demo(new URLSearchParams(location.search).get('demo') === 'date')

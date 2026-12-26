@@ -573,6 +573,47 @@ dialog::backdrop {
   pointer-events: none;
   z-index: 4;
 }
+.examples,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.examples {
+  margin-top: 14px;
+}
+.examples > *,
+.actions > *,
+#try-own {
+  color: var(--violet);
+  font-size: 13px;
+  padding: 6px 8px;
+}
+#copy {
+  margin-left: auto;
+}
+#result {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f1f8f5;
+  color: #16543f;
+  font-size: 13px;
+}
+#verify {
+  margin: 5px 0;
+}
+.actions,
+#try-own {
+  margin-left: -6px;
+}
+#try-own,
+#result a {
+  color: #105243;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 @media (max-width: 1020px) {
   #intro {
     align-items: start;
@@ -599,6 +640,9 @@ dialog::backdrop {
   }
 }
 @media (max-width: 790px) {
+  #copy {
+    margin-left: 0;
+  }
   nav {
     height: 59px;
     gap: 6px;

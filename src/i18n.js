@@ -1,4 +1,25 @@
 const copy = {
+  dateIntro: [
+    'May 14 → June 9. Compare with Original, then export and edit the date in PowerPoint.',
+    '5 月 14 日 → 6 月 9 日。切换「原图」对比，导出后在 PowerPoint 里再改日期。',
+  ],
+  tryOwn: ['Try your own screenshot', '试试自己的截图'],
+  star: ['☆ Star on GitHub', '☆ 在 GitHub 点星'],
+  report: ['Give feedback', '反馈问题'],
+  verify: ['Open the PPTX and click the text to check it.', '打开 PPTX，点选文字检查排版。'],
+  imageOnly: [
+    'This file has no editable text. Select a line or mark an area to add one.',
+    '此文件没有可编辑文字。勾选一行或框选文字后再导出。',
+  ],
+  tryDate: ['Try the date change', '试试只改日期'],
+  source: ['Example PNG', '示例原图 PNG'],
+  output: ['Example PPTX', '示例成品 PPTX'],
+  copy: ['Copy public demo link', '复制公开示例链接'],
+  copied: [
+    'Copied the public example link. No slide content is included.',
+    '已复制公开示例链接，不含你的文件或文字。',
+  ],
+  manualCopy: ['Copy this public example link', '复制这个公开示例链接'],
   only: ['Only this line', '仅改此行'],
   feedback: ['Share a result on GitHub ↗', '在 GitHub 上反馈使用效果 ↗'],
   local: ['Processed on your device', '文件在本机处理'],
@@ -85,10 +106,6 @@ const copy = {
     'Export failed. Try fewer images or reload after saving your edits.',
     '导出失败，请减少图片数量后重试。',
   ],
-  saved: [
-    'PowerPoint downloaded. Check the result before sharing.',
-    '已生成 PowerPoint 文件。分享前请检查排版。',
-  ],
   empty: [
     'No editable text selected. Export an image-only file?',
     '没有选中可编辑文字，仍要导出纯图片文件吗？',
@@ -102,6 +119,10 @@ let zh =
   new URLSearchParams(location.search).get('lang') === 'zh' ||
   (!location.search.includes('lang=') && navigator.language.startsWith('zh'))
 export const t = (key) => copy[key][+zh]
+export const summary = (pages, boxes) =>
+  zh
+    ? `已生成 ${pages} 页 PPTX，含 ${boxes} 个文本框`
+    : `PPTX ready · ${pages} slide${pages === 1 ? '' : 's'} · ${boxes} text box${boxes === 1 ? '' : 'es'}`
 export function translate(toggle = false) {
   if (toggle) zh = !zh
   document.documentElement.lang = zh ? 'zh-CN' : 'en'

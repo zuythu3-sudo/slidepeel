@@ -140,3 +140,49 @@ test('convert an image-only PowerPoint slide into editable text', async ({ page 
   })
   await checkRecognizedSlide(page)
 })
+
+test('date demo exports one text box and opens a real slide without discarding unsaved work', async ({
+  page,
+}) => {
+  await page.goto('/?demo=date&lang=en')
+  await expect(page.locator('#count')).toHaveText('1 / 5')
+  await expect(page.locator('#value')).toHaveValue('June 9, 2027')
+  await page.locator('#value').fill('June 15, 2027')
+  const xml = await exportSlide(page)
+  expect(xml).toContain('June 15, 2027')
+  expect(xml.match(/<p:txBody>/g)).toHaveLength(1)
+  await expect(page.locator('#summary')).toContainText('1 slide · 1 text box')
+  let warnings = 0
+  page.on('dialog', async (d) => {
+    warnings++
+    await d.dismiss()
+  })
+  const chooser = page.waitForEvent('filechooser')
+  await page.locator('#try-own').click()
+  await (await chooser).setFiles('examples/future-forms.png')
+  await expect(page.locator('#sample')).toBeHidden({ timeout: 60_000 })
+  expect(warnings).toBe(0)
+  await expect(page.locator('#result')).toBeHidden()
+  await page.locator('#value').fill('private draft')
+  await page.locator('#try-date').click()
+  expect(warnings).toBe(1)
+  await expect(page.locator('#value')).toHaveValue('private draft')
+})
+
+test('share link contains only the public example and locale', async ({ page }) => {
+  await page.goto('/?lang=zh&private=secret#file')
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (value) => {
+          window.lastCopy = value
+        },
+      },
+    }),
+  )
+  await page.locator('#value').fill('private draft')
+  await page.locator('#copy').click()
+  expect(await page.evaluate(() => window.lastCopy)).toBe(
+    'https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh',
+  )
+})

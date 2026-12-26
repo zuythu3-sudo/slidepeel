@@ -2,11 +2,13 @@
 
 **Change one line on a slide screenshot. Keep editing it in PowerPoint.**
 
-[Open the editor](https://zuythu3-sudo.github.io/slidepeel/?lang=en) · [中文说明](README.zh-CN.md) · [Try the source PNG](examples/future-forms.png) · [Download the edited PPTX](examples/date-only.pptx)
+[Try the date change](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en) · [Download the edited PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [Offline editor](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [中文说明](README.zh-CN.md)
 
 A client moved the event from May 14 to June 9. All you have is a flat image. Click the date, choose **Only this line**, type the new date and export. The recipient can click that date in PowerPoint and change it again. Everything else stays in the background.
 
-[![A slide with a folded blue ribbon and a date corrected to June 9 in SlidePeel](examples/editor-en.png)](https://zuythu3-sudo.github.io/slidepeel/?lang=en)
+[![Selecting the date on an event poster, changing it to June 9 and exporting one PowerPoint text box](examples/one-line.gif)](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en)
+
+[Original PNG](examples/future-forms.png) · [Still preview](examples/editor-en.png) · [Open your own screenshot](https://zuythu3-sudo.github.io/slidepeel/?lang=en)
 
 ## Try it with your own slide
 
