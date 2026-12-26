@@ -31,12 +31,16 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#value')).toHaveValue('May 14, 2027')
 })
 
-async function exportSlide(page) {
+async function exportFiles(page) {
   const downloaded = page.waitForEvent('download')
   await page.locator('#export').click()
   const download = await downloaded
   expect(download.suggestedFilename()).toMatch(/\.pptx$/i)
-  const files = unzipSync(await readFile(await download.path()))
+  return unzipSync(await readFile(await download.path()))
+}
+
+async function exportSlide(page) {
+  const files = await exportFiles(page)
   expect(files['ppt/slides/slide2.xml']).toBeUndefined()
   const xml = strFromU8(files['ppt/slides/slide1.xml'])
   expect(xml).toContain('<p:pic>')
@@ -63,14 +67,109 @@ test('only the chosen date becomes a text box', async ({ page }) => {
   expect(xml.match(/<p:txBody>/g)).toHaveLength(1)
 })
 
-async function drawDate(page) {
+test.describe('touchscreen line selection', () => {
+  test.use({ hasTouch: true, viewport: { width: 360, height: 800 } })
+
+  test('tapping original text previews the choice without replacing a draft', async ({ page }) => {
+    await page.goto('/?demo=date&lang=en')
+    const targets = page.locator('#targets')
+    const city = targets.getByRole('button', { name: 'Oslo, Norway' })
+    const pixels = () => page.locator('#preview').evaluate((canvas) => canvas.toDataURL())
+    await page.locator('#value').fill('June 16, 2027')
+    await expect(city).toHaveCSS('outline-style', 'none')
+    await expect(city).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    const before = await pixels()
+    await city.tap()
+    await expect(city).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('#value')).toBeDisabled()
+    await expect(page.locator('#only')).toBeFocused()
+    await expect(page.locator('#only')).toBeInViewport()
+    await expect(page.locator('#hint')).toContainText('Only this line')
+    await expect(page.locator('#count')).toHaveText('1 / 5')
+    expect((await pixels()) === before).toBe(true)
+    const unchanged = await exportSlide(page)
+    expect(unchanged.match(/<p:txBody>/g)).toHaveLength(1)
+    expect(unchanged).toContain('<a:t>June 16, 2027</a:t>')
+
+    await page.locator('#only').tap()
+    await expect(page.locator('#value')).toBeFocused()
+    await page.locator('#value').fill('Bergen')
+    const switched = await exportSlide(page)
+    expect(switched.match(/<p:txBody>/g)).toHaveLength(1)
+    expect(switched).toContain('<a:t>Bergen</a:t>')
+
+    // The target follows the visible original, while the input retains the user's draft.
+    await targets.getByRole('button', { name: 'May 14, 2027' }).tap()
+    await page.locator('#only').tap()
+    await expect(page.locator('#value')).toHaveValue('June 16, 2027')
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360)
+  })
+})
+
+test('keyboard users can select an unchecked line and keep other changes', async ({ page }) => {
+  await page.goto('/?demo=date&lang=zh')
+  await page.locator('#original').click()
+  await expect(page.locator('#targets')).toBeHidden()
+  await page.locator('#edit').click()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  const title = page.locator('#targets').getByRole('button', { name: 'Future' })
+  await expect(title).toBeFocused()
+  await expect(title).toHaveCSS('outline-style', 'dashed')
+  await page.keyboard.press('Space')
+  await expect(page.locator('#only')).toBeFocused()
+  await expect(page.locator('#only')).toHaveAccessibleDescription(/仅改此行/)
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#value')).toBeFocused()
+  await page.locator('#value').fill('Past')
+  await page.locator('#targets').getByRole('button', { name: 'May 14, 2027' }).press('Enter')
+  await expect(page.locator('#hint')).toContainText('勾选此行')
+  await page.getByRole('checkbox', { name: 'May 14, 2027' }).check()
+  await expect(page.locator('#count')).toHaveText('2 / 5')
+  const xml = await exportSlide(page)
+  expect(xml.match(/<p:txBody>/g)).toHaveLength(2)
+  expect(xml).toContain('<a:t>Past</a:t>')
+  expect(xml).toContain('<a:t>June 9, 2027</a:t>')
+})
+
+async function markLine(page, start, end, text) {
   const rect = await page.locator('#preview').boundingBox()
-  await page.mouse.move(rect.x + rect.width * 0.05, rect.y + rect.height * 0.74)
+  await page.mouse.move(rect.x + rect.width * 0.05, rect.y + rect.height * start)
   await page.mouse.down()
-  await page.mouse.move(rect.x + rect.width * 0.28, rect.y + rect.height * 0.81)
+  await page.mouse.move(rect.x + rect.width * 0.28, rect.y + rect.height * end)
   await page.mouse.up()
-  await page.locator('#value').fill('September')
+  await page.locator('#value').fill(text)
 }
+
+const drawDate = (page) => markLine(page, 0.74, 0.81, 'September')
+
+test('only this line names the current slide and preserves edits on other slides', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.locator('#manual').check()
+  const buffer = await readFile('examples/future-forms.png')
+  await page
+    .locator('#file')
+    .setInputFiles(['one.png', 'two.png'].map((name) => ({ name, mimeType: 'image/png', buffer })))
+  await expect(page.locator('#only')).toHaveText('Slide 1 · only this line')
+  await drawDate(page)
+  await page.locator('#filmstrip button').last().click()
+  await expect(page.locator('#only')).toHaveText('Slide 2 · only this line')
+  await drawDate(page)
+  await page.locator('#draw').click()
+  await markLine(page, 0.84, 0.9, 'Kyoto')
+  await expect(page.locator('#count')).toHaveText('2 / 2')
+  await page.locator('#locale').click()
+  await page.getByRole('button', { name: '第 2 页仅改此行' }).click()
+  await expect(page.locator('#count')).toHaveText('1 / 2')
+  const files = await exportFiles(page)
+  const first = strFromU8(files['ppt/slides/slide1.xml'])
+  const second = strFromU8(files['ppt/slides/slide2.xml'])
+  expect(first.match(/<p:txBody>/g)).toHaveLength(1)
+  expect(first).toContain('<a:t>September</a:t>')
+  expect(second.match(/<p:txBody>/g)).toHaveLength(1)
+  expect(second).toContain('<a:t>Kyoto</a:t>')
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360)
+})
 
 test('draw a missed region and export it at mobile width', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 845 })

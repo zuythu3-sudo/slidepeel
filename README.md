@@ -8,12 +8,14 @@ A client moved the event from May 14 to June 9. All you have is a flat image. Cl
 
 [![Selecting the date on an event poster, changing it to June 9 and exporting one PowerPoint text box](examples/one-line.gif)](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en)
 
-[Original PNG](examples/future-forms.png) · [Still preview](examples/editor-en.png) · [Open your own screenshot](https://zuythu3-sudo.github.io/slidepeel/?lang=en)
+[Original PNG](examples/future-forms.png) · [Still preview](examples/editor-en.png) · [Open your own screenshot](https://zuythu3-sudo.github.io/slidepeel/?lang=en) · [Walkthrough](https://telegra.ph/How-to-change-one-date-in-a-slide-screenshot-and-keep-it-editable-in-PowerPoint-12-26)
+
+**Working offline?** Download [SlidePeel.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html), open it in a modern desktop browser and draw a box around the line to replace. The editor and both sample files work without a connection, installation or local server. For automatic text detection, download the ZIP from [Releases](https://github.com/zuythu3-sudo/slidepeel/releases/latest) and follow START.txt.
 
 ## Try it with your own slide
 
 1. For a single change, check **Skip OCR on import and mark by hand** before pasting or opening the image. Drag a tight box around the old text and type its replacement. To find several lines automatically, leave the box unchecked and choose **EN** or **中 + EN** before import.
-2. Click a text box. Check dates, prices and names. Uncheck any line to preserve its pixels. If OCR misses a line, use **Mark text area**, draw a tight box and type the new text.
+2. Check dates, prices and names. Click another line in the picture and choose **Only this line** to switch the editable line on that page. To keep both lines, check both boxes in the list. If OCR misses a line, use **Mark text area**.
 3. Compare **Original** and **Edit**. Export a new PPTX. Check the text in PowerPoint before sharing it.
 
 The example uses pre-marked lines. Click **Re-scan** to try real OCR. A manual import skips the engine and language downloads. You can still choose **Scan text** on a single page, which replaces that page's marks. Export your work first.
@@ -40,6 +42,8 @@ npm run preview
 ```
 
 Open the loopback URL printed by Vite. With dependencies installed, the local build includes both OCR models. To work on the source, run `npm run dev`.
+
+`npm run build:portable` builds just the manual editor at `dist/SlidePeel.html`. Run `npm run test:portable` to check that the file works with the browser offline, that the bundled examples match the originals and that a drawn area becomes editable PowerPoint text.
 
 ## CLI and Codex
 

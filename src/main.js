@@ -1,5 +1,5 @@
 import { example, iconsInit } from './sample.js'
-import { translate, t, summary } from './i18n.js'
+import { translate, t, summary, onlyLabel } from './i18n.js'
 import { makePage, active, cleaned, readImage, exportPage, layer, paintText, canvasOf } from './model.js'
 import { buildDeck } from './deck.js'
 
@@ -70,23 +70,19 @@ function drawPreview() {
   }
 }
 
-function hint() {
+function hintKey() {
   const box = selected()
-  const key = drawing
-    ? 'marking'
-    : !box
-      ? current().manualImport
-        ? 'startDrawing'
-        : 'none'
-      : !box.enabled
-        ? 'muted'
-        : box.complex
-          ? 'complex'
-          : box.overflow
-            ? 'overflow'
-            : box.confidence < 65
-              ? 'uncertain'
-              : 'helpLine'
+  if (drawing) return 'marking'
+  if (!box) return current().manualImport ? 'startDrawing' : 'none'
+  if (!box.enabled) return 'muted'
+  if (box.complex) return 'complex'
+  if (box.overflow) return 'overflow'
+  if (box.confidence < 65) return 'uncertain'
+  return current().boxes.some((b) => !b.enabled && !b.manual) ? 'switchLine' : 'helpLine'
+}
+
+function hint() {
+  const key = hintKey()
   $('hint').textContent = t(key)
   $('hint').classList.toggle('warn', ['uncertain', 'complex', 'overflow'].includes(key))
 }
@@ -102,6 +98,8 @@ function select(i, focus = false) {
   for (const id of ['value', 'color', 'font', 'bold']) $(id).disabled = !box?.enabled
   $('reset').disabled = !box
   $('only').disabled = !box
+  if (box && !box.enabled) $('only').setAttribute('aria-describedby', 'hint')
+  else $('only').removeAttribute('aria-describedby')
   $('reset').textContent = t(box?.manual ? 'remove' : 'reset')
   $('value').value = box?.text ?? ''
   $('hex').textContent = $('color').value = box?.color ?? '#000000'
@@ -113,9 +111,14 @@ function select(i, focus = false) {
     row = list.children[i]
   const y = row.getBoundingClientRect().top - list.getBoundingClientRect().top
   if (y < 0 || y + row.offsetHeight > list.clientHeight) list.scrollTop += y - 8
-  if (focus && box.enabled) {
+  if (!focus) return
+  if (box.enabled) {
     $('value').focus()
     $('value').select()
+  } else {
+    // Picking a line in the image must not change which edits get exported.
+    $('only').focus({ preventScroll: true })
+    $('only').closest('.panel').scrollIntoView({ block: 'nearest' })
   }
 }
 
@@ -157,11 +160,17 @@ function renderLayers() {
     button.onclick = () => select(i, true)
     row.append(check, button)
     $('lines').append(row)
-    if (!box.enabled) return
+    // A disabled manual box has no recognized text to target in the source.
+    if (!box.enabled && box.manual) return
     const area = document.createElement('button')
     area.className = 'area'
     area.dataset.index = i
-    area.setAttribute('aria-label', box.text || t('blank'))
+    const visibleText = box.enabled ? box.text : box.defaults.text
+    area.setAttribute('aria-label', visibleText || t('blank'))
+    if (!box.enabled) {
+      area.classList.add('muted')
+      area.setAttribute('aria-description', t('pickLine'))
+    }
     area.onclick = () => select(i, true)
     place(area, box)
     $('targets').append(area)
@@ -188,6 +197,7 @@ function switchPage(n) {
   index = n
   const page = current()
   updateSubtitle()
+  $('only').textContent = pages.length > 1 ? onlyLabel(index + 1) : t('only')
   $('scan').querySelector('span').textContent = t(page.manualImport ? 'scanPage' : 'scan')
   $('sample').hidden = !page.sample
   $('pageName').textContent = page.name
@@ -336,6 +346,7 @@ function start(key) {
   busy.showModal()
 }
 async function scanCanvas(canvas, n = 0, total = 1) {
+  if (import.meta.env.SLIDEPEEL_PORTABLE) throw new Error('Manual import only')
   $('step').textContent = t('scanStep') + ' · ' + (n + 1) + ' / ' + total
   const { recognize } = await import('./ocr.js')
   return recognize(canvas, $('language').value, (p) => {
@@ -381,7 +392,7 @@ async function openFiles(files) {
     }
     if (!queue.length || queue.length > 10) return notice('limit')
     const slides = []
-    const manualImport = $('manual').checked
+    const manualImport = import.meta.env.SLIDEPEEL_PORTABLE || $('manual').checked
     let failed = false
     for (const { blob, name } of queue) {
       error = 'badImage'
@@ -491,6 +502,13 @@ $('copy').onclick = async () => {
   } catch {
     prompt(t('manualCopy'), link)
   }
+}
+if (import.meta.env.SLIDEPEEL_PORTABLE) {
+  $('scan').hidden = true
+  $('language').hidden = true
+  $('manual').closest('label').hidden = true
+} else if (import.meta.env.PROD) {
+  $('portable').hidden = false
 }
 iconsInit()
 translate()

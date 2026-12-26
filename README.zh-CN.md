@@ -10,10 +10,12 @@
 
 [查看示例原图](examples/future-forms.png) · [操作动图](examples/one-line.gif) · [试试自己的截图](https://zuythu3-sudo.github.io/slidepeel/?lang=zh)
 
+**断网也能改。** 下载 [SlidePeel.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html)，在电脑上双击打开，粘贴截图后框住一行文字即可替换。编辑器和两个示例都在这一个文件里，无需安装。需要离线自动识别时，请下载[完整版 ZIP](https://github.com/zuythu3-sudo/slidepeel/releases/latest)，按包内 START.txt 运行。
+
 ## 1 分钟试用
 
 1. 只改一行时，先勾选「导入时跳过 OCR，手动框选」，再粘贴截图或拖入图片。贴着原文字画框，输入新内容。需要批量找字时，保持默认设置，选好英文或中英混合识别再导入。
-2. 点选要改的字，检查数字和人名。取消勾选的行保留在原图上。漏识别时点「框选文字」，贴着一行字画框，再手动输入。
+2. 核对数字和人名。想改另一行时，点选原图中的文字，再点「仅改此行」。这个操作只影响当前页。想同时改两行，可在列表中勾选两行。漏识别时点「框选文字」手动补上。
 3. 在「原图」和「编辑」之间切换检查效果。导出后在 PowerPoint 里点选文本，确认还能改字。
 
 打开网页时的示例已预先标注，可以点「重新识别」测试实际效果。手动导入可以省去下载识别引擎和语言包的时间。想切换为自动识别时，点「识别本页」。这会替换本页的手动标注，请先导出需要保留的改动。
@@ -39,6 +41,8 @@ npm run preview
 ```
 
 打开终端显示的本地网址。构建完成后，识别引擎和中英文语言包均可离线使用。命令行默认使用 Windows 自带的 Edge，其他环境可先执行 `npx playwright install chromium` 并安装中文字体。
+
+只需单文件手动版时，运行 `npm run build:portable` 生成 `dist/SlidePeel.html`。运行 `npm run test:portable` 可在断网环境模拟导入、框选和导出，并核对内置样例。
 
 ```sh
 node scripts/peel.js --lang zh --out draft.pptx --review review.json examples/future-forms.png

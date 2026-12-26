@@ -1,15 +1,17 @@
 {
   "name": "slidepeel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "MIT",
   "scripts": {
     "dev": "node scripts/ocr-assets.js && vite --host 127.0.0.1",
-    "build": "node scripts/ocr-assets.js && vite build",
+    "build": "node scripts/ocr-assets.js && vite build && npm run build:portable",
+    "build:portable": "node scripts/portable.js",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test test/*.test.js",
     "test:e2e": "playwright test",
+    "test:portable": "node scripts/check-portable.js",
     "peel": "node scripts/peel.js"
   },
   "dependencies": {

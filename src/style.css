@@ -283,15 +283,30 @@ h1 {
   border-radius: 0;
   padding: 0;
 }
-.area:hover,
-.area[aria-pressed='true'],
+.area:not(.muted) {
+  z-index: 1;
+}
+.area.muted {
+  outline: none;
+}
+.area.muted:is(:hover, :focus-visible, [aria-pressed='true']) {
+  outline: 2px dashed #593dfd;
+}
+@media (pointer: coarse) {
+  .area.muted::after {
+    content: '';
+    position: absolute;
+    inset: -5px -3px;
+  }
+}
+.area:not(.muted):is(:hover, :focus-visible, [aria-pressed='true']),
 #rect {
   outline: 2px solid #593dfd;
   box-shadow: 0 0 0 3px #8065ff1f;
   background: #7050ff0d;
 }
-.area[aria-pressed='true']::before,
-.area[aria-pressed='true']::after {
+.area:not(.muted)[aria-pressed='true']::before,
+.area:not(.muted)[aria-pressed='true']::after {
   content: '';
   position: absolute;
   width: 6px;
@@ -302,7 +317,7 @@ h1 {
   left: -9px;
   border-radius: 2px;
 }
-.area[aria-pressed='true']::after {
+.area:not(.muted)[aria-pressed='true']::after {
   inset: auto -9px -9px auto;
 }
 #rect {
@@ -425,6 +440,9 @@ input[type='checkbox'] {
   font-weight: 600;
   font-size: 13px;
 }
+.panel .row:first-child {
+  flex-wrap: wrap;
+}
 #value {
   padding: 10px;
   width: 100%;
@@ -525,6 +543,10 @@ details {
 .feedback {
   width: fit-content;
   margin: 0 0 30px;
+}
+#only[aria-describedby='hint'] {
+  background: var(--soft);
+  box-shadow: 0 0 0 3px var(--soft);
 }
 #reset {
   margin-left: 6px;

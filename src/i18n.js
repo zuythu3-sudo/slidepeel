@@ -58,6 +58,11 @@ const copy = {
   ],
   example: ['Reload example', '载入示例'],
   help: ['File limits, privacy & how it works', '文件限制、隐私与使用说明'],
+  downloadEditor: ['Download the offline editor', '下载单文件离线版'],
+  downloadNote: [
+    'Open the HTML file in your browser and mark text by hand. No installation or OCR download.',
+    '双击 HTML 文件即可手动框选，无需安装。这个版本不含自动识别。',
+  ],
   limits: [
     'Open up to 10 slides, 30 MB total. PPTX import accepts one uncropped full-slide PNG or JPEG per page. Export creates a new deck, without notes, animations or masters. Large images are scaled to 2560 px and 4 MP per page. Choose English or Chinese + English before opening. Only checked lines are replaced. Charts and photos stay in the background. Fonts and placement are estimates.',
     '一次最多 10 页、合计 30 MB。PPTX 仅支持每页一张未裁剪的全屏 PNG 或 JPEG。导出会新建文件，不保留备注、动画和母版。大图限制为长边 2560 像素、单页 400 万像素。打开前可选择英文或中英混合识别。只替换勾选的文字，图表和照片保留在底图上。字体和位置为估算值。',
@@ -77,6 +82,11 @@ const copy = {
     'Uncheck a line to keep the original pixels. Click any text box to edit it.',
     '取消勾选可保留原图，点选任意文字框即可修改。',
   ],
+  switchLine: [
+    'To switch lines, click the original text in the image and choose “Only this line”.',
+    '想换一行？点选图片中的原文，再点「仅改此行」。',
+  ],
+  pickLine: ['Select original text without changing the slide.', '选中原文，暂不修改幻灯片。'],
   complex: [
     'Check for traces of old text on this background. Uncheck to keep the original.',
     '此处背景较复杂，请检查文字残影。取消勾选可保留原图。',
@@ -87,8 +97,8 @@ const copy = {
     '文字可能超出原区域，建议调小字号。',
   ],
   muted: [
-    'This line stays in the image. Check it to make the text editable.',
-    '此行将保留在底图上。勾选后可编辑文字。',
+    'Choose “Only this line” to switch. To keep other edits too, check this line’s box.',
+    '点「仅改此行」切换。想同时保留其他行的修改，勾选此行即可。',
   ],
   none: [
     'No text found. Mark an area to type a replacement or change OCR language and re-scan.',
@@ -129,10 +139,28 @@ const copy = {
   remove: ['Remove area', '移除选区'],
 }
 
+if (import.meta.env.SLIDEPEEL_PORTABLE) {
+  copy.local = ['Offline · Manual editing', '离线版 · 手动框选']
+  copy.subtitle = [
+    'Paste a screenshot, draw a box around one line and type its replacement.',
+    '粘贴截图，框住要改的一行，输入新文字。',
+  ]
+  copy.skipped = copy.manualIntro
+  copy.limits = [
+    'Open up to 10 slides, 30 MB total. Each PPTX page must contain a single uncropped full-slide PNG or JPEG. Large images are scaled to 2560 px and 4 MP per page. A new presentation is created without notes, animations or masters.',
+    '一次最多 10 页、合计 30 MB。PPTX 每页须为一张未裁剪的全屏 PNG 或 JPEG。长边最多 2560 像素，每页最多 400 万像素。导出为新文件，不保留备注、动画或母版。',
+  ]
+  copy.privacy = [
+    'This file works offline. The example is pre-marked. Draw your own boxes on new images. For automatic recognition use the full edition. Export before closing this page or opening another file.',
+    '本文件可离线运行。示例已预先标注，导入新图片后请手动框选。需要自动识别时请用完整版。关闭页面或打开新文件前请先导出。',
+  ]
+}
+
 let zh =
   new URLSearchParams(location.search).get('lang') === 'zh' ||
   (!location.search.includes('lang=') && navigator.language.startsWith('zh'))
 export const t = (key) => copy[key][+zh]
+export const onlyLabel = (slide) => (zh ? `第 ${slide} 页仅改此行` : `Slide ${slide} · only this line`)
 export const summary = (pages, boxes) =>
   zh
     ? `已生成 ${pages} 页 PPTX，含 ${boxes} 个文本框`
