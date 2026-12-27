@@ -433,6 +433,10 @@ test('date demo exports one text box and opens a real slide without discarding u
   await expect(page.locator('#sample')).toBeHidden({ timeout: 60_000 })
   expect(warnings).toBe(0)
   await expect(page.locator('#result')).toBeHidden()
+  await page
+    .locator('#targets')
+    .getByRole('button', { name: /May 14,? 2027/i })
+    .click()
   await page.locator('#value').fill('private draft')
   await page.locator('#try-date').click()
   expect(warnings).toBe(1)

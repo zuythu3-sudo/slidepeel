@@ -100,5 +100,6 @@ export async function choosePages(name, count, preview) {
   range.onchange = picker.onclose = null
   if (!confirmed) return null
   $('manual').checked = $('manual-pages').checked
+  $('single').disabled = $('manual').checked
   return Array.from(chosen).sort((a, b) => a - b)
 }

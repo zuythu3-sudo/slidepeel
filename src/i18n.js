@@ -3,7 +3,20 @@ const copy = {
     'May 14 → June 9. Compare with Original, then export and edit the date in PowerPoint.',
     '5 月 14 日 → 6 月 9 日。切换「原图」对比，导出后在 PowerPoint 里再改日期。',
   ],
-  tryOwn: ['Try your own screenshot', '试试自己的截图'],
+  tryOwn: ['Fix one line in your own file', '用自己的文件试改一行'],
+  single: ['Pick a line after OCR', '识别后点选要改的行'],
+  singleIntro: [
+    'Open your file or paste a screenshot, then click the line to change. The rest stays in the image.',
+    '打开文件或粘贴截图，点一下要改的文字。其余内容保留在底图上。',
+  ],
+  chooseFirst: [
+    'Click a line on the slide or in the list to edit it. Other lines stay in the picture.',
+    '在图片或列表里点选要改的一行，其他文字保留原样。',
+  ],
+  firstHint: [
+    'Nothing selected yet. Click a line, or mark an area if OCR missed it.',
+    '还没选中文字。点选一行即可编辑，漏识别时可手动框选。',
+  ],
   star: ['☆ Star on GitHub', '☆ 在 GitHub 点星'],
   report: ['Give feedback', '反馈问题'],
   verify: ['Open the PPTX and click the text to check it.', '打开 PPTX，点选文字检查排版。'],

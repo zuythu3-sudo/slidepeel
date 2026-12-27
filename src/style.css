@@ -295,6 +295,10 @@ h1 {
 .area.muted {
   outline: none;
 }
+.area.muted.candidate {
+  outline: 1px dashed #6559fa99;
+  cursor: pointer;
+}
 .area.muted:is(:hover, :focus-visible, [aria-pressed='true']) {
   outline: 2px dashed #593dfd;
 }

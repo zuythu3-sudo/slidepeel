@@ -16,6 +16,7 @@ import { choosePages } from './choose.js'
 import { copyPng, downloadPng } from './snapshot.js'
 
 const $ = (id) => document.getElementById(id)
+const query = new URLSearchParams(location.search)
 const pressed = (node, value) => node.setAttribute('aria-pressed', String(value))
 const current = () => pages[index]
 const selected = () => current().boxes[current().selected]
@@ -41,6 +42,7 @@ function updateResult() {
 function changed() {
   dirty = true
   current().dateExample = false
+  current().pickFirst = false
   lastExport = null
   updateResult()
   updateSubtitle()
@@ -48,8 +50,12 @@ function changed() {
 
 function updateSubtitle() {
   const page = current()
-  const manual = page.manualImport && !page.boxes.length
-  $('subtitle').textContent = t(page.dateExample ? 'dateIntro' : manual ? 'manualIntro' : 'subtitle')
+  let key = 'subtitle'
+  if (page.pickFirst) key = 'chooseFirst'
+  else if (page.manualImport && !page.boxes.length) key = 'manualIntro'
+  else if (page.dateExample)
+    key = $('single').checked && !$('manual').checked ? 'singleIntro' : 'dateIntro'
+  $('subtitle').textContent = t(key)
 }
 
 function notice(key) {
@@ -87,6 +93,7 @@ function drawPreview() {
 function hintKey() {
   const box = selected()
   if (drawing) return 'marking'
+  if (current().pickFirst) return 'firstHint'
   if (!box) return current().manualImport ? 'startDrawing' : 'none'
   if (!box.enabled) return 'muted'
   if (box.clipped) return 'clipped'
@@ -107,6 +114,13 @@ function select(i, focus = false) {
   page.selected = i
   if (original || drawing) setMode('edit')
   const box = selected()
+  // Only the first intentional choice on an untouched page enables a line.
+  // Subsequent clicks on unchecked text must preserve the existing edits.
+  if (focus && box && page.pickFirst) {
+    box.enabled = true
+    changed()
+    renderLayers()
+  }
   for (const [n, row] of Array.from($('lines').children).entries())
     row.classList.toggle('active', n === i)
   for (const el of $('targets').children) pressed(el, +el.dataset.index === i)
@@ -270,7 +284,8 @@ function renderLayers() {
     area.setAttribute('aria-label', visibleText || t('blank'))
     if (!box.enabled) {
       area.classList.add('muted')
-      area.setAttribute('aria-description', t('pickLine'))
+      area.setAttribute('aria-description', t(page.pickFirst ? 'chooseFirst' : 'pickLine'))
+      area.classList.toggle('candidate', !!page.pickFirst)
     }
     if (box.enabled) movable(area, box, i)
     else area.onclick = () => select(i, true)
@@ -465,6 +480,14 @@ async function scanCanvas(canvas, n = 0, total = 1) {
     $('percent').value = (n + p) / total
   })
 }
+function prepareSelection(page, single) {
+  page.single = single
+  if (single && page.boxes.length) {
+    for (const box of page.boxes) box.enabled = false
+    page.selected = -1
+    page.pickFirst = true
+  }
+}
 $('scan').onclick = async () => {
   if (dirty && !confirm(t('rescan'))) return
   start('scanStep')
@@ -473,6 +496,7 @@ $('scan').onclick = async () => {
     const regions = await scanCanvas(canvas)
     const page = makePage(canvas, name, regions)
     page.sample = current().sample
+    prepareSelection(page, current().single)
     pages[index] = page
     lastExport = null
     updateResult()
@@ -519,18 +543,18 @@ async function picturePreview(blob) {
 }
 
 let opening = Promise.resolve()
-function openFiles(files, examplePdf = false) {
+function openFiles(files, examplePdf = false, single = $('single').checked) {
   if (!files.length || busy.open || $('picker').open) return
   if (files.length > 10 || files.reduce((s, f) => s + f.size, 0) > 30 * 1024 * 1024)
     return notice('limit')
   // The picker disappears before its close event and the final preview finish.
   // Serialize a new drop with that cleanup so the next file isn't discarded.
-  const begin = () => importFiles(files, examplePdf)
+  const begin = () => importFiles(files, examplePdf, single)
   opening = opening.then(begin, begin)
   return opening
 }
 
-async function importFiles(files, examplePdf) {
+async function importFiles(files, examplePdf, single) {
   if (dirty && !confirm(t('confirm'))) return
   start('loading')
   let error = 'limit'
@@ -579,6 +603,7 @@ async function importFiles(files, examplePdf) {
         }
       }
       const page = makePage(canvas, name, regions)
+      prepareSelection(page, single && !manualImport)
       if (examplePdf) {
         page.sample = true
         page.pdfExample = true
@@ -586,6 +611,7 @@ async function importFiles(files, examplePdf) {
       page.manualImport = manualImport
       slides.push(page)
     }
+    if (!manualImport) $('single').checked = single
     show(slides)
     if (failed) notice('fail')
   } catch (err) {
@@ -686,11 +712,23 @@ $('locale').onclick = () => {
 }
 $('demo').onclick = () => demo()
 $('try-date').onclick = () => demo(true)
-$('try-own').onclick = () => $('file').click()
+$('try-own').onclick = () => {
+  // A dedicated chooser keeps cancel (including the page picker) from
+  // changing how a later ordinary file selection, drop or paste is handled.
+  const file = $('file').cloneNode()
+  file.removeAttribute('id')
+  file.onchange = () => openFiles(Array.from(file.files), false, true)
+  file.click()
+}
+$('single').onchange = updateSubtitle
+$('manual').onchange = () => {
+  $('single').disabled = $('manual').checked
+  updateSubtitle()
+}
 $('copy').onclick = async () => {
   const lang = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en'
-  const demoName = current().pdfExample ? 'pdf' : 'date'
-  const link = 'https://zuythu3-sudo.github.io/slidepeel/?demo=' + demoName + '&lang=' + lang
+  const demoParam = current().pdfExample ? 'demo=pdf' : $('single').checked ? 'mode=single' : 'demo=date'
+  const link = 'https://zuythu3-sudo.github.io/slidepeel/?' + demoParam + '&lang=' + lang
   try {
     await navigator.clipboard.writeText(link)
     notice('copied')
@@ -701,6 +739,7 @@ $('copy').onclick = async () => {
 if (import.meta.env.SLIDEPEEL_PORTABLE) {
   $('scan').hidden = true
   $('language').hidden = true
+  $('single').closest('label').hidden = true
   $('manual').closest('label').hidden = true
   $('manual-pages').closest('label').hidden = true
 } else if (import.meta.env.PROD) {
@@ -725,6 +764,7 @@ if (!import.meta.env.SLIDEPEEL_PORTABLE) {
 }
 iconsInit()
 translate()
-const requestedDemo = new URLSearchParams(location.search).get('demo')
-demo(requestedDemo === 'date')
+const requestedDemo = query.get('demo')
+$('single').checked = !import.meta.env.SLIDEPEEL_PORTABLE && query.get('mode') === 'single'
+demo(requestedDemo === 'date' || $('single').checked)
 if (!import.meta.env.SLIDEPEEL_PORTABLE && requestedDemo === 'pdf') $('try-pdf').click()

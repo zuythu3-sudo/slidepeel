@@ -4,7 +4,7 @@
 
 [在线试改日期](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh) · [试用两页 PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=zh) · [下载可编辑的 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [离线版](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [English](README.md)
 
-明天要做汇报，活动日期临时变了，手里只剩一张图片。点选日期，点击「仅改此行」，输入新日期，导出后同事还能在 PowerPoint 里继续改。其他文字和图形都留在原图上。
+活动临时改期，手里只剩一张海报截图。[用自己的文件试改一行](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=zh)，识别完成后点日期，输入新日期再导出。同事还能在 PowerPoint 里继续改，其他文字和图形留在底图上。
 
 [![在浏览器里只修改日期，其他四行保留原图](examples/editor-zh.png)](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh)
 
@@ -26,7 +26,7 @@
 
 ## 1 分钟试用
 
-1. 只改一行时，先勾选「导入时跳过 OCR，手动框选」，再粘贴截图或拖入图片。贴着原文字画框，输入新内容。需要批量找字时，保持默认设置，选好英文或中英混合识别再导入。
+1. 勾选「识别后点选要改的行」，再粘贴截图或拖入文件。识别完成后点选一行，其他文字留在底图上。想把所有识别结果转成文本框，取消这个选项即可。也可以跳过 OCR，手动框选。
 2. 核对数字和人名。想改另一行时，点选原图中的文字，再点「仅改此行」。这个操作只影响当前页。想同时改两行，可在列表中勾选两行。漏识别时点「框选文字」手动补上。
 3. 拖动替换后的文字调整位置。焦点在画面里的文字框上时，按方向键移动 1 像素，按住 **Shift** 加方向键移动 10 像素。点「还原位置」会保留改好的文字和样式。
 4. 在「原图」和「编辑」之间切换检查效果。点「导出 PowerPoint」可保留所选页上的可编辑文本框。「保存本页 PNG」和「复制本页图片」只输出当前页，修改后的文字会合并到图片里。

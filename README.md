@@ -4,7 +4,7 @@
 
 [Try the date change](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en) · [Try a two-page PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=en) · [Edited PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [Offline editor](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [中文说明](README.zh-CN.md)
 
-A client moved the event from May 14 to June 9. All you have is a flat image. Click the date, choose **Only this line**, type the new date and export. The recipient can click that date in PowerPoint and change it again. Everything else stays in the background.
+The event moved from May 14 to June 9. All you have is a flat image. [Open your file in single-line mode](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=en), click the date, type the replacement and export. The recipient can change the date again in PowerPoint. Everything else stays in the background.
 
 [![Selecting the date on an event poster, changing it to June 9 and exporting one PowerPoint text box](examples/one-line.gif)](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en)
 
@@ -26,7 +26,7 @@ Open a PDF or image-only PPTX and pick the pages you need. **Only the selected p
 
 ## Try it with your own slide
 
-1. For a single change, check **Skip OCR on import and mark by hand** before pasting or opening the image. Drag a tight box around the old text and type its replacement. To find several lines automatically, leave the box unchecked and choose **EN** or **中 + EN** before import.
+1. Choose **Pick a line after OCR** before opening your file. When recognition finishes, click the line you want to edit. Other text stays in the image. Leave this option off to turn all detected lines into text boxes, or choose **Skip OCR on import and mark by hand** to draw your own area.
 2. Check dates, prices and names. Click another line in the picture and choose **Only this line** to switch the editable line on that page. To keep both lines, check both boxes in the list. If OCR misses a line, use **Mark text area**.
 3. Drag a replacement line to move it. With its box focused on the slide, use the arrow keys to move 1 px or hold **Shift** to move 10 px. **Reset position** keeps your text and formatting.
 4. Compare **Original** and **Edit**. Choose **Export PowerPoint** for editable text on the selected pages. **Save PNG** and **Copy image** give you a flat image of just the current page, with your edits applied.
