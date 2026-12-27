@@ -85,7 +85,7 @@ test('date lab fits a phone and links to the editor in both languages', async ({
     await expect(page.locator('html')).toHaveAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en')
     await expect(page.locator('#try-own')).toHaveAttribute(
       'href',
-      'https://zuythu3-sudo.github.io/slidepeel/?lang=' + lang,
+      'https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=' + lang,
     )
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   }

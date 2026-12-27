@@ -57,6 +57,7 @@ const copy = {
   source: ['Example PNG', '示例原图 PNG'],
   output: ['Example PPTX', '示例成品 PPTX'],
   copy: ['Copy public demo link', '复制公开示例链接'],
+  guide: ['How to edit a picture slide', '图片型 PPT 改字教程'],
   copied: [
     'Copied the public example link. No slide content is included.',
     '已复制公开示例链接，不含你的文件或文字。',
@@ -233,5 +234,7 @@ export function translate(toggle = false) {
   document.documentElement.lang = zh ? 'zh-CN' : 'en'
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t)
   document.getElementById('locale').textContent = zh ? 'English' : '中文'
+  document.getElementById('guide').href =
+    'https://zuythu3-sudo.github.io/slidepeel/' + (zh ? 'zh.html' : 'fix-slide-text.html')
   document.getElementById('language').value = zh ? 'chi_sim+eng' : 'eng'
 }

@@ -257,7 +257,10 @@
           'The event was rescheduled. Compare the three views below, then pick a new date for the poster.',
           '活动改期了。切换下方三个视图，看看原日期如何被替换，再选一个新日期试试。',
         ],
-        offline: ['Practice with a sample poster. No files to upload.', '本练习使用示例海报，无需上传文件。'],
+        offline: [
+          'Practice with a sample poster. No files to upload.',
+          '本练习使用示例海报，无需上传文件。',
+        ],
         original: ['Original', '原图'],
         background: ['Clean background', '修补后的底图'],
         edited: ['New date', '新日期'],
@@ -343,7 +346,8 @@
         document.documentElement.lang = zh ? 'zh-CN' : 'en'
         document.title = 'SlidePeel · ' + t('title')
         $('locale').textContent = zh ? 'English' : '中文'
-        $('try-own').href = 'https://zuythu3-sudo.github.io/slidepeel/?lang=' + (zh ? 'zh' : 'en')
+        $('try-own').href =
+          'https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=' + (zh ? 'zh' : 'en')
         for (const node of document.querySelectorAll('[data-copy]'))
           node.textContent = t(node.dataset.copy)
         display(mode)

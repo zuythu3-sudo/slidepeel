@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; img-src 'self'; style-src 'self'"
+    />
+    <title>PPT 点一下就选中整张图片，怎么只改一行字？ | SlidePeel</title>
+    <meta
+      name="description"
+      content="课件只剩截图或 PDF？用一张海报试着只改日期，导出后在 PowerPoint 里继续改。附原图、可编辑 PPTX 和实际对比。"
+    />
+    <link rel="canonical" href="https://zuythu3-sudo.github.io/slidepeel/zh.html" />
+    <link rel="alternate" hreflang="zh-CN" href="https://zuythu3-sudo.github.io/slidepeel/zh.html" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://zuythu3-sudo.github.io/slidepeel/fix-slide-text.html"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="PPT 点一下就选中整张图片，怎么只改一行字？" />
+    <meta
+      property="og:description"
+      content="课件只剩截图或 PDF？用一张海报试着只改日期，导出后在 PowerPoint 里继续改。附原图、可编辑 PPTX 和实际对比。"
+    />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:url" content="https://zuythu3-sudo.github.io/slidepeel/zh.html" />
+    <meta
+      property="og:image"
+      content="https://zuythu3-sudo.github.io/slidepeel/examples/workshop-editor-zh.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./?lang=zh" class="brand"
+        ><img src="./mark.svg" width="32" height="32" alt="" />SlidePeel</a
+      ><a href="./fix-slide-text.html" lang="en" hreflang="en">English</a>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="intro">
+          <p class="eyebrow">图片型 PPT · 改字练习</p>
+          <h1>整页都是图片，<br />怎么只改一行字？</h1>
+          <p>
+            在 PowerPoint
+            里双击日期。如果能看到文字光标，就直接修改。如果选中的是整张图，可以把日期单独做成文本框，保留其他文字和插图。
+          </p>
+          <div class="actions">
+            <a id="start" href="./?mode=single&amp;lang=zh">用自己的文件改一行 ↗</a
+            ><a href="./date-lab.html?lang=zh">先试练习海报</a>
+          </div>
+          <small>免费开源 · 文件在本机处理 · 无需注册</small>
+        </div>
+        <figure>
+          <input id="before" type="radio" name="poster" checked /><label for="before">原图</label>
+          <input id="after" type="radio" name="poster" /><label for="after"
+            >在 PowerPoint 再改一次</label
+          >
+          <img
+            id="original-poster"
+            src="./examples/future-forms.png"
+            width="1600"
+            height="900"
+            alt="海报原图，日期为 May 14, 2027"
+          />
+          <img
+            id="office-poster"
+            src="./examples/workshop-office-zh.png"
+            width="960"
+            height="540"
+            alt="另存并重新打开后，日期为 6 月 12 日"
+          />
+          <figcaption>从 5 月 14 日到 6 月 12 日。两张图可以切换对照。</figcaption>
+        </figure>
+      </section>
+      <article>
+        <h2>把一张截图交给同事继续改</h2>
+        <ol>
+          <li>
+            <h3>只打开需要的页面</h3>
+            <p>
+              粘贴截图或打开图片。如果手里是 PDF 或纯图片型
+              PPTX，就选要改的页。新文件只包含所选页，原稿请留好。
+            </p>
+          </li>
+          <li>
+            <h3>点选日期，输入新内容</h3>
+            <p>
+              保持「识别后点选要改的行」勾选。识别完成后，点图里的日期，输入「6 月 9
+              日」。如果识别漏字，点「框选文字」，贴着整行画一个框。
+            </p>
+          </li>
+          <li>
+            <h3>让同事试改一次</h3>
+            <p>
+              选择「导出 PowerPoint」。打开文件，把 9 改成
+              12，保存后重新打开。上方对比图就是这次实际重开的结果。只要一张能发到群里的图，也可以保存
+              PNG。
+            </p>
+          </li>
+        </ol>
+        <section class="files">
+          <h3>下载同一份练习材料</h3>
+          <div class="actions">
+            <a download href="./examples/future-forms.png">原始 PNG ↓</a>
+            <a download href="./examples/workshop.pdf">两页 PDF ↓</a>
+            <a download href="./examples/workshop-zh.pptx">可改日期的 PPTX ↓</a>
+          </div>
+          <small>示例 PPTX 中的日期是「6 月 9 日」，只有这一行可编辑。其他内容保留为图片。</small>
+        </section>
+        <h2>NotebookLM 生成的幻灯片也适用吗？</h2>
+        <p>
+          先检查你下载的文件。<a
+            href="https://support.google.com/gemininotebook/answer/16757456?hl=zh-Hans"
+            >Google 的演示文稿说明</a
+          >列出了 PDF 和 PowerPoint 两种下载方式。如果 PPTX 能直接改字，就用
+          PowerPoint。如果整页是一张未裁剪的 PNG 或 JPEG，可以直接打开。遇到多个对象或复杂排版，改用 PDF
+          或截图。
+        </p>
+        <h2>哪里容易出现残影？</h2>
+        <p>
+          文字压在照片、细线或图标上时，修补可能露出痕迹。用「原图」对比边缘，必要时取消勾选。PDF
+          会按图片处理，原文字层、链接、演讲者备注和动画不会保留。
+        </p>
+      </article>
+    </main>
+    <footer>
+      <a href="https://github.com/zuythu3-sudo/slidepeel">查看源码 ↗</a
+      ><a href="https://github.com/zuythu3-sudo/slidepeel/issues/new?template=feedback.md"
+        >反馈使用效果 ↗</a
+      >
+    </footer>
+  </body>
+</html>

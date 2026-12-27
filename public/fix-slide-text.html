@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; img-src 'self'; style-src 'self'"
+    />
+    <title>How to edit one line when a PowerPoint slide is a picture | SlidePeel</title>
+    <meta
+      name="description"
+      content="Change a date in a screenshot or PDF without retyping the slide. Compare the original, download the PPTX and edit its one text box in PowerPoint."
+    />
+    <link rel="canonical" href="https://zuythu3-sudo.github.io/slidepeel/fix-slide-text.html" />
+    <link rel="alternate" hreflang="zh-CN" href="https://zuythu3-sudo.github.io/slidepeel/zh.html" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://zuythu3-sudo.github.io/slidepeel/fix-slide-text.html"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to edit one line when a PowerPoint slide is a picture" />
+    <meta
+      property="og:description"
+      content="Change a date in a screenshot or PDF without retyping the slide. Compare the original, download the PPTX and edit its one text box in PowerPoint."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://zuythu3-sudo.github.io/slidepeel/fix-slide-text.html" />
+    <meta
+      property="og:image"
+      content="https://zuythu3-sudo.github.io/slidepeel/examples/editor-en.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./?lang=en" class="brand"
+        ><img src="./mark.svg" width="32" height="32" alt="" />SlidePeel</a
+      ><a href="./zh.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="intro">
+          <p class="eyebrow">PowerPoint · Hands-on guide</p>
+          <h1>Edit one line in a slide that’s a picture</h1>
+          <p>
+            Double-click the date in PowerPoint. If a cursor appears, type the change there. If the
+            entire picture gets selected, you can give just the date its own text box.
+          </p>
+          <div class="actions">
+            <a id="start" href="./?mode=single&amp;lang=en">Edit your own slide ↗</a
+            ><a href="./date-lab.html?lang=en">Try a sample first</a>
+          </div>
+          <small>Free and open source. Files stay on your device.</small>
+        </div>
+        <figure>
+          <input id="before" type="radio" name="poster" checked /><label for="before">Original</label>
+          <input id="after" type="radio" name="poster" /><label for="after">Edited in PowerPoint</label>
+          <img
+            id="original-poster"
+            src="./examples/future-forms.png"
+            width="1600"
+            height="900"
+            alt="Original poster with the date May 14, 2027"
+          />
+          <img
+            id="office-poster"
+            src="./examples/workshop-office-zh.png"
+            width="960"
+            height="540"
+            alt="Poster with the date changed to June 12 in Chinese"
+          />
+          <figcaption>
+            Switch between the original poster and the slide reopened in PowerPoint.
+          </figcaption>
+        </figure>
+      </section>
+      <article>
+        <h2>Give a teammate a date they can edit</h2>
+        <ol>
+          <li>
+            <h3>Open just the page you need</h3>
+            <p>
+              Paste a screenshot or open an image. For a PDF or picture-only PPTX, choose the pages to
+              keep. The new deck contains only those pages. Keep your original file.
+            </p>
+          </li>
+          <li>
+            <h3>Pick the date and type</h3>
+            <p>
+              Leave “Pick a line after OCR” checked. After recognition, click the date and type “June 9,
+              2027”. If OCR skips it, use “Mark text area” to draw a tight box around the date.
+            </p>
+          </li>
+          <li>
+            <h3>Make a second edit in PowerPoint</h3>
+            <p>
+              Export the PPTX and change the 9 to a 12 in PowerPoint. Save and reopen the file. The
+              comparison above shows that second edit in Chinese. Save a PNG instead when you only need
+              an image to share.
+            </p>
+          </li>
+        </ol>
+        <section class="files">
+          <h3>Use the same practice files</h3>
+          <div class="actions">
+            <a download href="./examples/future-forms.png">Original PNG ↓</a>
+            <a download href="./examples/workshop.pdf">Two-page PDF ↓</a>
+            <a download href="./examples/workshop-zh.pptx">Editable PPTX ↓</a>
+          </div>
+          <small
+            >The example PPTX has one text box, “6 月 9 日” (June 9). Everything else stays in the
+            image.</small
+          >
+        </section>
+        <h2>Can I use this with NotebookLM slides?</h2>
+        <p>
+          Check the downloaded file first.
+          <a href="https://support.google.com/gemininotebook/answer/16757456?hl=en"
+            >Google’s slide deck guide</a
+          >
+          describes PDF and PowerPoint downloads. Edit native text directly in PowerPoint. SlidePeel
+          accepts slides with one uncropped, full-page PNG or JPEG. For slides with several objects, use
+          a PDF or screenshot.
+        </p>
+        <h2>When does a correction leave marks?</h2>
+        <p>
+          Text over a photo, a thin line or an icon can leave traces. Switch to Original and check the
+          edges. Uncheck a line to keep the original pixels. PDF pages become images. Existing text
+          layers, links, notes and animations do not carry over.
+        </p>
+      </article>
+    </main>
+    <footer>
+      <a href="https://github.com/zuythu3-sudo/slidepeel">Source on GitHub ↗</a
+      ><a href="https://github.com/zuythu3-sudo/slidepeel/issues/new?template=feedback.md"
+        >Share a result ↗</a
+      >
+    </footer>
+  </body>
+</html>
