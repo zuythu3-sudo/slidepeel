@@ -120,14 +120,61 @@ function checkGroup(tree) {
   }
 }
 
-function pictureId(slide, width, height) {
+function imageFillId(fill) {
+  only(fill, A, 'blip', 'srcRect', 'stretch')
+  const blip = one(fill, 'blip', A)
+  only(blip, A, 'extLst', 'lum')
+  // PptxGenJS emits an empty luminance element on picture backgrounds.
+  const lum = one(blip, 'lum', A, true)
+  if (lum) check(!lum.attributes.length && !lum.children.length)
+  check(!blip.hasAttributeNS(R, 'link') && !blip.querySelector('svgBlip, imgProps'))
+  const stretch = one(fill, 'stretch', A)
+  only(stretch, A, 'fillRect')
+  for (const rect of [one(fill, 'srcRect', A, true), one(stretch, 'fillRect', A, true)]) {
+    if (rect)
+      for (const key of ['l', 't', 'r', 'b']) check(!rect.hasAttribute(key) || number(rect, key) === 0)
+  }
+  return blip.getAttributeNS(R, 'embed')
+}
+
+function pictureInfo(slide) {
   only(slide, P, 'cSld', 'clrMapOvr', 'extLst')
   check(!['0', 'false'].includes(slide.getAttribute('show')))
   const content = one(slide, 'cSld')
-  only(content, P, 'spTree', 'extLst')
+  only(content, P, 'bg', 'spTree', 'extLst')
   const tree = one(content, 'spTree')
-  only(tree, P, 'nvGrpSpPr', 'grpSpPr', 'pic', 'extLst')
+  only(tree, P, 'nvGrpSpPr', 'grpSpPr', 'sp', 'pic', 'extLst')
   checkGroup(tree)
+  const background = one(content, 'bg', P, true)
+  const placeholder = one(tree, 'sp', P, true)
+  let picturePresentation = false
+  if (background) {
+    only(background, P, 'bgPr')
+    const props = one(background, 'bgPr')
+    check(!['1', 'true'].includes(props.getAttribute('shadeToTitle')))
+    const effects = one(props, 'effectLst', A, true)
+    if (effects) check(!effects.children.length)
+    const fill = one(props, 'blipFill', A, true)
+    if (fill) {
+      // A picture set via Format Background is the entire slide only when
+      // there is no foreground content, including a second picture.
+      only(props, A, 'blipFill', 'effectLst')
+      only(tree, P, 'nvGrpSpPr', 'grpSpPr', 'extLst')
+      return { id: imageFillId(fill) }
+    }
+    only(props, A, 'noFill', 'effectLst')
+    one(props, 'noFill', A)
+    if (placeholder) {
+      // PowerPoint's "Picture Presentation" stores a hidden title placeholder
+      // alongside the flattened image. Never discard a visible title.
+      const nv = one(placeholder, 'nvSpPr')
+      check(['1', 'true'].includes(one(nv, 'cNvPr').getAttribute('hidden')))
+      const type = one(one(nv, 'nvPr'), 'ph').getAttribute('type')
+      check(type === 'title' || type === 'ctrTitle')
+      picturePresentation = true
+    }
+  }
+  check(!placeholder || picturePresentation)
   const pic = one(tree, 'pic')
   only(pic, P, 'nvPicPr', 'blipFill', 'spPr')
   const nv = one(pic, 'nvPicPr', P, true)
@@ -149,19 +196,12 @@ function pictureId(slide, width, height) {
   const pos = one(xfrm, 'off', A),
     ext = one(xfrm, 'ext', A)
   check(number(pos, 'x') === 0 && number(pos, 'y') === 0)
-  check(number(ext, 'cx') === width && number(ext, 'cy') === height)
-  const fill = one(pic, 'blipFill')
-  only(fill, A, 'blip', 'srcRect', 'stretch')
-  const blip = one(fill, 'blip', A)
-  only(blip, A, 'extLst')
-  check(!blip.hasAttributeNS(R, 'link') && !blip.querySelector('svgBlip, imgProps'))
-  const stretch = one(fill, 'stretch', A)
-  only(stretch, A, 'fillRect')
-  for (const rect of [one(fill, 'srcRect', A, true), one(stretch, 'fillRect', A, true)]) {
-    if (rect)
-      for (const key of ['l', 't', 'r', 'b']) check(!rect.hasAttribute(key) || number(rect, key) === 0)
+  return {
+    id: imageFillId(one(pic, 'blipFill')),
+    cx: number(ext, 'cx'),
+    cy: number(ext, 'cy'),
+    picturePresentation,
   }
-  return blip.getAttributeNS(R, 'embed')
 }
 
 // A layout or master can add visible artwork behind a transparent image.
@@ -255,10 +295,45 @@ export function inspectSlides(bytes) {
   check(new Set(parts).size === parts.length)
   return {
     count: parts.length,
+    layout: { width, height },
     extract(pageNumbers) {
       return readPictures(bytes, selectSlideParts(parts, pageNumbers), width, height)
     },
+    async includeOtherSlides(pageNumbers, edited, progress) {
+      const selected = selectSlideParts(parts, pageNumbers)
+      check(edited.length === selected.length)
+      const byPart = new Map(selected.map((part, i) => [part, edited[i]]))
+      const rest = parts.filter((part) => !byPart.has(part))
+      // Only include validated picture data. Never copy the input archive,
+      // arbitrary relationships, hidden slides, notes or other Office parts.
+      const pictures = readPictures(bytes, rest, width, height)
+      const urls = new Map()
+      let total = 0
+      for (const [i, picture] of pictures.entries()) {
+        // A single embedded picture may occur on many slides. PptxGenJS
+        // adds one media entry per slide, so count each occurrence.
+        total += picture.size
+        check(total <= 30 * MB, 'Unedited pictures exceed 30 MB.')
+        if (!urls.has(picture)) {
+          const image = await createImageBitmap(picture, { resizeWidth: 1, resizeHeight: 1 })
+          image.close()
+          urls.set(picture, await pictureUrl(picture))
+        }
+        byPart.set(rest[i], { width, height, boxes: [], background: urls.get(picture) })
+        progress?.(i + 1)
+      }
+      return parts.map((part) => byPart.get(part))
+    },
   }
+}
+
+function pictureUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
 }
 
 function readPictures(bytes, parts, width, height) {
@@ -267,24 +342,31 @@ function readPictures(bytes, parts, width, height) {
     parts.flatMap((part) => [part, relPath(part)]),
   )
   const links = parts.map((part) => relations(slides, part))
-  const paths = parts.map((part, i) => {
-    const imageId = pictureId(xml(slides, part, 'sld'), width, height)
-    return target(links[i].get(imageId), 'image')
-  })
+  const info = parts.map((part) => pictureInfo(xml(slides, part, 'sld')))
+  const paths = info.map(({ id }, i) => target(links[i].get(id), 'image'))
   checkTemplates(bytes, links)
   const files = unpack(bytes, paths)
   const images = new Map()
-  return paths.map((path) => {
+  return paths.map((path, i) => {
     if (!images.has(path)) {
       const data = files[path],
         png = /\.png$/i.test(path)
       check(data?.length)
       const [w, h] = dimensions(data, png)
       check(w > 0 && h > 0 && w * h <= 32000000, 'Choose pictures up to 32 megapixels.')
-      check(Math.abs(w * height - h * width) <= Math.max(width, height) / 2)
-      images.set(path, new Blob([data], { type: png ? 'image/png' : 'image/jpeg' }))
+      images.set(path, { w, h, blob: new Blob([data], { type: png ? 'image/png' : 'image/jpeg' }) })
     }
-    return images.get(path)
+    const { w, h, blob } = images.get(path)
+    const { cx = width, cy = height, picturePresentation } = info[i]
+    // Check geometry on every slide, even if it reuses the same image.
+    // PowerPoint may round the page size on save. Tolerate at most a
+    // quarter of a source pixel, capped at 1/16 pt (12,700 EMU per pt).
+    check(cx > 0 && cy > 0)
+    check(Math.abs(width - cx) <= Math.min(12700 / 16, width / (4 * w)))
+    check(Math.abs(height - cy) <= Math.min(12700 / 16, height / (4 * h)))
+    // The Office picture-only exporter truncates raster dimensions.
+    check(Math.abs(w * height - h * width) <= Math.max(width, height) * (picturePresentation ? 1 : 0.5))
+    return blob
   })
 }
 

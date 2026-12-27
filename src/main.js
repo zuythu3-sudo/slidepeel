@@ -1,5 +1,5 @@
 import { example, iconsInit } from './sample.js'
-import { translate, t, summary, onlyLabel } from './i18n.js'
+import { translate, t, summary, onlyLabel, keepSlides } from './i18n.js'
 import {
   makePage,
   active,
@@ -30,11 +30,14 @@ let cache, timer, drag
 const preview = $('preview')
 const ctx = preview.getContext('2d')
 let lastExport = null
+let sourceDeck = null
 
 function updateResult() {
+  $('slide-scope').hidden = !sourceDeck
+  if (sourceDeck) $('scope-label').textContent = keepSlides(sourceDeck.deck.count)
   $('result').hidden = !lastExport
   if (!lastExport) return
-  $('summary').textContent = summary(pages.length, lastExport.count)
+  $('summary').textContent = summary(lastExport.pages, lastExport.count)
   $('verify').textContent = t(lastExport.count ? 'verify' : 'imageOnly')
   $('try-own').hidden = !current().sample
   $('star').hidden = !lastExport.count
@@ -328,7 +331,9 @@ function switchPage(n) {
   if (page.manualImport && !page.boxes.length) setMode('draw')
 }
 
-function show(slides) {
+function show(slides, source = null) {
+  sourceDeck = source
+  $('keep-others').checked = false
   pages = slides
   dirty = false
   lastExport = null
@@ -496,6 +501,7 @@ $('scan').onclick = async () => {
     const regions = await scanCanvas(canvas)
     const page = makePage(canvas, name, regions)
     page.sample = current().sample
+    page.exampleKind = current().exampleKind
     // Skipping OCR only defers recognition. Use the current choice on every scan,
     // including scans of the example and pages imported for manual editing.
     prepareSelection(page, $('single').checked)
@@ -545,22 +551,23 @@ async function picturePreview(blob) {
 }
 
 let opening = Promise.resolve()
-function openFiles(files, examplePdf = false, single = $('single').checked) {
+function openFiles(files, exampleKind = null, single = $('single').checked) {
   if (!files.length || busy.open || $('picker').open) return
   if (files.length > 10 || files.reduce((s, f) => s + f.size, 0) > 30 * 1024 * 1024)
     return notice('limit')
   // The picker disappears before its close event and the final preview finish.
   // Serialize a new drop with that cleanup so the next file isn't discarded.
-  const begin = () => importFiles(files, examplePdf, single)
+  const begin = () => importFiles(files, exampleKind, single)
   opening = opening.then(begin, begin)
   return opening
 }
 
-async function importFiles(files, examplePdf, single) {
+async function importFiles(files, exampleKind, single) {
   if (dirty && !confirm(t('confirm'))) return
   start('loading')
   let error = 'limit'
   let pdf
+  let source
   try {
     const queue = []
     for (const file of files) {
@@ -584,6 +591,7 @@ async function importFiles(files, examplePdf, single) {
         if (!ids) return
         if (queue.length + ids.length > 10) return notice('limit')
         const blobs = deck.extract(ids)
+        if (files.length === 1 && ids.length < deck.count) source = { deck, ids }
         blobs.forEach((blob, i) => queue.push({ blob, name: file.name + ' · ' + ids[i] }))
       } else if (/^image\/(png|jpeg|webp)$/.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name)) {
         queue.push({ blob: file, name: file.name || t('page') })
@@ -606,15 +614,15 @@ async function importFiles(files, examplePdf, single) {
       }
       const page = makePage(canvas, name, regions)
       prepareSelection(page, single)
-      if (examplePdf) {
+      if (exampleKind) {
         page.sample = true
-        page.pdfExample = true
+        page.exampleKind = exampleKind
       }
       page.manualImport = manualImport
       slides.push(page)
     }
     if (!import.meta.env.SLIDEPEEL_PORTABLE) $('single').checked = single
-    show(slides)
+    show(slides, source)
     if (failed) notice('fail')
   } catch (err) {
     notice(err.name === 'PasswordException' ? 'lockedPdf' : error)
@@ -666,17 +674,35 @@ $('copy-png').onclick = async () => {
   }
 }
 
+$('keep-others').onchange = () => {
+  lastExport = null
+  $('toast').hidden = true
+  updateResult()
+}
+
 $('export').onclick = async () => {
   if (!pages.some((p) => active(p).some((b) => b.text.trim())) && !confirm(t('empty'))) return
   start('saving')
   try {
-    const slides = []
+    let slides = []
+    const include = sourceDeck && $('keep-others').checked
+    const total = include ? sourceDeck.deck.count : pages.length
     for (const page of pages) {
       await new Promise((r) => requestAnimationFrame(r))
       slides.push(exportPage(page))
-      $('percent').value = slides.length / (pages.length + 1)
+      $('percent').value = slides.length / (total + 1)
     }
-    const blob = await buildDeck(slides)
+    if (include) {
+      try {
+        slides = await sourceDeck.deck.includeOtherSlides(sourceDeck.ids, slides, (done) => {
+          $('percent').value = (pages.length + done) / (total + 1)
+        })
+      } catch {
+        notice('cannotInclude')
+        return
+      }
+    }
+    const blob = await buildDeck(slides, include ? sourceDeck.deck.layout : undefined)
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
     link.download = 'SlidePeel.pptx'
@@ -685,7 +711,10 @@ $('export').onclick = async () => {
     link.remove()
     setTimeout(() => URL.revokeObjectURL(link.href), 30000)
     dirty = false
-    lastExport = { count: slides.reduce((n, s) => n + s.boxes.filter((b) => b.text.trim()).length, 0) }
+    lastExport = {
+      pages: slides.length,
+      count: slides.reduce((n, s) => n + s.boxes.filter((b) => b.text.trim()).length, 0),
+    }
   } catch {
     notice('outputError')
   } finally {
@@ -719,7 +748,7 @@ $('try-own').onclick = () => {
   // changing how a later ordinary file selection, drop or paste is handled.
   const file = $('file').cloneNode()
   file.removeAttribute('id')
-  file.onchange = () => openFiles(Array.from(file.files), false, true)
+  file.onchange = () => openFiles(Array.from(file.files), null, true)
   file.click()
 }
 $('single').onchange = updateSubtitle
@@ -729,7 +758,9 @@ $('manual').onchange = () => {
 }
 $('copy').onclick = async () => {
   const lang = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en'
-  const demoParam = current().pdfExample ? 'demo=pdf' : $('single').checked ? 'mode=single' : 'demo=date'
+  const demoParam = current().exampleKind
+    ? 'demo=' + current().exampleKind
+    : $('single').checked ? 'mode=single' : 'demo=date'
   const link = 'https://zuythu3-sudo.github.io/slidepeel/?' + demoParam + '&lang=' + lang
   try {
     await navigator.clipboard.writeText(link)
@@ -747,24 +778,27 @@ if (import.meta.env.SLIDEPEEL_PORTABLE) {
 } else if (import.meta.env.PROD && !import.meta.env.SLIDEPEEL_BUNDLED) {
   $('portable').hidden = false
 }
-async function samplePdf() {
-  if (import.meta.env.SLIDEPEEL_BUNDLED) return embedded('workshop.pdf')
-  const response = await fetch('./examples/workshop.pdf')
+async function exampleFile(name) {
+  if (import.meta.env.SLIDEPEEL_BUNDLED) return embedded(name)
+  const response = await fetch('./examples/' + name)
   if (!response.ok) throw new Error('Sample unavailable')
   return response.blob()
 }
 if (!import.meta.env.SLIDEPEEL_PORTABLE) {
   $('file').accept += ',.pdf'
-  $('try-pdf').hidden = false
-  $('try-pdf').onclick = async () => {
-    $('try-pdf').disabled = true
-    try {
-      const file = new File([await samplePdf()], 'workshop.pdf', { type: 'application/pdf' })
-      await openFiles([file], true)
-    } catch {
-      notice('badPdf')
-    } finally {
-      $('try-pdf').disabled = false
+  for (const [kind, name] of [['pdf', 'workshop.pdf'], ['deck', 'picture-deck.pptx']]) {
+    const button = $('try-' + kind)
+    button.hidden = false
+    button.onclick = async () => {
+      button.disabled = true
+      try {
+        const file = new File([await exampleFile(name)], name)
+        await openFiles([file], kind, kind === 'deck' || $('single').checked)
+      } catch {
+        notice(kind === 'deck' ? 'badDeck' : 'badPdf')
+      } finally {
+        button.disabled = false
+      }
     }
   }
 }
@@ -775,4 +809,5 @@ $('single').checked =
   !import.meta.env.SLIDEPEEL_PORTABLE &&
   (query.get('mode') === 'single' || (import.meta.env.SLIDEPEEL_BUNDLED && !requestedDemo))
 demo(requestedDemo === 'date' || $('single').checked)
-if (!import.meta.env.SLIDEPEEL_PORTABLE && requestedDemo === 'pdf') $('try-pdf').click()
+if (!import.meta.env.SLIDEPEEL_PORTABLE && ['pdf', 'deck'].includes(requestedDemo))
+  $('try-' + requestedDemo).click()

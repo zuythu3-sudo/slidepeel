@@ -107,3 +107,21 @@ test('transparent backgrounds recover alpha as well as color', () => {
   const bg = [0, 0, 0, 0]
   assert.deepEqual(repair(glyphs(make(bg), white), [box]).data, make(bg).data)
 })
+
+test('JPEG color residue is only smoothed next to ink inside the marked area', () => {
+  const paper = [255, 244, 222, 255]
+  const speck = [240, 242, 244, 255]
+  const input = glyphs(make(paper), navy)
+  const dot = (x, y, color) => fill(input, { x, y, w: 1, h: 1 }, color)
+  const color = (im, x, y) => [...im.data.slice(4 * (y * im.width + x), 4 * (y * im.width + x + 1))]
+  dot(13, 8, speck)
+  dot(16, 8, speck)
+  dot(9, 8, speck)
+  dot(14, 8, [240, 90, 40, 255])
+  const fixed = repair(input, [box], { jpeg: true })
+  assert.deepEqual(color(fixed, 13, 8), paper)
+  assert.deepEqual(color(repair(input, [box]), 13, 8), speck)
+  assert.deepEqual(color(fixed, 16, 8), speck)
+  assert.deepEqual(color(fixed, 9, 8), speck)
+  assert.deepEqual(color(fixed, 14, 8), [240, 90, 40, 255])
+})

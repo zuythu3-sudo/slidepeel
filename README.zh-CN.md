@@ -10,6 +10,8 @@
 
 [查看示例原图](examples/future-forms.png) · [操作动图](examples/one-line.gif) · [试试自己的截图](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=zh) · [查看 PowerPoint 修改前后对比](https://zuythu3-sudo.github.io/slidepeel/zh.html)
 
+**只改一页，整份发回。** [试用三页图片型 PPTX](https://zuythu3-sudo.github.io/slidepeel/?demo=deck&lang=zh)，只选第 2 页，点「打开所选页」。点选 May 14, 2027，输入「6 月 9 日」，勾选「导出全部 3 页，保留其余页图片」后导出。在 PowerPoint 里试着把 9 改成 12。[下载原始 PPTX](examples/picture-deck.pptx)
+
 **课堂练习**　打开[改日期练习](https://zuythu3-sudo.github.io/slidepeel/date-lab.html?lang=zh)，对比原图和修补后的底图，选一个新日期，分别保存 PNG 和 PPTX。在 PowerPoint 里试试哪份还能改字。练习使用预制样例，网页保存为单个 HTML 后也能离线使用。另有[从 PDF 提取一页的图文教程](https://telegra.ph/PPT-一点就选中整张图从-PDF-里挑一页把日期改成可编辑的文本框-12-26)。
 
 **教室没网也能改。** 下载[单文件完整版](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel-Full.html)（约 20 MB），在电脑上用 Edge 或 Chrome 打开。文件内置 PDF 阅读器、中英文识别模型和两页练习，不需要 Python 或本地服务器。断网后点「试用两页 PDF」，选第 2 页即可试改日期。印刷用 PDF 可能有色差，尤其是 CMYK 文件，请对照原稿检查。
@@ -18,7 +20,9 @@
 
 ## 点击文字却选中整张幻灯片怎么办
 
-单独打开一份 PDF 或纯图片型 PPTX，挑出要改的页面。**导出的新文件只包含所选页。** 如果原来有 15 页，只改第 11 页，可以把改好的那页复制回原稿。
+单独打开一份 PDF 或纯图片型 PPTX，挑出要改的页面。**默认只导出所选页。** 在浏览器中打开一份图片型 PPTX 时，还可以按原顺序导出整份。其余页须为整页图片，合计不超过 30 MB。原图会连同可能存在的拍摄时间、位置等元数据一起保留。若有不支持的页面，取消勾选即可导出所选页。PDF 和命令行仍只导出所选页。
+
+[45 页实测截图](examples/lecture45-zh.png)中只改了第 23 页。导出后比对其余 44 张图片，顺序和每个字节都与原图一致。在 Windows 版 PowerPoint 再改一次日期、保存、重新打开，仍有 45 页。原稿请另存，以便保留备注和原版式。
 
 | [练习 PDF](https://zuythu3-sudo.github.io/slidepeel/examples/workshop.pdf) 第 2 页原图 | 在 PowerPoint 里再次修改后 |
 | --- | --- |
@@ -39,10 +43,10 @@
 
 ## 适合哪些材料
 
-- 支持 PNG、JPEG、WebP、PDF 和图片型 PPTX。一次最多处理 10 页，合计 30 MB。单独打开 PDF 或 PPTX 时，源文件可有最多 200 页。需要密码的 PDF 无法直接打开。
+- 支持 PNG、JPEG、WebP、PDF 和图片型 PPTX。一次最多编辑 10 页，输入文件合计不超过 30 MB。单独打开 PDF 或 PPTX 时，源文件可有最多 200 页。需要密码的 PDF 无法直接打开。
 - PDF 页面会先转成图片，原来的文字层和链接不会保留。所选 PPTX 页面须为一张未裁剪的全屏 PNG 或 JPEG。复杂 PPTX 可先另存为 PDF 或截图。
 - 只把勾选的文字转换成文本框，图表和照片留在底图上。素色和简单渐变背景效果较好，复杂纹理可能留下残影。短标题或特殊字体容易识别错，字号和位置也可能需要微调。
-- 图片会铺白底，最长边限制为 2560 像素，每页最多 400 万像素。超大图片和极端长宽比会被拒绝。新文件沿用首页比例，不保留母版、动画和备注。
+- 所选图片会铺白底，最长边限制为 2560 像素，每页最多 400 万像素。超大图片和极端长宽比会被拒绝。整份导出沿用原稿比例，其他情况沿用所选首页比例。新文件不保留母版、动画和备注。
 
 ## 本地运行、批量处理和 Codex
 

@@ -26,6 +26,7 @@ const copy = {
   ],
   tryDate: ['Try the date change', '试试只改日期'],
   tryPdf: ['Try a two-page PDF', '试用两页 PDF'],
+  tryDeck: ['Try a three-slide PPTX', '试用三页 PPTX'],
   pickPages: ['Choose pages', '选择页面'],
   pageRange: ['Page range', '浏览页码'],
   pages: ['pages', '页'],
@@ -95,6 +96,14 @@ const copy = {
   replace: ['Edit text', '修改文字'],
   reset: ['Reset line', '还原此行'],
   save: ['Export PowerPoint', '导出 PowerPoint'],
+  pictureLimit: [
+    'Other slides must be full-page pictures. Notes, animations and masters are omitted.',
+    '其余页也须为整页图片。新文件不含备注、动画和母版。',
+  ],
+  cannotInclude: [
+    'Cannot keep other slides. Check for mixed content or more than 30 MB of pictures. Uncheck to export selected pages.',
+    '无法保留其余页。请检查是否有多对象页面或图片合计超过 30 MB。取消勾选即可只导出所选页。',
+  ],
   savePng: ['Save PNG', '保存本页 PNG'],
   copyPng: ['Copy image', '复制本页图片'],
   copiedPng: ['Current page copied as an image.', '已将本页复制为图片。'],
@@ -176,8 +185,8 @@ const copy = {
     '每次处理最多 10 页、合计 30 MB。想挑选页面时，请单独打开一个文件。',
   ],
   badDeck: [
-    'Only simple image decks are supported. Try a screenshot of the slide instead.',
-    '只支持每页一张全屏图片的简单 PPTX，可改用幻灯片截图。',
+    'Use one full-slide image or picture background per page. For mixed slides, paste a screenshot.',
+    '每页需要一张全屏图片或一张背景图。页面包含多个对象时，可改用截图。',
   ],
   badImage: [
     'Could not open that image. Try a smaller PNG or JPG.',
@@ -233,6 +242,8 @@ let zh =
   new URLSearchParams(location.search).get('lang') === 'zh' ||
   (!location.search.includes('lang=') && navigator.language.startsWith('zh'))
 export const t = (key) => copy[key][+zh]
+export const keepSlides = (count) =>
+  zh ? `导出全部 ${count} 页，保留其余页图片` : `Export all ${count} slides with the other pictures intact`
 export const onlyLabel = (slide) => (zh ? `第 ${slide} 页仅改此行` : `Slide ${slide} · only this line`)
 export const summary = (pages, boxes) =>
   zh

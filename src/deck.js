@@ -36,13 +36,18 @@ export function typography(box) {
   return { fontSize, bold, fontFamily }
 }
 
-function addPage(pptx, page, width, height) {
+function addPage(pptx, page, width, height, fullSlide) {
   const slide = pptx.addSlide()
   // Every page has its own inches-per-source-pixel transform. Apply it to
   // both layers so changing aspect ratio never moves the labels off the art.
   const scale = Math.min(width / page.width, height / page.height)
-  const w = page.width * scale
-  const h = page.height * scale
+  // Office rounds the raster size of a picture presentation to whole pixels.
+  // For a validated deck, retain the original edge-to-edge picture geometry
+  // even when the first slide was edited and has rounded pixel dimensions.
+  const w = fullSlide ? width : page.width * scale
+  const h = fullSlide ? height : page.height * scale
+  const scaleX = w / page.width
+  const scaleY = h / page.height
   const x = (width - w) / 2
   const y = (height - h) / 2
   slide.addImage({ data: page.background, objectName: 'Background', x, y, w, h })
@@ -54,10 +59,10 @@ function addPage(pptx, page, width, height) {
     const { fontSize, fontFamily, bold } = typography(box)
     slide.addText(text, {
       isTextBox: true,
-      x: x + box.x * scale,
-      y: y + box.y * scale,
-      w: box.w * scale,
-      h: box.h * scale,
+      x: x + box.x * scaleX,
+      y: y + box.y * scaleY,
+      w: box.w * scaleX,
+      h: box.h * scaleY,
       margin: 0,
       wrap: false,
       align: 'left',
@@ -71,14 +76,14 @@ function addPage(pptx, page, width, height) {
   }
 }
 
-export async function buildDeck(slides) {
+export async function buildDeck(slides, sourceLayout) {
   if (!slides.length) throw new Error('Add a slide before exporting.')
   for (const page of slides) {
     if (![page.width, page.height].every((n) => Number.isFinite(n) && n > 0)) {
       throw new Error('Invalid slide dimensions.')
     }
-    if (!/^data:image\/png;base64,/i.test(page.background)) {
-      throw new Error('Expected a local PNG background.')
+    if (!/^data:image\/(png|jpeg);base64,/i.test(page.background)) {
+      throw new Error('Expected a local PNG or JPEG background.')
     }
   }
 
@@ -87,13 +92,13 @@ export async function buildDeck(slides) {
   pptx.author = 'SlidePeel'
   pptx.title = 'SlidePeel'
   // A 16:9 source gets the standard widescreen page (13⅓ × 7½ inches).
-  const first = slides[0]
+  const first = sourceLayout ?? slides[0]
   const scale = 40 / 3 / Math.max(first.width, first.height)
   const width = first.width * scale
   const height = first.height * scale
   pptx.defineLayout({ name: 'Source', width, height })
   pptx.layout = 'Source'
-  for (const page of slides) addPage(pptx, page, width, height)
+  for (const page of slides) addPage(pptx, page, width, height, Boolean(sourceLayout))
 
   const bytes = await pptx.write({ outputType: 'arraybuffer' })
   return new Blob([bytes], { type: PPTX_TYPE })

@@ -1,6 +1,8 @@
 import { analyze, repair } from './repair.js'
 import { typography } from './deck.js'
 
+const jpegSources = new WeakSet()
+
 export function canvasOf(width, height) {
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -16,6 +18,7 @@ export async function readImage(blob) {
       throw new Error('Invalid size')
     const scale = Math.min(1, 2560 / Math.max(w, h), Math.sqrt(4e6 / (w * h)))
     const canvas = canvasOf(Math.round(w * scale), Math.round(h * scale))
+    if (blob.type === 'image/jpeg') jpegSources.add(canvas)
     const ctx = canvas.getContext('2d')
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -49,6 +52,7 @@ export const cleaned = (page) =>
   repair(
     page.source,
     active(page).map((box) => box.defaults),
+    { jpeg: jpegSources.has(page.canvas) },
   )
 
 export function exportPage(page) {

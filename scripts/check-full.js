@@ -46,6 +46,14 @@ try {
     await byId('file').setInputFiles('examples/workshop.pdf')
     await page.locator('#thumbnails canvas').nth(1).waitFor()
     await byId('cancel-pages').click()
+    await byId('try-deck').click()
+    await page.locator('#thumbnails canvas').nth(2).waitFor()
+    await page.locator('#thumbnails button[value="2"]').click()
+    await byId('open-pages').click()
+    await byId('pageName').filter({ hasText: 'picture-deck.pptx · 2' }).waitFor({ timeout: 60_000 })
+    assert.equal(await date.count(), 1)
+    assert(await byId('keep-others').isVisible())
+    assert(!(await byId('keep-others').isChecked()))
     await byId('locale').click()
     assert.equal(await byId('language').inputValue(), 'eng')
     await byId('file').setInputFiles('examples/future-forms.png')
@@ -62,7 +70,7 @@ try {
   }
   assert.deepEqual(errors, [])
   console.log(
-    'Full editor passed offline: PDF, Chinese + English OCR, native PPTX date, PDF reopen',
+    'Full editor passed offline: PDF, picture deck, Chinese + English OCR, native PPTX date, PDF reopen',
   )
 } finally {
   await browser.close()

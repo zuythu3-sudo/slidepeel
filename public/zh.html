@@ -11,7 +11,7 @@
     <title>PPT 点一下就选中整张图片，怎么只改一行字？ | SlidePeel</title>
     <meta
       name="description"
-      content="课件只剩截图或 PDF？用一张海报试着只改日期，导出后在 PowerPoint 里继续改。附原图、可编辑 PPTX 和实际对比。"
+      content="用截图、PDF 或三页图片型 PPTX 试改一行日期。在 PowerPoint 里继续编辑日期，其他页可以保留原图。附练习文件和修改前后对比。"
     />
     <link rel="canonical" href="https://zuythu3-sudo.github.io/slidepeel/zh.html" />
     <link rel="alternate" hreflang="zh-CN" href="https://zuythu3-sudo.github.io/slidepeel/zh.html" />
@@ -24,7 +24,7 @@
     <meta property="og:title" content="PPT 点一下就选中整张图片，怎么只改一行字？" />
     <meta
       property="og:description"
-      content="课件只剩截图或 PDF？用一张海报试着只改日期，导出后在 PowerPoint 里继续改。附原图、可编辑 PPTX 和实际对比。"
+      content="用截图、PDF 或三页图片型 PPTX 试改一行日期。在 PowerPoint 里继续编辑日期，其他页可以保留原图。附练习文件和修改前后对比。"
     />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:url" content="https://zuythu3-sudo.github.io/slidepeel/zh.html" />
@@ -86,7 +86,7 @@
             <h3>只打开需要的页面</h3>
             <p>
               粘贴截图或打开图片。如果手里是 PDF 或纯图片型
-              PPTX，就选要改的页。新文件只包含所选页，原稿请留好。
+              PPTX，就选要改的页。默认只导出所选页，请保留原稿。
             </p>
           </li>
           <li>
@@ -115,19 +115,39 @@
           </div>
           <small>示例 PPTX 中的日期是「6 月 9 日」，只有这一行可编辑。其他内容保留为图片。</small>
         </section>
+        <h2>只改第 2 页，怎么交回整份 PPTX？</h2>
+        <p>
+          <a href="./?demo=deck&amp;lang=zh">打开三页图片型 PPTX 练习</a>，只选第 2
+          页，点「打开所选页」。识别后点选「May 14, 2027」，把日期改成「6 月 9 日」。
+          勾选「导出全部 3 页，保留其余页图片」，再点「导出 PowerPoint」。
+          打开新文件，确认第 1、3 页仍是原图，第 2 页的日期可以继续改。
+        </p>
+        <section class="files">
+          <h3>换成自己的课件时</h3>
+          <p>
+            整份导出只适用于简单的图片型 PPTX。每页须为一张未裁剪的全屏 PNG 或 JPEG，
+            其余页的图片合计不能超过 30 MB。遇到多对象页面，可取消勾选，只导出所选页。
+          </p>
+          <div class="actions">
+            <a download href="./examples/picture-deck.pptx">下载三页原始 PPTX ↓</a>
+          </div>
+          <small>
+            新文件不保留原稿的演讲者备注、动画或母版。未编辑页会沿用原图，图片可能带有拍摄时间、位置等元数据，分享前请检查。
+          </small>
+        </section>
         <h2>NotebookLM 生成的幻灯片也适用吗？</h2>
         <p>
           先检查你下载的文件。<a
             href="https://support.google.com/gemininotebook/answer/16757456?hl=zh-Hans"
             >Google 的演示文稿说明</a
           >列出了 PDF 和 PowerPoint 两种下载方式。如果 PPTX 能直接改字，就用
-          PowerPoint。如果整页是一张未裁剪的 PNG 或 JPEG，可以直接打开。遇到多个对象或复杂排版，改用 PDF
+          PowerPoint。如果整页只有一张图片，可尝试用 SlidePeel 打开。遇到多个对象或复杂排版，改用 PDF
           或截图。
         </p>
         <h2>哪里容易出现残影？</h2>
         <p>
           文字压在照片、细线或图标上时，修补可能露出痕迹。用「原图」对比边缘，必要时取消勾选。PDF
-          会按图片处理，原文字层、链接、演讲者备注和动画不会保留。
+          会按图片处理，原文字层和链接不会保留。
         </p>
       </article>
     </main>

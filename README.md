@@ -10,6 +10,8 @@ The event moved from May 14 to June 9. All you have is a flat image. [Open your 
 
 [Original PNG](examples/future-forms.png) · [Still preview](examples/editor-en.png) · [Open your own screenshot](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=en) · [Before and after in PowerPoint](https://zuythu3-sudo.github.io/slidepeel/fix-slide-text.html)
 
+**Need to send the whole deck back?** [Try editing slide 2 in a three-slide PPTX](https://zuythu3-sudo.github.io/slidepeel/?demo=deck&lang=en). Select just slide 2, open it, click “May 14, 2027” and type “June 9, 2027”. Check **Export all 3 slides with the other pictures intact** and export. Open the result in PowerPoint and try changing 9 to 12. [Original picture deck](examples/picture-deck.pptx)
+
 **Teaching the difference between a picture and a text box?** [Open the date exercise](https://zuythu3-sudo.github.io/slidepeel/date-lab.html?lang=en). Compare the original poster with its cleaned background, pick any date and save both formats. Try changing the date again in PowerPoint. This one-file exercise uses a prepared sample and works offline.
 
 **No internet in the classroom?** Download [SlidePeel-Full.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel-Full.html) (20 MB) and open it in desktop Edge or Chrome. The PDF reader, English and Simplified Chinese OCR, and a two-page exercise are built in. No server or Python needed. Try page 2 with Wi-Fi off. Check the colors on print PDFs, especially CMYK.
@@ -18,7 +20,9 @@ For manual edits on images or picture-only PPTX slides, the [smaller HTML](https
 
 ## When the whole slide is one picture
 
-Open a PDF or image-only PPTX and pick the pages you need. **Only the selected pages go into the new deck.** You can copy an edited slide back into the original presentation.
+Choose the pages to edit. **By default the new deck contains only your selection.** In the browser, a single picture-only PPTX can also export all slides in their original order. The other slides must be simple full-page pictures totaling at most 30 MB. Their original image bytes, including any embedded metadata, are reused. If any slide is incompatible, uncheck the option and export your selection. PDF and command-line exports always use the selected pages.
+
+In a [45-slide test](examples/lecture45-zh.png), we edited slide 23. The 44 other pictures matched their original bytes in order. We changed the date again in PowerPoint for Windows, saved and reopened all 45 slides. Always keep your source file for the notes and original layout.
 
 | Original poster on page 2 of the [PDF](https://zuythu3-sudo.github.io/slidepeel/examples/workshop.pdf) | After a second edit in PowerPoint |
 | --- | --- |
@@ -41,9 +45,9 @@ OCR runs in the browser and downloads the engine and language files from this si
 
 - Each enabled line becomes a native PowerPoint text box over a repaired background. The repair estimates local colors and gradients. A second OCR pass can suppress large graphics on flat backgrounds.
 - Fonts, position and line detection are approximate. Decorative lettering, short labels and textured backgrounds can cause misreads or leave traces. Use the original view to check. Charts, logos and photos remain pixels.
-- Open up to **10 slides, 30 MB total**. PNG, JPEG and WebP inputs are composited on white and scaled to at most 2560 px on the long edge and 4 MP. Very large images and extreme aspect ratios are rejected.
+- Edit up to **10 slides, 30 MB total input**. Edited images are composited on white and scaled to at most 2560 px on the long edge and 4 MP. Very large images and extreme aspect ratios are rejected.
 - Open one PDF or PPTX of up to 200 pages to choose up to 10 pages. Each selected PPTX page must contain one uncropped full-slide PNG or JPEG. Use a PDF export or screenshot for complex slides. Protected PDFs that require a password cannot be opened.
-- PDF pages are rendered as pictures before editing. Original links, text layers, notes, animations and masters do not carry over to the new deck. The first selected page sets the aspect ratio.
+- PDF pages are rendered as pictures before editing. Original links, text layers, notes, animations and masters do not carry over to the new deck. The first selected page sets the aspect ratio unless you opt to keep the rest of a picture deck.
 
 ## Run locally
 

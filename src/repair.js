@@ -132,7 +132,8 @@ export function analyze(source, box) {
   }
 }
 
-function paint(source, output, rect, { ink, backgroundAt }) {
+function paint(source, output, rect, { ink, backgroundAt, complex, bg: center }, jpeg) {
+  const smooth = jpeg && !complex && distance(ink, center) >= 120
   const { left, right, top, bottom } = rect
   const { width, height } = source
   const stride = right - left + 4
@@ -147,7 +148,7 @@ function paint(source, output, rect, { ink, backgroundAt }) {
     const value = pixel(source, x, y),
       bg = backgroundAt(x, y)
     if (!matches(value, bg, ink)) return
-    mask[index] = 1
+    mask[index] = smooth && distance(value, bg) > 72 ? 2 : 1
     output.set(bg, 4 * (y * width + x))
   }
   for (let y = top; y < bottom; y++) {
@@ -164,9 +165,34 @@ function paint(source, output, rect, { ink, backgroundAt }) {
       if (right + d <= width) erase(right + d - 1, y, true)
     }
   }
+  // JPEG chroma subsampling can leave pale colored dots beside a dark
+  // stroke. Only smooth low-contrast residue next to confirmed strong ink,
+  // inside the selected box on a simple background. Never grow this mask.
+  if (!smooth) return
+  for (let y = top; y < bottom; y++) {
+    for (let x = left; x < right; x++) {
+      const index = (y - top + 2) * stride + x - left + 2
+      if (mask[index]) continue
+      const value = pixel(source, x, y)
+      const bg = backgroundAt(x, y)
+      const delta = distance(value, bg)
+      if (delta <= 2 || delta > 56 || value[3] !== bg[3]) continue
+      let near = false
+      for (let dy = -2; dy <= 2 && !near; dy++) {
+        const start = index + dy * stride
+        for (let dx = -2; dx <= 2; dx++) {
+          if (mask[start + dx] === 2) {
+            near = true
+            break
+          }
+        }
+      }
+      if (near) output.set(bg, 4 * (y * width + x))
+    }
+  }
 }
 
-export function repair(source, boxes) {
+export function repair(source, boxes, { jpeg = false } = {}) {
   const { data, width, height } = source
   const output = new Uint8ClampedArray(data)
   const rects = boxes.map((box) => bounds(source, box)).filter(Boolean)
@@ -178,7 +204,7 @@ export function repair(source, boxes) {
   }
   for (const rect of rects) {
     const model = estimate(source, rect, excluded)
-    if (model?.ink) paint(source, output, rect, model)
+    if (model?.ink) paint(source, output, rect, model, jpeg)
   }
   return new ImageData(output, width, height)
 }

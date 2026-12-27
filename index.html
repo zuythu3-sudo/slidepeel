@@ -130,6 +130,13 @@
             <p id="hint"></p>
             <button id="restore-position" data-t="restorePosition" hidden></button>
           </div>
+          <div id="slide-scope" hidden>
+            <label class="manual">
+              <input type="checkbox" id="keep-others" aria-describedby="scope-note" />
+              <span id="scope-label"></span>
+            </label>
+            <p id="scope-note" data-t="pictureLimit"></p>
+          </div>
           <button id="export" class="primary">
             <i data-icon="download"></i><span data-t="save"></span>
           </button>
@@ -162,6 +169,7 @@
       <section class="examples" aria-label="SlidePeel">
         <button id="try-date" data-t="tryDate">Try the date change</button>
         <button id="try-pdf" data-t="tryPdf" hidden>Try a two-page PDF</button>
+        <button id="try-deck" data-t="tryDeck" hidden>Try a three-slide PPTX</button>
         <a href="./examples/future-forms.png" download data-t="source">Example PNG</a>
         <a href="./examples/date-only.pptx" download data-t="output">Example PPTX</a>
         <a

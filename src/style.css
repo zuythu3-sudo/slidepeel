@@ -743,6 +743,24 @@ dialog::backdrop {
 #copy {
   margin-left: auto;
 }
+#slide-scope {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  background: #f5f4ff;
+  border-radius: 10px;
+}
+#slide-scope .manual {
+  font-weight: 600;
+}
+#keep-others {
+  flex-shrink: 0;
+}
+#scope-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #555a70;
+  margin: 2px 0 0 23px;
+}
 #result {
   margin-top: 12px;
   padding: 12px;

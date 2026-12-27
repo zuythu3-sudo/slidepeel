@@ -11,7 +11,7 @@
     <title>How to edit one line when a PowerPoint slide is a picture | SlidePeel</title>
     <meta
       name="description"
-      content="Change a date in a screenshot or PDF without retyping the slide. Compare the original, download the PPTX and edit its one text box in PowerPoint."
+      content="Edit a date in a screenshot, PDF or picture-only PPTX. Try a three-slide deck, keep the other slides as pictures and edit the date again in PowerPoint."
     />
     <link rel="canonical" href="https://zuythu3-sudo.github.io/slidepeel/fix-slide-text.html" />
     <link rel="alternate" hreflang="zh-CN" href="https://zuythu3-sudo.github.io/slidepeel/zh.html" />
@@ -24,7 +24,7 @@
     <meta property="og:title" content="How to edit one line when a PowerPoint slide is a picture" />
     <meta
       property="og:description"
-      content="Change a date in a screenshot or PDF without retyping the slide. Compare the original, download the PPTX and edit its one text box in PowerPoint."
+      content="Edit a date in a screenshot, PDF or picture-only PPTX. Try a three-slide deck, keep the other slides as pictures and edit the date again in PowerPoint."
     />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://zuythu3-sudo.github.io/slidepeel/fix-slide-text.html" />
@@ -86,7 +86,7 @@
             <h3>Open just the page you need</h3>
             <p>
               Paste a screenshot or open an image. For a PDF or picture-only PPTX, choose the pages to
-              keep. The new deck contains only those pages. Keep your original file.
+              edit. By default, only the selected pages are exported. Keep your original file.
             </p>
           </li>
           <li>
@@ -118,21 +118,44 @@
             image.</small
           >
         </section>
+        <h2>How do I edit slide 2 and send back the whole deck?</h2>
+        <p>
+          <a href="./?demo=deck&amp;lang=en">Open the three-slide picture presentation</a>, select
+          only slide 2 and click “Open selection”. After OCR, click “May 14, 2027” and type “June 9,
+          2027”. Check “Export all 3 slides with the other pictures intact”, then click “Export
+          PowerPoint”. Open the new deck and check that slides 1 and 3 still show the original pictures
+          and the date on slide 2 is editable.
+        </p>
+        <section class="files">
+          <h3>Using your own deck</h3>
+          <p>
+            Whole-deck export works only for simple picture presentations. Each slide needs one
+            uncropped, full-slide PNG or JPEG. Pictures on the remaining slides can total up to 30 MB.
+            If other slides contain multiple objects, uncheck the option to export just your selection.
+          </p>
+          <div class="actions">
+            <a download href="./examples/picture-deck.pptx">Download the original three-slide PPTX ↓</a>
+          </div>
+          <small>
+            The new deck omits the original speaker notes, animations and slide masters. Pictures on
+            unedited slides may still contain metadata such as dates or locations. Check before sharing.
+          </small>
+        </section>
         <h2>Can I use this with NotebookLM slides?</h2>
         <p>
           Check the downloaded file first.
           <a href="https://support.google.com/gemininotebook/answer/16757456?hl=en"
             >Google’s slide deck guide</a
           >
-          describes PDF and PowerPoint downloads. Edit native text directly in PowerPoint. SlidePeel
-          accepts slides with one uncropped, full-page PNG or JPEG. For slides with several objects, use
-          a PDF or screenshot.
+          describes PDF and PowerPoint downloads. Edit native text directly in PowerPoint. If a slide
+          is a single picture, try opening the deck in SlidePeel. For slides with several objects, use a
+          PDF or screenshot.
         </p>
         <h2>When does a correction leave marks?</h2>
         <p>
           Text over a photo, a thin line or an icon can leave traces. Switch to Original and check the
           edges. Uncheck a line to keep the original pixels. PDF pages become images. Existing text
-          layers, links, notes and animations do not carry over.
+          layers and links do not carry over.
         </p>
       </article>
     </main>

@@ -42,6 +42,7 @@ for (const file of [
   'future-forms.png',
   'date-only.pptx',
   'workshop.pdf',
+  'picture-deck.pptx',
   'pick-zh.png',
   'workshop-editor-zh.png',
   'workshop-office-zh.png',

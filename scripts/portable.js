@@ -60,6 +60,7 @@ async function offlineData() {
   ])
     await include(name, 'public/ocr/' + name)
   await include('workshop.pdf', 'examples/workshop.pdf')
+  await include('picture-deck.pptx', 'examples/picture-deck.pptx')
   const pdf = 'node_modules/pdfjs-dist/'
   // Chromium does not start module workers from a file: document with an
   // opaque blob origin. Bundle the same PDF.js worker as a classic script.
