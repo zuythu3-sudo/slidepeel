@@ -14,6 +14,7 @@ import {
 import { buildDeck } from './deck.js'
 import { choosePages } from './choose.js'
 import { copyPng, downloadPng } from './snapshot.js'
+import { embedded } from './embedded.js'
 
 const $ = (id) => document.getElementById(id)
 const query = new URLSearchParams(location.search)
@@ -481,7 +482,6 @@ async function scanCanvas(canvas, n = 0, total = 1) {
   })
 }
 function prepareSelection(page, single) {
-  page.single = single
   if (single && page.boxes.length) {
     for (const box of page.boxes) box.enabled = false
     page.selected = -1
@@ -496,7 +496,9 @@ $('scan').onclick = async () => {
     const regions = await scanCanvas(canvas)
     const page = makePage(canvas, name, regions)
     page.sample = current().sample
-    prepareSelection(page, current().single)
+    // Skipping OCR only defers recognition. Use the current choice on every scan,
+    // including scans of the example and pages imported for manual editing.
+    prepareSelection(page, $('single').checked)
     pages[index] = page
     lastExport = null
     updateResult()
@@ -603,7 +605,7 @@ async function importFiles(files, examplePdf, single) {
         }
       }
       const page = makePage(canvas, name, regions)
-      prepareSelection(page, single && !manualImport)
+      prepareSelection(page, single)
       if (examplePdf) {
         page.sample = true
         page.pdfExample = true
@@ -611,7 +613,7 @@ async function importFiles(files, examplePdf, single) {
       page.manualImport = manualImport
       slides.push(page)
     }
-    if (!manualImport) $('single').checked = single
+    if (!import.meta.env.SLIDEPEEL_PORTABLE) $('single').checked = single
     show(slides)
     if (failed) notice('fail')
   } catch (err) {
@@ -742,8 +744,14 @@ if (import.meta.env.SLIDEPEEL_PORTABLE) {
   $('single').closest('label').hidden = true
   $('manual').closest('label').hidden = true
   $('manual-pages').closest('label').hidden = true
-} else if (import.meta.env.PROD) {
+} else if (import.meta.env.PROD && !import.meta.env.SLIDEPEEL_BUNDLED) {
   $('portable').hidden = false
+}
+async function samplePdf() {
+  if (import.meta.env.SLIDEPEEL_BUNDLED) return embedded('workshop.pdf')
+  const response = await fetch('./examples/workshop.pdf')
+  if (!response.ok) throw new Error('Sample unavailable')
+  return response.blob()
 }
 if (!import.meta.env.SLIDEPEEL_PORTABLE) {
   $('file').accept += ',.pdf'
@@ -751,9 +759,7 @@ if (!import.meta.env.SLIDEPEEL_PORTABLE) {
   $('try-pdf').onclick = async () => {
     $('try-pdf').disabled = true
     try {
-      const response = await fetch('./examples/workshop.pdf')
-      if (!response.ok) throw new Error('Sample unavailable')
-      const file = new File([await response.blob()], 'workshop.pdf', { type: 'application/pdf' })
+      const file = new File([await samplePdf()], 'workshop.pdf', { type: 'application/pdf' })
       await openFiles([file], true)
     } catch {
       notice('badPdf')
@@ -765,6 +771,8 @@ if (!import.meta.env.SLIDEPEEL_PORTABLE) {
 iconsInit()
 translate()
 const requestedDemo = query.get('demo')
-$('single').checked = !import.meta.env.SLIDEPEEL_PORTABLE && query.get('mode') === 'single'
+$('single').checked =
+  !import.meta.env.SLIDEPEEL_PORTABLE &&
+  (query.get('mode') === 'single' || (import.meta.env.SLIDEPEEL_BUNDLED && !requestedDemo))
 demo(requestedDemo === 'date' || $('single').checked)
 if (!import.meta.env.SLIDEPEEL_PORTABLE && requestedDemo === 'pdf') $('try-pdf').click()

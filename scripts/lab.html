@@ -272,6 +272,7 @@
           '用 PowerPoint 打开 PPTX，点击日期就能继续改字。PNG 里的文字则已经和图像合在一起。',
         ],
         own: ['Try your own slide in SlidePeel ↗', '到 SlidePeel 试改自己的课件 ↗'],
+        ownOnline: ['Try your slide in the online editor ↗', '进入在线编辑器试改自己的课件 ↗'],
         source: ['Source on GitHub', '查看 GitHub 源码'],
         originalNote: [
           'The date is part of this image. In PowerPoint a click selects the entire poster.',
@@ -293,6 +294,12 @@
         ],
       }
       const query = new URLSearchParams(location.search)
+      const local =
+        window === window.top &&
+        location.protocol === 'http:' &&
+        ['127.0.0.1', 'localhost'].includes(location.hostname)
+      const editor = local ? './' : 'https://zuythu3-sudo.github.io/slidepeel/'
+      if (location.protocol === 'file:') $('try-own').dataset.copy = 'ownOnline'
       let zh = (query.get('lang') || navigator.language).startsWith('zh')
       let mode = 'edited'
       let ready = false
@@ -346,8 +353,7 @@
         document.documentElement.lang = zh ? 'zh-CN' : 'en'
         document.title = 'SlidePeel · ' + t('title')
         $('locale').textContent = zh ? 'English' : '中文'
-        $('try-own').href =
-          'https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=' + (zh ? 'zh' : 'en')
+        $('try-own').href = editor + '?mode=single&lang=' + (zh ? 'zh' : 'en')
         for (const node of document.querySelectorAll('[data-copy]'))
           node.textContent = t(node.dataset.copy)
         display(mode)

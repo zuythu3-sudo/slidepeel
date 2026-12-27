@@ -8,11 +8,13 @@ The event moved from May 14 to June 9. All you have is a flat image. [Open your 
 
 [![Selecting the date on an event poster, changing it to June 9 and exporting one PowerPoint text box](examples/one-line.gif)](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en)
 
-[Original PNG](examples/future-forms.png) · [Still preview](examples/editor-en.png) · [Open your own screenshot](https://zuythu3-sudo.github.io/slidepeel/?lang=en) · [Walkthrough](https://telegra.ph/How-to-change-one-date-in-a-slide-screenshot-and-keep-it-editable-in-PowerPoint-12-26)
+[Original PNG](examples/future-forms.png) · [Still preview](examples/editor-en.png) · [Open your own screenshot](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=en) · [Before and after in PowerPoint](https://zuythu3-sudo.github.io/slidepeel/fix-slide-text.html)
 
 **Teaching the difference between a picture and a text box?** [Open the date exercise](https://zuythu3-sudo.github.io/slidepeel/date-lab.html?lang=en). Compare the original poster with its cleaned background, pick any date and save both formats. Try changing the date again in PowerPoint. This one-file exercise uses a prepared sample and works offline.
 
-**Working offline?** Download [SlidePeel.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html) and open it in a desktop browser to mark lines on images or picture-only PPTX slides by hand. For PDF import or automatic text detection, download the ZIP from [Releases](https://github.com/zuythu3-sudo/slidepeel/releases/latest) and follow START.txt.
+**No internet in the classroom?** Download [SlidePeel-Full.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel-Full.html) (20 MB) and open it in desktop Edge or Chrome. The PDF reader, English and Simplified Chinese OCR, and a two-page exercise are built in. No server or Python needed. Try page 2 with Wi-Fi off. Check the colors on print PDFs, especially CMYK.
+
+For manual edits on images or picture-only PPTX slides, the [smaller HTML](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html) (2 MB) skips PDF and OCR.
 
 ## When the whole slide is one picture
 
@@ -57,7 +59,7 @@ npm run preview
 
 Open the loopback URL printed by Vite. With dependencies installed, the local build includes both OCR models. To work on the source, run `npm run dev`.
 
-`npm run build:portable` builds just the manual editor at `dist/SlidePeel.html`. Run `npm run test:portable` to check that the file works with the browser offline, that the bundled examples match the originals and that a drawn area becomes editable PowerPoint text.
+`npm run build:portable` builds both single-file editors in `dist/`. Run `npm run test:portable` to check manual editing, the bundled examples, PDF page selection, bilingual OCR and editable PowerPoint output with the browser offline.
 
 ## CLI and Codex
 

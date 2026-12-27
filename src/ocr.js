@@ -1,5 +1,6 @@
 import Tesseract from 'tesseract.js'
 import { maskGraphics, combine } from './graphics.js'
+import { ocrWorkerURL } from './embedded.js'
 
 function tidy(text) {
   // The Chinese model inserts spaces at dictionary word boundaries.
@@ -45,7 +46,8 @@ export function extractLines(blocks, scaleX = 1, scaleY = 1) {
       const h = Math.ceil(Math.min(y1, Math.max(...boxes.map((b) => b.y1))) * scaleY) - y
       if (w <= 0 || h <= 0) continue
       const average =
-        words.reduce((sum, word) => sum + (word.confidence ?? line.confidence ?? 0), 0) / words.length
+        words.reduce((sum, word) => sum + (word.confidence ?? line.confidence ?? 0), 0) /
+        words.length
       const confidence = Math.max(0, Math.min(100, Math.round(average)))
       // Sparse OCR sometimes turns a solid bullet into a pair of brackets
       // or bars. Leave those low-confidence fragments in the source image.
@@ -102,13 +104,18 @@ export async function recognize(canvas, language = 'eng', onProgress = () => {})
   }
 
   const base = new URL('./ocr/', document.baseURI).href
+  const codes = language === 'eng' ? 'eng' : 'eng+chi_sim'
+  const workerPath = import.meta.env.SLIDEPEEL_BUNDLED
+    ? ocrWorkerURL(codes)
+    : base + 'worker.min.js'
   let worker
   try {
     // v7 reports some language download failures only through errorHandler.
     worker = await new Promise((resolve, reject) => {
-      Tesseract.createWorker(language === 'eng' ? 'eng' : 'eng+chi_sim', Tesseract.OEM.LSTM_ONLY, {
-        workerPath: base + 'worker.min.js',
+      Tesseract.createWorker(codes, Tesseract.OEM.LSTM_ONLY, {
+        workerPath,
         workerBlobURL: false,
+        ...(import.meta.env.SLIDEPEEL_BUNDLED ? { cacheMethod: 'none' } : {}),
         corePath: base,
         langPath: base,
         cachePath: 'slidepeel-4.0.0_best_int',
@@ -141,6 +148,7 @@ export async function recognize(canvas, language = 'eng', onProgress = () => {})
   } catch (error) {
     throw error instanceof Error ? error : new Error(String(error))
   } finally {
+    if (import.meta.env.SLIDEPEEL_BUNDLED) URL.revokeObjectURL(workerPath)
     await worker?.terminate()
   }
 }

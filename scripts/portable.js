@@ -1,17 +1,21 @@
 // A second, in-memory Vite build. Never empty dist or embed files supplied by users.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 
 const root = new URL('../', import.meta.url)
+const full = process.argv.includes('--full')
 const { output } = await build({
   root: fileURLToPath(root),
   configFile: false,
   base: './',
   logLevel: 'warn',
-  define: { 'import.meta.env.SLIDEPEEL_PORTABLE': 'true' },
+  define: {
+    'import.meta.env.SLIDEPEEL_PORTABLE': String(!full),
+    'import.meta.env.SLIDEPEEL_BUNDLED': String(full),
+  },
   build: {
     write: false,
     copyPublicDir: false,
@@ -31,22 +35,77 @@ function single(suffix) {
 
 const chunk = single('.js')
 assert(
-  !Object.keys(chunk.modules).some((name) =>
-    /tesseract|pdfjs-dist|[/\\]src[/\\](ocr|pdf)\.js$/.test(name),
-  ),
+  full ||
+    !Object.keys(chunk.modules).some((name) =>
+      /tesseract|pdfjs-dist|[/\\]src[/\\](ocr|pdf)\.js$/.test(name),
+    ),
   'Unexpected OCR or PDF module',
 )
-const js = chunk.code.replace(/\r\n?/g, '\n').replace(/<\/script/gi, '<\\/script')
+const extraLicenses = []
+async function offlineData() {
+  const data = {}
+  async function include(name, file) {
+    const bytes = await readFile(new URL(file, root))
+    if (/LICENSE/.test(name)) extraLicenses.push(file, bytes.toString())
+    else data[name] = bytes.toString('base64')
+  }
+  for (const name of [
+    'eng.traineddata.gz',
+    'chi_sim.traineddata.gz',
+    'tesseract-core-lstm.wasm.js',
+    'worker.min.js',
+    'worker.min.js.LICENSE.txt',
+    'LICENSE',
+    'LICENSE.md',
+  ])
+    await include(name, 'public/ocr/' + name)
+  await include('workshop.pdf', 'examples/workshop.pdf')
+  const pdf = 'node_modules/pdfjs-dist/'
+  // Chromium does not start module workers from a file: document with an
+  // opaque blob origin. Bundle the same PDF.js worker as a classic script.
+  const [
+    {
+      output: [worker],
+    },
+  ] = await build({
+    configFile: false,
+    logLevel: 'warn',
+    define: { 'import.meta.url': 'self.location.href' },
+    build: {
+      write: false,
+      copyPublicDir: false,
+      target: 'es2022',
+      lib: { entry: pdf + 'build/pdf.worker.min.mjs', name: 'pdfjsWorker', formats: ['iife'] },
+    },
+  })
+  data['pdf.worker.js'] = Buffer.from(worker.code).toString('base64')
+  await include('LICENSE', pdf + 'LICENSE')
+  for (const dir of ['cmaps/', 'standard_fonts/', 'wasm/', 'iccs/']) {
+    const folder = pdf + dir
+    for (const name of (await readdir(new URL(folder, root))).sort()) {
+      if (/^LICENSE|\.(bcmap|ttf|pfb|wasm|icc)$/.test(name))
+        await include(dir + name, folder + name)
+    }
+  }
+  return 'const __SLIDEPEEL_DATA__ = ' + JSON.stringify(data) + ';\n'
+}
+const js = ((full ? await offlineData() : '') + chunk.code)
+  .replace(/\r\n?/g, '\n')
+  .replace(/<\/script/gi, '<\\/script')
 const hash = createHash('sha256').update(js).digest('base64')
-const csp = `default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-${hash}'; img-src data: blob:; style-src 'unsafe-inline'`
+const workers = full
+  ? " 'wasm-unsafe-eval'; worker-src blob:; connect-src blob: data:; font-src data: blob:"
+  : ''
+const csp = `default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-${hash}'${workers}; img-src data: blob:; style-src 'unsafe-inline'`
 const css = single('.css').source
 const license = await readFile(new URL('LICENSE', root), 'utf8')
-const notices = (license + '\n' + single('licenses.txt').source)
+const notices = [license, single('licenses.txt').source, ...extraLicenses]
+  .join('\n')
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;')
 
 // Callbacks preserve dollar signs in bundled JavaScript and CSS. A hash allows
-// only this build's inline module, and the document cannot make fetch requests.
+// only this build's inline module. The full build can also load local blobs.
 let html = single('index.html')
   .source.replace(/<p id="portable"[^>]*>[\s\S]*?<\/p>/, '')
   .replace(
@@ -82,5 +141,6 @@ assert(html.includes(csp), 'Missing portable CSP')
 assert(!/(?:href|src)="\.\//.test(html), 'Unexpected relative resource in portable document')
 const folder = new URL('dist/', root)
 await mkdir(folder, { recursive: true })
-await writeFile(new URL('SlidePeel.html', folder), html)
-console.log('Built dist/SlidePeel.html (%d bytes)', Buffer.byteLength(html))
+const name = full ? 'SlidePeel-Full.html' : 'SlidePeel.html'
+await writeFile(new URL(name, folder), html)
+console.log('Built dist/%s (%d bytes)', name, Buffer.byteLength(html))

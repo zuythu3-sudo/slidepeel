@@ -1,8 +1,22 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { canvasOf } from './model.js'
+import { embedded, scriptURL } from './embedded.js'
 
-GlobalWorkerOptions.workerSrc = workerUrl
+if (import.meta.env.SLIDEPEEL_BUNDLED) {
+  const url = scriptURL(embedded('pdf.worker.js'))
+  GlobalWorkerOptions.workerPort = new Worker(url)
+  URL.revokeObjectURL(url)
+} else {
+  GlobalWorkerOptions.workerSrc = workerUrl
+}
+
+class EmbeddedPdfData {
+  async fetch({ kind, filename }) {
+    const folders = { standardFontDataUrl: 'standard_fonts', cMapUrl: 'cmaps', wasmUrl: 'wasm' }
+    return embedded(folders[kind] + '/' + filename)
+  }
+}
 
 // Render the selected pages only. No viewer, scripting manager or interactive
 // link layer is mounted. Pass the document as bytes, never as a remote URL.
@@ -16,7 +30,9 @@ export async function inspectPdf(bytes) {
     standardFontDataUrl: base + 'standard_fonts/',
     wasmUrl: base + 'wasm/',
     iccUrl: base + 'iccs/',
-    useWorkerFetch: true,
+    ...(import.meta.env.SLIDEPEEL_BUNDLED
+      ? { useWorkerFetch: false, BinaryDataFactory: EmbeddedPdfData, disableWorkerRendering: true }
+      : { useWorkerFetch: true }),
     enableXfa: false,
     stopAtErrors: true,
     maxImageSize: 32_000_000,

@@ -90,6 +90,36 @@ test('cancelling the sample follow-up leaves ordinary imports in full OCR mode',
   await expect(page.locator('#count')).toHaveText(lines + ' / ' + lines)
 })
 
+test('re-scanning the example follows the current line selection setting', async ({ page }) => {
+  await page.goto(single)
+  await page.locator('#scan').click()
+  await expectUnchangedPage(page)
+
+  await page.locator('#single').uncheck()
+  await page.locator('#scan').click()
+  await expect(page.locator('#busy')).toBeHidden({ timeout: 60_000 })
+  const lines = await page.locator('#lines .entry').count()
+  expect(lines).toBeGreaterThan(1)
+  await expect(page.locator('#lines :checked')).toHaveCount(lines)
+})
+
+test('skipping OCR on a personal PDF keeps single-line mode for a later scan', async ({ page }) => {
+  await page.goto('/?demo=date&lang=en')
+  await download(page, '#export')
+  await choose(page, '#try-own', 'examples/workshop.pdf')
+  await page.locator('#thumbnails button[value="2"]').click()
+  await page.locator('#manual-pages').check()
+  await page.locator('#open-pages').click()
+  await expect(page.locator('#pageName')).toHaveText('workshop.pdf · 2')
+  await expect(page.locator('#count')).toHaveText('0 / 0')
+  await expect(page.locator('#single')).toBeChecked()
+  await page.locator('#scan').click()
+  await expectUnchangedPage(page)
+  await page.locator('#lines .entry button').filter({ hasText: date }).click()
+  await expect(page.locator('#value')).toBeFocused()
+  await expect(page.locator('#count')).toHaveText(/^1 \/ \d+$/)
+})
+
 test('single mode lets the user start on page two and leave page one intact', async ({ page }) => {
   await page.goto(single)
   await expect(page.locator('#count')).toHaveText('1 / 5')

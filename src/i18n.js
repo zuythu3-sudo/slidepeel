@@ -114,10 +114,11 @@ const copy = {
   ],
   example: ['Reload example', '载入示例'],
   help: ['File limits, privacy & how it works', '文件限制、隐私与使用说明'],
-  downloadEditor: ['Download the offline editor', '下载单文件离线版'],
+  downloadFull: ['Download with OCR and PDF', '下载离线完整版（OCR 和 PDF）'],
+  downloadEditor: ['Manual editor', '手动版'],
   downloadNote: [
-    'Open the HTML file in your browser and mark text by hand. No installation or OCR download.',
-    '双击 HTML 文件即可手动框选，无需安装。这个版本不含自动识别。',
+    'Open either HTML file in a desktop browser. The smaller manual edition skips OCR and PDF.',
+    '双击 HTML 文件，在电脑浏览器中打开。较小的手动版不含自动识别和 PDF。',
   ],
   limits: [
     'Open a single PDF or picture-only PPTX of up to 200 pages to choose 1–10 pages. Limit 30 MB total. PDFs are rendered as images. Each selected PPTX page needs one uncropped full-slide PNG or JPEG. Export creates a new deck without notes, animations or masters. Only checked lines are replaced. Check fonts and placement.',
@@ -199,6 +200,14 @@ const copy = {
   remove: ['Remove area', '移除选区'],
 }
 
+if (import.meta.env.SLIDEPEEL_BUNDLED) {
+  copy.local = ['Offline · OCR and PDF', '离线版 · 识别与 PDF']
+  copy.privacy = [
+    'This HTML includes the PDF reader and English and Simplified Chinese OCR. Files stay on this device. Export before closing or reloading. The guide and GitHub links need internet access.',
+    '此文件内置 PDF 阅读器和中英文识别模型。课件在本机处理，关闭或刷新前请先导出。在线教程和 GitHub 链接需要联网。',
+  ]
+}
+
 if (import.meta.env.SLIDEPEEL_PORTABLE) {
   copy.note = [
     'Drop an image or picture-only PPTX, or paste a screenshot. Use the full editor for PDF.',
@@ -234,7 +243,9 @@ export function translate(toggle = false) {
   document.documentElement.lang = zh ? 'zh-CN' : 'en'
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t)
   document.getElementById('locale').textContent = zh ? 'English' : '中文'
-  document.getElementById('guide').href =
-    'https://zuythu3-sudo.github.io/slidepeel/' + (zh ? 'zh.html' : 'fix-slide-text.html')
+  const base = import.meta.env.SLIDEPEEL_PORTABLE || import.meta.env.SLIDEPEEL_BUNDLED
+    ? 'https://zuythu3-sudo.github.io/slidepeel/'
+    : './'
+  document.getElementById('guide').href = base + (zh ? 'zh.html' : 'fix-slide-text.html')
   document.getElementById('language').value = zh ? 'chi_sim+eng' : 'eng'
 }

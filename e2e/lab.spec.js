@@ -2,6 +2,9 @@ import { readFile } from 'node:fs/promises'
 import { test, expect } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
 
+const labFile = new URL('../dist/date-lab.html', import.meta.url)
+const online = 'https://zuythu3-sudo.github.io/slidepeel/'
+
 async function openLab(page, baseURL) {
   const url = new URL('/date-lab.html?lang=en', baseURL).href
   const unexpected = []
@@ -83,11 +86,51 @@ test('date lab fits a phone and links to the editor in both languages', async ({
   for (const lang of ['en', 'zh']) {
     if (lang === 'zh') await page.locator('#locale').click()
     await expect(page.locator('html')).toHaveAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en')
-    await expect(page.locator('#try-own')).toHaveAttribute(
-      'href',
-      'https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=' + lang,
-    )
+    await expect(page.locator('#try-own')).toHaveAttribute('href', './?mode=single&lang=' + lang)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   }
   expect(unexpected).toEqual([])
+})
+
+test('the local lab opens the local single-line editor in the selected language', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await page.goto('/date-lab.html?lang=zh')
+  const opened = context.waitForEvent('page')
+  await page.locator('#try-own').click()
+  const editor = await opened
+  await expect(editor).toHaveURL(new URL('/?mode=single&lang=zh', baseURL).href)
+  await expect(editor.locator('html')).toHaveAttribute('lang', 'zh-CN')
+  await expect(editor.locator('#single')).toBeChecked()
+})
+
+test('a standalone file labels its online editor link in both languages', async ({ page, context }) => {
+  await context.setOffline(true)
+  await page.goto(labFile.href + '?lang=en')
+  const link = page.locator('#try-own')
+  await expect(link).toHaveText(/online editor/i)
+  await expect(link).toHaveAttribute('href', online + '?mode=single&lang=en')
+  await page.locator('#locale').click()
+  await expect(link).toHaveText(/在线编辑器/)
+  await expect(link).toHaveAttribute('href', online + '?mode=single&lang=zh')
+})
+
+test('localhost, the public site and third-party embeds resolve the right editor', async ({ page }) => {
+  const html = await readFile(labFile)
+  // Serve the built artifact at simulated origins without contacting any external host.
+  await page.route('**/date-lab.html?lang=en', (route) =>
+    route.fulfill({ contentType: 'text/html', body: html }),
+  )
+  await page.goto('http://localhost:8188/slides/date-lab.html?lang=en')
+  await expect(page.locator('#try-own')).toHaveJSProperty(
+    'href',
+    'http://localhost:8188/slides/?mode=single&lang=en',
+  )
+  await page.goto(online + 'date-lab.html?lang=en')
+  const destination = online + '?mode=single&lang=en'
+  await expect(page.locator('#try-own')).toHaveAttribute('href', destination)
+  await page.setContent('<iframe src="https://workshop.example/date-lab.html?lang=en"></iframe>')
+  await expect(page.frameLocator('iframe').locator('#try-own')).toHaveAttribute('href', destination)
 })

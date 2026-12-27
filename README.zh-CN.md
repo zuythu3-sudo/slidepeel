@@ -8,11 +8,13 @@
 
 [![在浏览器里只修改日期，其他四行保留原图](examples/editor-zh.png)](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh)
 
-[查看示例原图](examples/future-forms.png) · [操作动图](examples/one-line.gif) · [试试自己的截图](https://zuythu3-sudo.github.io/slidepeel/?lang=zh)
+[查看示例原图](examples/future-forms.png) · [操作动图](examples/one-line.gif) · [试试自己的截图](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=zh) · [查看 PowerPoint 修改前后对比](https://zuythu3-sudo.github.io/slidepeel/zh.html)
 
 **课堂练习**　打开[改日期练习](https://zuythu3-sudo.github.io/slidepeel/date-lab.html?lang=zh)，对比原图和修补后的底图，选一个新日期，分别保存 PNG 和 PPTX。在 PowerPoint 里试试哪份还能改字。练习使用预制样例，网页保存为单个 HTML 后也能离线使用。另有[从 PDF 提取一页的图文教程](https://telegra.ph/PPT-一点就选中整张图从-PDF-里挑一页把日期改成可编辑的文本框-12-26)。
 
-**断网也能改。** 下载 [SlidePeel.html](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html)，在电脑上双击打开，粘贴截图后框住一行文字即可替换。单文件版支持图片和纯图片型 PPTX。需要离线打开 PDF 或自动识别时，请下载[完整版 ZIP](https://github.com/zuythu3-sudo/slidepeel/releases/latest)，按包内 START.txt 运行。
+**教室没网也能改。** 下载[单文件完整版](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel-Full.html)（约 20 MB），在电脑上用 Edge 或 Chrome 打开。文件内置 PDF 阅读器、中英文识别模型和两页练习，不需要 Python 或本地服务器。断网后点「试用两页 PDF」，选第 2 页即可试改日期。印刷用 PDF 可能有色差，尤其是 CMYK 文件，请对照原稿检查。
+
+只改图片或纯图片型 PPTX，也可下载[手动版](https://github.com/zuythu3-sudo/slidepeel/releases/latest/download/SlidePeel.html)（约 2 MB），框住一行就能改。手动版不含 PDF 和自动识别。
 
 ## 点击文字却选中整张幻灯片怎么办
 
@@ -56,7 +58,7 @@ npm run preview
 
 打开终端显示的本地网址。构建完成后，识别引擎和中英文语言包均可离线使用。命令行默认使用 Windows 自带的 Edge，其他环境可先执行 `npx playwright install chromium` 并安装中文字体。
 
-只需单文件手动版时，运行 `npm run build:portable` 生成 `dist/SlidePeel.html`。运行 `npm run test:portable` 可在断网环境模拟导入、框选和导出，并核对内置样例。
+运行 `npm run build:portable` 可单独生成两个 HTML 离线版。运行 `npm run test:portable` 可在断网环境验证手动框选、内置样例、PDF 选页、中英文识别和 PPTX 导出。
 
 ```sh
 node scripts/peel.js --lang zh --out draft.pptx --review review.json examples/future-forms.png
