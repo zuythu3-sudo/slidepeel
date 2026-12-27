@@ -5,7 +5,8 @@ const P = 'http://schemas.openxmlformats.org/presentationml/2006/main'
 const A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const REL = 'http://schemas.openxmlformats.org/package/2006/relationships'
-const unsupported = 'Use a picture-only PPTX with one unmodified, full-slide PNG or JPEG per page.'
+const unsupported =
+  'Use a picture-only PPTX with one large uncropped PNG or JPEG on white per page.'
 
 function check(condition, message = unsupported) {
   if (!condition) throw new Error(message)
@@ -21,7 +22,10 @@ function unpack(bytes, paths) {
       // Check the entire archive before allocating each entry, including
       // unused notes, thumbnails and any other parts we do not extract.
       total += compression === 0 ? Math.max(size, originalSize) : originalSize
-      check(total <= 65 * MB && seen.size < 2048, 'The unpacked PPTX exceeds the import limit (65 MB).')
+      check(
+        total <= 65 * MB && seen.size < 2048,
+        'The unpacked PPTX exceeds the import limit (65 MB).',
+      )
       check(
         !seen.has(name.toLowerCase()) && !/(?:^|\/)\.\.?(?:\/|$)|^\/|[\\:\0]/.test(name),
         'Unsafe or duplicate PPTX entry.',
@@ -43,7 +47,9 @@ function xml(files, path, root, ns = P) {
   const doc = new DOMParser().parseFromString(text, 'application/xml')
   const el = doc.documentElement
   check(
-    el?.namespaceURI === ns && el.localName === root && !doc.getElementsByTagName('parsererror').length,
+    el?.namespaceURI === ns &&
+      el.localName === root &&
+      !doc.getElementsByTagName('parsererror').length,
   )
   return el
 }
@@ -71,7 +77,10 @@ function relations(files, part) {
   for (const rel of root.children) {
     const id = rel.getAttribute('Id')
     const mode = rel.getAttribute('TargetMode')
-    check(id && !links.has(id) && (!mode || mode === 'Internal'), 'Unsupported or external PPTX link.')
+    check(
+      id && !links.has(id) && (!mode || mode === 'Internal'),
+      'Unsupported or external PPTX link.',
+    )
     links.set(id, rel)
   }
   return links
@@ -81,7 +90,7 @@ function relations(files, part) {
 // decode escape sequences or resolve an arbitrary user-supplied path.
 function target(rel, type) {
   check(rel?.getAttribute('Type') === R + '/' + type)
-  const folder = type === 'image' ? 'media' : type + 's'
+  const folder = type === 'image' ? 'media' : type === 'theme' ? 'theme' : type + 's'
   const raw = rel.getAttribute('Target') || ''
   const prefix = raw.startsWith('/ppt/') ? '/ppt/' : type === 'slide' ? '' : '../'
   check(raw.startsWith(prefix + folder + '/'))
@@ -132,13 +141,16 @@ function imageFillId(fill) {
   only(stretch, A, 'fillRect')
   for (const rect of [one(fill, 'srcRect', A, true), one(stretch, 'fillRect', A, true)]) {
     if (rect)
-      for (const key of ['l', 't', 'r', 'b']) check(!rect.hasAttribute(key) || number(rect, key) === 0)
+      for (const key of ['l', 't', 'r', 'b'])
+        check(!rect.hasAttribute(key) || number(rect, key) === 0)
   }
   return blip.getAttributeNS(R, 'embed')
 }
 
 function pictureInfo(slide) {
   only(slide, P, 'cSld', 'clrMapOvr', 'extLst')
+  const mapping = one(slide, 'clrMapOvr', P, true)
+  if (mapping) only(mapping, A, 'masterClrMapping')
   check(!['0', 'false'].includes(slide.getAttribute('show')))
   const content = one(slide, 'cSld')
   only(content, P, 'bg', 'spTree', 'extLst')
@@ -162,8 +174,16 @@ function pictureInfo(slide) {
       only(tree, P, 'nvGrpSpPr', 'grpSpPr', 'extLst')
       return { id: imageFillId(fill) }
     }
-    only(props, A, 'noFill', 'effectLst')
-    one(props, 'noFill', A)
+    const solid = one(props, 'solidFill', A, true)
+    if (solid) {
+      only(props, A, 'solidFill', 'effectLst')
+      only(solid, A, 'srgbClr')
+      const color = one(solid, 'srgbClr', A)
+      check(!color.children.length && /^ffffff$/i.test(color.getAttribute('val')))
+    } else {
+      only(props, A, 'noFill', 'effectLst')
+      one(props, 'noFill', A)
+    }
     if (placeholder) {
       // PowerPoint's "Picture Presentation" stores a hidden title placeholder
       // alongside the flattened image. Never discard a visible title.
@@ -195,25 +215,45 @@ function pictureInfo(slide) {
   only(xfrm, A, 'off', 'ext')
   const pos = one(xfrm, 'off', A),
     ext = one(xfrm, 'ext', A)
-  check(number(pos, 'x') === 0 && number(pos, 'y') === 0)
   return {
     id: imageFillId(one(pic, 'blipFill')),
+    x: number(pos, 'x'),
+    y: number(pos, 'y'),
     cx: number(ext, 'cx'),
     cy: number(ext, 'cy'),
     picturePresentation,
   }
 }
 
+function whiteTheme(bytes, master, part) {
+  const map = one(master, 'clrMap')
+  check(map.getAttribute('bg1') === 'lt1')
+  const links = relations(unpack(bytes, [relPath(part)]), part)
+  const themes = [...links.values()].filter((r) => r.getAttribute('Type') === R + '/theme')
+  check(themes.length === 1)
+  const name = target(themes[0], 'theme')
+  const theme = xml(unpack(bytes, [name]), name, 'theme', A)
+  const scheme = one(one(theme, 'themeElements', A), 'clrScheme', A)
+  const light = one(scheme, 'lt1', A)
+  const color = light.firstElementChild
+  only(light, A, 'srgbClr', 'sysClr')
+  check(light.children.length === 1 && !color.children.length)
+  const value = color.getAttribute(color.localName === 'sysClr' ? 'lastClr' : 'val')
+  check(/^ffffff$/i.test(value))
+}
+
 // A layout or master can add visible artwork behind a transparent image.
 // Allow empty templates and template placeholders, but no actual artwork.
-function checkTemplates(bytes, parents) {
+function checkTemplates(bytes, parents, hasMargins) {
   for (const [type, tag] of [
     ['slideLayout', 'sldLayout'],
     ['slideMaster', 'sldMaster'],
   ]) {
     const parts = new Set()
     for (const links of parents) {
-      const matches = [...links.values()].filter((rel) => rel.getAttribute('Type') === R + '/' + type)
+      const matches = [...links.values()].filter(
+        (rel) => rel.getAttribute('Type') === R + '/' + type,
+      )
       check(matches.length <= 1)
       if (matches.length) parts.add(target(matches[0], type))
     }
@@ -225,6 +265,8 @@ function checkTemplates(bytes, parents) {
     parents = []
     for (const part of parts) {
       const root = xml(files, part, tag)
+      const mapping = one(root, 'clrMapOvr', P, true)
+      if (mapping && hasMargins) only(mapping, A, 'masterClrMapping')
       const content = one(root, 'cSld')
       const tree = one(content, 'spTree')
       only(tree, P, 'nvGrpSpPr', 'grpSpPr', 'sp', 'extLst')
@@ -232,11 +274,31 @@ function checkTemplates(bytes, parents) {
         check(shape.getElementsByTagNameNS(P, 'ph').length)
       const bg = one(content, 'bg', P, true)
       if (bg) {
-        const ref = one(bg, 'bgRef')
-        check(
-          ref.getAttribute('idx') === '1001' && one(ref, 'schemeClr', A).getAttribute('val') === 'bg1',
-        )
+        only(bg, P, 'bgRef', 'bgPr')
+        check(bg.children.length === 1)
+        const ref = one(bg, 'bgRef', P, true)
+        if (ref) {
+          check(ref.getAttribute('idx') === '1001')
+          const color = one(ref, 'schemeClr', A)
+          check(color.getAttribute('val') === 'bg1' && !color.children.length)
+        } else {
+          const props = one(bg, 'bgPr')
+          only(props, A, 'solidFill', 'effectLst')
+          const effects = one(props, 'effectLst', A, true)
+          check(!effects?.children.length)
+          const fill = one(props, 'solidFill', A)
+          only(fill, A, 'schemeClr', 'srgbClr')
+          const color = fill.firstElementChild
+          check(fill.children.length === 1 && !color.children.length)
+          if (color.localName === 'srgbClr') check(/^ffffff$/i.test(color.getAttribute('val')))
+          else {
+            check(color.getAttribute('val') === 'bg1' && type === 'slideMaster')
+            whiteTheme(bytes, root, part)
+          }
+        }
       }
+      if (type === 'slideMaster' && hasMargins && (!bg || one(bg, 'bgRef', P, true)))
+        whiteTheme(bytes, root, part)
       if (type === 'slideLayout') parents.push(relations(files, part))
     }
   }
@@ -249,7 +311,9 @@ function dimensions(data, png) {
     check(view.getUint32(12) === 0x49484452 && view.getUint32(data.length - 8) === 0x49454e44)
     return [view.getUint32(16), view.getUint32(20)]
   }
-  check(data.length > 10 && view.getUint16(0) === 0xffd8 && view.getUint16(data.length - 2) === 0xffd9)
+  check(
+    data.length > 10 && view.getUint16(0) === 0xffd8 && view.getUint16(data.length - 2) === 0xffd9,
+  )
   for (let i = 2; i + 9 < data.length;) {
     check(data[i] === 0xff)
     const marker = data[i + 1],
@@ -291,12 +355,19 @@ export function inspectSlides(bytes) {
     height = number(size, 'cy')
   check(width > 0 && height > 0)
   const links = relations(files, path)
-  const parts = Array.from(ids.children, (id) => target(links.get(id.getAttributeNS(R, 'id')), 'slide'))
+  const parts = Array.from(ids.children, (id) =>
+    target(links.get(id.getAttributeNS(R, 'id')), 'slide'),
+  )
   check(new Set(parts).size === parts.length)
   return {
     count: parts.length,
     layout: { width, height },
     extract(pageNumbers) {
+      return readPictures(bytes, selectSlideParts(parts, pageNumbers), width, height).map(
+        ({ blob }) => blob,
+      )
+    },
+    pictures(pageNumbers) {
       return readPictures(bytes, selectSlideParts(parts, pageNumbers), width, height)
     },
     async includeOtherSlides(pageNumbers, edited, progress) {
@@ -309,7 +380,7 @@ export function inspectSlides(bytes) {
       const pictures = readPictures(bytes, rest, width, height)
       const urls = new Map()
       let total = 0
-      for (const [i, picture] of pictures.entries()) {
+      for (const [i, { blob: picture, frame }] of pictures.entries()) {
         // A single embedded picture may occur on many slides. PptxGenJS
         // adds one media entry per slide, so count each occurrence.
         total += picture.size
@@ -319,7 +390,7 @@ export function inspectSlides(bytes) {
           image.close()
           urls.set(picture, await pictureUrl(picture))
         }
-        byPart.set(rest[i], { width, height, boxes: [], background: urls.get(picture) })
+        byPart.set(rest[i], { width, height, frame, boxes: [], background: urls.get(picture) })
         progress?.(i + 1)
       }
       return parts.map((part) => byPart.get(part))
@@ -344,7 +415,8 @@ function readPictures(bytes, parts, width, height) {
   const links = parts.map((part) => relations(slides, part))
   const info = parts.map((part) => pictureInfo(xml(slides, part, 'sld')))
   const paths = info.map(({ id }, i) => target(links[i].get(id), 'image'))
-  checkTemplates(bytes, links)
+  const hasMargins = info.some(({ x, y, cx, cy }) => x || y || (cx && (cx < width || cy < height)))
+  checkTemplates(bytes, links, hasMargins)
   const files = unpack(bytes, paths)
   const images = new Map()
   return paths.map((path, i) => {
@@ -357,16 +429,39 @@ function readPictures(bytes, parts, width, height) {
       images.set(path, { w, h, blob: new Blob([data], { type: png ? 'image/png' : 'image/jpeg' }) })
     }
     const { w, h, blob } = images.get(path)
-    const { cx = width, cy = height, picturePresentation } = info[i]
+    const { x = 0, y = 0, cx = width, cy = height, picturePresentation } = info[i]
     // Check geometry on every slide, even if it reuses the same image.
     // PowerPoint may round the page size on save. Tolerate at most a
     // quarter of a source pixel, capped at 1/16 pt (12,700 EMU per pt).
     check(cx > 0 && cy > 0)
-    check(Math.abs(width - cx) <= Math.min(12700 / 16, width / (4 * w)))
-    check(Math.abs(height - cy) <= Math.min(12700 / 16, height / (4 * h)))
+    const flush =
+      !x &&
+      !y &&
+      Math.abs(width - cx) <= Math.min(12700 / 16, width / (4 * w)) &&
+      Math.abs(height - cy) <= Math.min(12700 / 16, height / (4 * h))
+    if (!flush) {
+      // A screenshot pasted into PowerPoint often leaves unequal white
+      // margins. Use its placement on this slide, not the image aspect ratio.
+      check(x + cx <= width && y + cy <= height)
+      check(cx >= width / 2 && cy >= height / 2)
+      check(Math.max(width / height, height / width) <= 9)
+      check(Math.abs(w * cy - h * cx) <= 0.0025 * h * cx)
+      return {
+        blob,
+        frame: {
+          x: x / width,
+          y: y / height,
+          w: cx / width,
+          h: cy / height,
+          ratio: width / height,
+        },
+      }
+    }
     // The Office picture-only exporter truncates raster dimensions.
-    check(Math.abs(w * height - h * width) <= Math.max(width, height) * (picturePresentation ? 1 : 0.5))
-    return blob
+    check(
+      Math.abs(w * height - h * width) <= Math.max(width, height) * (picturePresentation ? 1 : 0.5),
+    )
+    return { blob }
   })
 }
 

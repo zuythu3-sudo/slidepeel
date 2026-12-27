@@ -20,7 +20,7 @@ For manual edits on images or picture-only PPTX slides, the [smaller HTML](https
 
 ## When the whole slide is one picture
 
-Choose the pages to edit. **By default the new deck contains only your selection.** In the browser, a single picture-only PPTX can also export all slides in their original order. The other slides must be simple full-page pictures totaling at most 30 MB. Their original image bytes, including any embedded metadata, are reused. If any slide is incompatible, uncheck the option and export your selection. PDF and command-line exports always use the selected pages.
+Choose the pages to edit. **By default the new deck contains only your selection.** In the browser, a single picture-only PPTX can also export all slides in their original order. Edited slides keep their white margins. The other slides retain the original picture positions and image bytes, including any embedded metadata. Those pictures can total up to 30 MB. If any slide is incompatible, uncheck the option and export your selection. PDF and command-line exports always use the selected pages.
 
 In a [45-slide test](examples/lecture45-zh.png), we edited slide 23. The 44 other pictures matched their original bytes in order. We changed the date again in PowerPoint for Windows, saved and reopened all 45 slides. Always keep your source file for the notes and original layout.
 
@@ -46,7 +46,8 @@ OCR runs in the browser and downloads the engine and language files from this si
 - Each enabled line becomes a native PowerPoint text box over a repaired background. The repair estimates local colors and gradients. A second OCR pass can suppress large graphics on flat backgrounds.
 - Fonts, position and line detection are approximate. Decorative lettering, short labels and textured backgrounds can cause misreads or leave traces. Use the original view to check. Charts, logos and photos remain pixels.
 - Edit up to **10 slides, 30 MB total input**. Edited images are composited on white and scaled to at most 2560 px on the long edge and 4 MP. Very large images and extreme aspect ratios are rejected.
-- Open one PDF or PPTX of up to 200 pages to choose up to 10 pages. Each selected PPTX page must contain one uncropped full-slide PNG or JPEG. Use a PDF export or screenshot for complex slides. Protected PDFs that require a password cannot be opened.
+- Open one PDF or PPTX of up to 200 pages to choose up to 10 pages. Protected PDFs that require a password cannot be opened.
+- Each selected PPTX slide needs a single PNG or JPEG. It can fill the slide or leave white margins. The picture must fit within the slide, span at least half its width and half its height, and keep its proportions. For cropped or rotated pictures, overlays or multiple objects, use a PDF export or screenshot.
 - PDF pages are rendered as pictures before editing. Original links, text layers, notes, animations and masters do not carry over to the new deck. The first selected page sets the aspect ratio unless you opt to keep the rest of a picture deck.
 
 ## Run locally

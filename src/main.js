@@ -538,18 +538,6 @@ async function pick(name, count, preview) {
   return selected
 }
 
-async function picturePreview(blob) {
-  const image = await createImageBitmap(blob)
-  try {
-    const scale = Math.min(1, 360 / Math.max(image.width, image.height))
-    const canvas = canvasOf(Math.round(image.width * scale), Math.round(image.height * scale))
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
-    return canvas
-  } finally {
-    image.close()
-  }
-}
-
 let opening = Promise.resolve()
 function openFiles(files, exampleKind = null, single = $('single').checked) {
   if (!files.length || busy.open || $('picker').open) return
@@ -586,13 +574,16 @@ async function importFiles(files, exampleKind, single) {
         const deck = inspectSlides(new Uint8Array(await file.arrayBuffer()))
         const ids =
           files.length === 1
-            ? await pick(file.name, deck.count, (n) => picturePreview(deck.extract([n])[0]))
+            ? await pick(file.name, deck.count, (n) => {
+                const [{ blob, frame }] = deck.pictures([n])
+                return readImage(blob, frame, 360)
+              })
             : Array.from({ length: deck.count }, (_, i) => i + 1)
         if (!ids) return
         if (queue.length + ids.length > 10) return notice('limit')
-        const blobs = deck.extract(ids)
+        const pictures = deck.pictures(ids)
         if (files.length === 1 && ids.length < deck.count) source = { deck, ids }
-        blobs.forEach((blob, i) => queue.push({ blob, name: file.name + ' · ' + ids[i] }))
+        pictures.forEach((pic, i) => queue.push({ ...pic, name: file.name + ' · ' + ids[i] }))
       } else if (/^image\/(png|jpeg|webp)$/.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name)) {
         queue.push({ blob: file, name: file.name || t('page') })
       } else return notice('limit')
@@ -601,9 +592,9 @@ async function importFiles(files, exampleKind, single) {
     const slides = []
     const manualImport = import.meta.env.SLIDEPEEL_PORTABLE || $('manual').checked
     let failed = false
-    for (const { blob, name, number } of queue) {
+    for (const { blob, frame, name, number } of queue) {
       error = pdf ? 'badPdf' : 'badImage'
-      const canvas = pdf ? await pdf.render(number) : await readImage(blob)
+      const canvas = pdf ? await pdf.render(number) : await readImage(blob, frame)
       let regions = []
       if (!manualImport && !failed) {
         try {

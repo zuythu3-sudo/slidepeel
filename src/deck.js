@@ -50,7 +50,12 @@ function addPage(pptx, page, width, height, fullSlide) {
   const scaleY = h / page.height
   const x = (width - w) / 2
   const y = (height - h) / 2
-  slide.addImage({ data: page.background, objectName: 'Background', x, y, w, h })
+  // Unedited picture slides keep the source pixels and placement separately.
+  // The selected slides already have their margins baked into the canvas.
+  const rect = page.frame
+    ? { x: page.frame.x * w, y: page.frame.y * h, w: page.frame.w * w, h: page.frame.h * h }
+    : { x, y, w, h }
+  slide.addImage({ data: page.background, objectName: 'Background', ...rect })
 
   for (const box of page.boxes) {
     // Strip XML control characters and keep each OCR line in one paragraph.
@@ -91,9 +96,13 @@ export async function buildDeck(slides, sourceLayout) {
   const pptx = new PptxGenJS()
   pptx.author = 'SlidePeel'
   pptx.title = 'SlidePeel'
-  // A 16:9 source gets the standard widescreen page (13⅓ × 7½ inches).
+  // A complete picture deck already has physical dimensions in EMU.
+  // Preserve them so both the slide and its insets survive a round trip.
   const first = sourceLayout ?? slides[0]
-  const scale = 40 / 3 / Math.max(first.width, first.height)
+  const emu = 914400
+  const originalSize =
+    sourceLayout && [first.width, first.height].every((n) => n >= emu && n <= 56 * emu)
+  const scale = originalSize ? 1 / emu : 40 / 3 / Math.max(first.width, first.height)
   const width = first.width * scale
   const height = first.height * scale
   pptx.defineLayout({ name: 'Source', width, height })

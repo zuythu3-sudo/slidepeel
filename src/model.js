@@ -10,19 +10,22 @@ export function canvasOf(width, height) {
   return canvas
 }
 
-export async function readImage(blob) {
+export async function readImage(blob, frame, maxEdge = 2560) {
   const image = await createImageBitmap(blob)
   try {
     const { width: w, height: h } = image
     if (Math.min(w, h) < 32 || w * h > 32_000_000 || Math.max(w / h, h / w) > 9)
       throw new Error('Invalid size')
-    const scale = Math.min(1, 2560 / Math.max(w, h), Math.sqrt(4e6 / (w * h)))
-    const canvas = canvasOf(Math.round(w * scale), Math.round(h * scale))
+    const { x, y, w: fw, h: fh } = frame ?? { x: 0, y: 0, w: 1, h: 1 }
+    const width = w / fw
+    const height = frame ? width / frame.ratio : h
+    const scale = Math.min(1, maxEdge / Math.max(width, height), Math.sqrt(4e6 / (width * height)))
+    const canvas = canvasOf(Math.round(width * scale), Math.round(height * scale))
     if (blob.type === 'image/jpeg') jpegSources.add(canvas)
     const ctx = canvas.getContext('2d')
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
-    ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+    ctx.drawImage(image, x * canvas.width, y * canvas.height, fw * canvas.width, fh * canvas.height)
     return canvas
   } finally {
     image.close()
@@ -34,7 +37,16 @@ export function layer(page, region) {
   const bold = region.bold ?? region.h >= page.height * 0.045
   const { fontSize } = typography({ ...region, bold })
   const { x, y, w, h } = region
-  const defaults = { x, y, w, h, color: region.color ?? stats.color, bold, fontSize, text: region.text }
+  const defaults = {
+    x,
+    y,
+    w,
+    h,
+    color: region.color ?? stats.color,
+    bold,
+    fontSize,
+    text: region.text,
+  }
   return { ...region, ...defaults, defaults, complex: stats.complex, enabled: true }
 }
 

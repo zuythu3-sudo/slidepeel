@@ -97,8 +97,8 @@ const copy = {
   reset: ['Reset line', '还原此行'],
   save: ['Export PowerPoint', '导出 PowerPoint'],
   pictureLimit: [
-    'Other slides must be full-page pictures. Notes, animations and masters are omitted.',
-    '其余页也须为整页图片。新文件不含备注、动画和母版。',
+    'Each other slide needs one large picture on white. Notes, animations and masters are omitted.',
+    '其余页也须为单张大图，可有白边。新文件不含备注、动画和母版。',
   ],
   cannotInclude: [
     'Cannot keep other slides. Check for mixed content or more than 30 MB of pictures. Uncheck to export selected pages.',
@@ -130,8 +130,8 @@ const copy = {
     '双击 HTML 文件，在电脑浏览器中打开。较小的手动版不含自动识别和 PDF。',
   ],
   limits: [
-    'Open a single PDF or picture-only PPTX of up to 200 pages to choose 1–10 pages. Limit 30 MB total. PDFs are rendered as images. Each selected PPTX page needs one uncropped full-slide PNG or JPEG. Export creates a new deck without notes, animations or masters. Only checked lines are replaced. Check fonts and placement.',
-    '单独打开 200 页以内的 PDF 或纯图片型 PPTX，可选 1 至 10 页。文件合计不超过 30 MB。PDF 按图片处理，所选 PPTX 页面须为一张未裁剪的全屏 PNG 或 JPEG。导出为新文件，不保留备注、动画和母版。仅替换勾选的行，字体与位置需要校对。',
+    'Open one PDF or picture-only PPTX of up to 200 pages to edit 1–10 pages. Limit 30 MB total. PDFs are rendered as images. Each PPTX slide needs one uncropped PNG or JPEG covering at least half its width and height. White margins are supported. Export omits notes, animations and masters. Check fonts and placement.',
+    '单独打开 200 页以内的 PDF 或纯图片型 PPTX，可选 1 至 10 页。文件合计不超过 30 MB。PDF 按图片处理。所选 PPTX 页面须为一张未裁剪的 PNG 或 JPEG，宽和高各占页面的一半以上，可有白边。新文件不保留备注、动画和母版。请校对字体与位置。',
   ],
   privacy: [
     'OCR runs in your browser. The browser downloads the engine and language files from this site on first use. No slide data is sent. Edits disappear when you reload or open new files. The example has pre-marked text. Use Re-scan to test OCR.',
@@ -185,8 +185,8 @@ const copy = {
     '每次处理最多 10 页、合计 30 MB。想挑选页面时，请单独打开一个文件。',
   ],
   badDeck: [
-    'Use one full-slide image or picture background per page. For mixed slides, paste a screenshot.',
-    '每页需要一张全屏图片或一张背景图。页面包含多个对象时，可改用截图。',
+    'Use one large picture per slide. White margins are OK. For mixed slides, paste a screenshot.',
+    '每页需要一张大图，可有白边。页面包含多个对象时，可改用截图。',
   ],
   badImage: [
     'Could not open that image. Try a smaller PNG or JPG.',
@@ -229,8 +229,8 @@ if (import.meta.env.SLIDEPEEL_PORTABLE) {
   ]
   copy.skipped = copy.manualIntro
   copy.limits = [
-    'Open up to 10 slides, 30 MB total. Each PPTX page must contain a single uncropped full-slide PNG or JPEG. Large images are scaled to 2560 px and 4 MP per page. A new presentation is created without notes, animations or masters.',
-    '一次最多 10 页、合计 30 MB。PPTX 每页须为一张未裁剪的全屏 PNG 或 JPEG。长边最多 2560 像素，每页最多 400 万像素。导出为新文件，不保留备注、动画或母版。',
+    'Edit up to 10 slides, 30 MB total input. Each PPTX page needs a single uncropped PNG or JPEG covering at least half its width and height. White margins are supported. Edited pages are scaled to 2560 px and 4 MP. The new deck omits notes, animations and masters.',
+    '一次最多编辑 10 页，输入合计不超过 30 MB。PPTX 每页须为一张未裁剪的 PNG 或 JPEG，宽和高各占页面的一半以上，可有白边。编辑页长边最多 2560 像素，每页最多 400 万像素。新文件不保留备注、动画或母版。',
   ]
   copy.privacy = [
     'This file works offline. The example is pre-marked. Draw your own boxes on new images. For automatic recognition use the full edition. Export before closing this page or opening another file.',
