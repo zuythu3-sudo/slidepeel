@@ -515,7 +515,7 @@ $('scan').onclick = async () => {
     busy.close()
   }
 }
-async function pick(name, count, preview) {
+async function pick(name, count, preview, note = 'pickNote') {
   const request = $('file').getAttribute('data-batch')
   if (request !== null) {
     const selected = request ? JSON.parse(request) : Array.from({ length: count }, (_, i) => i + 1)
@@ -533,6 +533,7 @@ async function pick(name, count, preview) {
   }
   if (count === 1) return [1]
   busy.close()
+  $('picker-note').textContent = t(note)
   const selected = await choosePages(name, count, preview)
   if (selected) start('loading')
   return selected
@@ -577,7 +578,7 @@ async function importFiles(files, exampleKind, single) {
             ? await pick(file.name, deck.count, (n) => {
                 const [{ blob, frame }] = deck.pictures([n])
                 return readImage(blob, frame, 360)
-              })
+              }, 'pickDeckNote')
             : Array.from({ length: deck.count }, (_, i) => i + 1)
         if (!ids) return
         if (queue.length + ids.length > 10) return notice('limit')
@@ -749,10 +750,14 @@ $('manual').onchange = () => {
 }
 $('copy').onclick = async () => {
   const lang = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en'
-  const demoParam = current().exampleKind
-    ? 'demo=' + current().exampleKind
-    : $('single').checked ? 'mode=single' : 'demo=date'
-  const link = 'https://zuythu3-sudo.github.io/slidepeel/?' + demoParam + '&lang=' + lang
+  // Build a public link from scratch. Never include input files, edits or arbitrary URL fields.
+  const kind = current().exampleKind
+  const params = new URLSearchParams()
+  if (kind) params.set('demo', kind)
+  if ($('single').checked && kind !== 'deck') params.set('mode', 'single')
+  else if (!kind) params.set('demo', 'date')
+  params.set('lang', lang)
+  const link = 'https://zuythu3-sudo.github.io/slidepeel/?' + params
   try {
     await navigator.clipboard.writeText(link)
     notice('copied')

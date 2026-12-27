@@ -2,13 +2,13 @@
 
 **把截图、PDF 或图片型 PPT 里的一行字变成可以继续编辑的 PowerPoint 文本框。**
 
-[在线试改日期](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh) · [试用两页 PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=zh) · [下载可编辑的 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [离线版](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [English](README.md)
+[在线试改日期](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh) · [试用两页 PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&mode=single&lang=zh) · [下载可编辑的 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/workshop-zh.pptx) · [离线版](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [English](README.md)
 
 活动临时改期，手里只剩一张海报截图。[用自己的文件试改一行](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=zh)，识别完成后点日期，输入新日期再导出。同事还能在 PowerPoint 里继续改，其他文字和图形留在底图上。
 
 [![在浏览器里只修改日期，其他四行保留原图](examples/editor-zh.png)](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh)
 
-[查看示例原图](examples/future-forms.png) · [操作动图](examples/one-line.gif) · [试试自己的截图](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=zh) · [查看 PowerPoint 修改前后对比](https://zuythu3-sudo.github.io/slidepeel/zh.html)
+[查看示例原图](examples/future-forms.png) · [操作动图](examples/one-line.gif) · [试试自己的截图](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=zh) · [对比原图、PPT 底图和改字后的结果](https://zuythu3-sudo.github.io/slidepeel/zh.html)
 
 **只改一页，整份发回。** [试用三页图片型 PPTX](https://zuythu3-sudo.github.io/slidepeel/?demo=deck&lang=zh)，只选第 2 页，点「打开所选页」。点选 May 14, 2027，输入「6 月 9 日」，勾选「导出全部 3 页，保留其余页图片」后导出。在 PowerPoint 里试着把 9 改成 12。[下载原始 PPTX](examples/picture-deck.pptx)
 
@@ -28,7 +28,7 @@
 | --- | --- |
 | <img src="examples/future-forms.png" alt="海报原日期为 May 14, 2027" width="440"> | <img src="examples/workshop-office-zh.png" alt="在 PowerPoint 中将日期改为 6 月 12 日" width="440"> |
 
-[在线试改 PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=zh)，勾选第 2 页，点「打开所选页」。识别完成后点选 May 14, 2027，选择「仅改此行」，输入「6 月 9 日」。导出或直接[下载单页 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/workshop-zh.pptx)，日期是唯一的文本框。右图是在 PowerPoint 里把 9 改成 12、保存再打开后的效果。
+[在线试改 PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&mode=single&lang=zh)，勾选第 2 页，点「打开所选页」。识别完成后点选 May 14, 2027，输入「6 月 9 日」。导出或直接[下载单页 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/workshop-zh.pptx)，日期是唯一的文本框。右图是在 PowerPoint 里把 9 改成 12、保存再打开后的效果。
 
 ## 1 分钟试用
 

@@ -104,6 +104,7 @@ test('the real PowerPoint picture demo starts with slide selection and preserves
 }) => {
   await page.goto('/?demo=deck&lang=en')
   await expect(page.locator('#thumbnails canvas')).toHaveCount(3)
+  await expect(page.locator('#picker-note')).toContainText('export the whole deck')
   await page.locator('#thumbnails button[value="2"]').click()
   await page.locator('#open-pages').click()
   await expect(page.locator('#pageName')).toHaveText('picture-deck.pptx · 2', { timeout: 60_000 })

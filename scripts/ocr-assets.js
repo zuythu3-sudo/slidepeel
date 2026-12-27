@@ -1,6 +1,7 @@
-import { copyFile, cp, mkdir } from 'node:fs/promises'
+import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { basename } from 'node:path'
+import { unzipSync } from 'fflate'
 
 const require = createRequire(import.meta.url)
 const fromTesseract = createRequire(require.resolve('tesseract.js'))
@@ -45,8 +46,15 @@ for (const file of [
   'picture-deck.pptx',
   'pick-zh.png',
   'workshop-editor-zh.png',
+  'workshop-office-en.png',
   'workshop-office-zh.png',
   'workshop-zh.pptx',
 ]) {
   await copyFile(new URL('../examples/' + file, import.meta.url), new URL(file, examples))
+}
+
+// The middle view in each guide is the picture inside that guide's actual PPTX.
+for (const [lang, file] of [['en', 'date-only.pptx'], ['zh', 'workshop-zh.pptx']]) {
+  const parts = unzipSync(await readFile(new URL(file, examples)))
+  await writeFile(new URL('background-' + lang + '.png', examples), parts['ppt/media/image-1-1.png'])
 }

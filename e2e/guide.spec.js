@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { strFromU8, unzipSync } from 'fflate'
 
 const site = 'https://zuythu3-sudo.github.io/slidepeel/'
 
@@ -6,7 +7,7 @@ for (const [file, lang, locale] of [
   ['zh.html', 'zh', 'zh-CN'],
   ['fix-slide-text.html', 'en', 'en'],
 ]) {
-  test(`${lang} guide compares both posters on a phone and opens the single-line editor`, async ({
+  test(`${lang} guide shows the actual PPTX background on a phone and opens the single-line editor`, async ({
     page,
     request,
   }) => {
@@ -14,19 +15,32 @@ for (const [file, lang, locale] of [
     await page.goto('/' + file)
     await expect(page.locator('html')).toHaveAttribute('lang', locale)
 
-    for (const [choice, shown, hidden] of [
-      ['before', '#original-poster', '#office-poster'],
-      ['after', '#office-poster', '#original-poster'],
+    for (const [choice, shown] of [
+      ['before', '#original-poster'],
+      ['background', '#background-poster'],
+      ['after', '#office-poster'],
     ]) {
-      if (choice === 'after') await page.locator('label[for="after"]').click()
+      if (choice !== 'before') await page.locator('label[for="' + choice + '"]').click()
       await expect(page.locator('input[type="radio"]#' + choice)).toBeChecked()
       const poster = page.locator(shown)
       await expect(poster).toBeVisible()
-      await expect(page.locator(hidden)).toBeHidden()
+      await expect(page.locator('figure img:visible')).toHaveCount(1)
       await poster.scrollIntoViewIfNeeded()
       await expect.poll(() => poster.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
     }
+
+    const practice = page.locator('a[download][href$=".pptx"]').first()
+    const output = await request.get(await practice.evaluate((link) => link.href))
+    const parts = unzipSync(await output.body())
+    const slide = strFromU8(parts['ppt/slides/slide1.xml'])
+    expect(slide.match(/<p:txBody>/g)).toHaveLength(1)
+    expect(slide).toContain(lang === 'zh' ? '6 月 9 日' : 'June 9, 2027')
+    const img = await request.get(await page.locator('#background-poster').evaluate((el) => el.src))
+    expect(Buffer.compare(await img.body(), parts['ppt/media/image-1-1.png'])).toBe(0)
+    await expect(page.locator('a[href*="demo=pdf"]')).toHaveAttribute(
+      'href', './?demo=pdf&mode=single&lang=' + lang,
+    )
 
     const sitemap = await request.get('/sitemap.xml')
     expect(sitemap.ok()).toBe(true)

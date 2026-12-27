@@ -59,7 +59,8 @@
         </div>
         <figure>
           <input id="before" type="radio" name="poster" checked /><label for="before">Original</label>
-          <input id="after" type="radio" name="poster" /><label for="after">Edited in PowerPoint</label>
+          <input id="background" type="radio" name="poster" /><label for="background">Background</label>
+          <input id="after" type="radio" name="poster" /><label for="after">Reopened</label>
           <img
             id="original-poster"
             src="./examples/future-forms.png"
@@ -68,19 +69,33 @@
             alt="Original poster with the date May 14, 2027"
           />
           <img
+            id="background-poster"
+            src="./examples/background-en.png"
+            width="1600"
+            height="900"
+            alt="The picture stored inside the PPTX, with a blank space above Oslo"
+          />
+          <img
             id="office-poster"
-            src="./examples/workshop-office-zh.png"
+            src="./examples/workshop-office-en.png"
             width="960"
             height="540"
-            alt="Poster with the date changed to June 12 in Chinese"
+            alt="PowerPoint slide reopened after changing the date to June 12, 2027"
           />
           <figcaption>
-            Switch between the original poster and the slide reopened in PowerPoint.
+            Compare the original, the picture inside the PPTX and the result after a second edit in PowerPoint.
           </figcaption>
         </figure>
       </section>
       <article>
-        <h2>Give a teammate a date they can edit</h2>
+        <h2>What happens if you move the date?</h2>
+        <p>
+          <a download href="./examples/date-only.pptx">Open the practice slide in PowerPoint ↓</a>.
+          Click “June 9, 2027” and drag the edge of its text box aside. The space above Oslo should
+          be blank, just like the Background view above. Click the title and the whole picture is
+          selected. Undo the move, change 9 to 12, save a copy and reopen it to compare with Reopened.
+        </p>
+        <h2>Make your own editable slide</h2>
         <ol>
           <li>
             <h3>Open just the page you need</h3>
@@ -99,9 +114,8 @@
           <li>
             <h3>Make a second edit in PowerPoint</h3>
             <p>
-              Export the PPTX and change the 9 to a 12 in PowerPoint. Save and reopen the file. The
-              comparison above shows that second edit in Chinese. Save a PNG instead when you only need
-              an image to share.
+              Export the PPTX and check that you can type inside the date in PowerPoint.
+              A PNG export combines the picture and date into a single image.
             </p>
           </li>
         </ol>
@@ -110,14 +124,21 @@
           <div class="actions">
             <a download href="./examples/future-forms.png">Original PNG ↓</a>
             <a download href="./examples/workshop.pdf">Two-page PDF ↓</a>
-            <a download href="./examples/workshop-zh.pptx">Editable PPTX ↓</a>
+            <a download href="./examples/background-en.png">Background without the date ↓</a>
             <a download href="./SlidePeel-Full.html">Offline editor with OCR and PDF (20 MB) ↓</a>
           </div>
           <small
-            >The example PPTX has one text box, “6 月 9 日” (June 9). Everything else stays in the
-            image.</small
+            >To build the exercise in PowerPoint alone, insert the background on a blank widescreen
+            slide, then put a text box in the space above Oslo.</small
           >
         </section>
+        <h2>Can I keep both PDF pages?</h2>
+        <p>
+          <a href="./?demo=pdf&amp;mode=single&amp;lang=en">Open the two-page exercise</a>. Choose
+          “Select all” and “Open selection”. Switch to page 2, click the date, type your replacement
+          and export once. Slide 1 stays a picture. Only the date on slide 2 becomes editable.
+          For a longer PDF, select up to 10 pages per export.
+        </p>
         <h2>How do I edit slide 2 and send back the whole deck?</h2>
         <p>
           <a href="./?demo=deck&amp;lang=en">Open the three-slide picture presentation</a>, select

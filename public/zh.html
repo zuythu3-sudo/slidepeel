@@ -59,9 +59,8 @@
         </div>
         <figure>
           <input id="before" type="radio" name="poster" checked /><label for="before">原图</label>
-          <input id="after" type="radio" name="poster" /><label for="after"
-            >在 PowerPoint 再改一次</label
-          >
+          <input id="background" type="radio" name="poster" /><label for="background">PPT 底图</label>
+          <input id="after" type="radio" name="poster" /><label for="after">改字后重开</label>
           <img
             id="original-poster"
             src="./examples/future-forms.png"
@@ -70,16 +69,29 @@
             alt="海报原图，日期为 May 14, 2027"
           />
           <img
+            id="background-poster"
+            src="./examples/background-zh.png"
+            width="2200"
+            height="1238"
+            alt="练习 PPTX 里的底图，Oslo 上方的日期已清除"
+          />
+          <img
             id="office-poster"
             src="./examples/workshop-office-zh.png"
             width="960"
             height="540"
             alt="另存并重新打开后，日期为 6 月 12 日"
           />
-          <figcaption>从 5 月 14 日到 6 月 12 日。两张图可以切换对照。</figcaption>
+          <figcaption>切换对比原图、练习文件里的底图和在 PowerPoint 再次改字后重开的画面。</figcaption>
         </figure>
       </section>
       <article>
+        <h2>把日期拖走，底下还有旧字吗？</h2>
+        <p>
+          用 PowerPoint 打开<a download href="./examples/workshop-zh.pptx">单页练习 PPTX ↓</a>。
+          点「6 月 9 日」，拖动文本框的边缘，把它移到旁边。Oslo 上方应留出一块空白，和上方的「PPT 底图」一样。
+          再点一下标题，选中的会是整张图片。撤销移动，把 9 改成 12，另存后重新打开，对照「改字后重开」检查。
+        </p>
         <h2>把一张截图交给同事继续改</h2>
         <ol>
           <li>
@@ -110,11 +122,17 @@
           <div class="actions">
             <a download href="./examples/future-forms.png">原始 PNG ↓</a>
             <a download href="./examples/workshop.pdf">两页 PDF ↓</a>
-            <a download href="./examples/workshop-zh.pptx">可改日期的 PPTX ↓</a>
+            <a download href="./examples/background-zh.png">已去掉日期的底图 ↓</a>
             <a download href="./SlidePeel-Full.html">离线编辑器（含 PDF 和识别，约 20 MB）↓</a>
           </div>
-          <small>示例 PPTX 中的日期是「6 月 9 日」，只有这一行可编辑。其他内容保留为图片。</small>
+          <small>只用 PowerPoint 也能做这份练习。新建空白宽屏幻灯片，插入底图，在 Oslo 上方加一个文本框写日期。</small>
         </section>
+        <h2>两页 PDF 怎么一起交回，只改一处？</h2>
+        <p>
+          <a href="./?demo=pdf&amp;mode=single&amp;lang=zh">打开两页练习</a>，点「全部勾选」和「打开所选页」。
+          切到第 2 页，点日期改字，只点一次「导出 PowerPoint」。第 1 页保持为图片，第 2 页只有日期可以编辑。
+          如果原稿更长，每次最多可选 10 页。
+        </p>
         <h2>只改第 2 页，怎么交回整份 PPTX？</h2>
         <p>
           <a href="./?demo=deck&amp;lang=zh">打开三页图片型 PPTX 练习</a>，只选第 2

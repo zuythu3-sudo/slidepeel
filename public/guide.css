@@ -153,6 +153,7 @@ figure img {
   border-radius: 8px;
 }
 #before:checked ~ #original-poster,
+#background:checked ~ #background-poster,
 #after:checked ~ #office-poster {
   display: block;
 }
@@ -232,7 +233,7 @@ li::before {
   }
   label {
     font-size: 13px;
-    padding: 7px;
+    padding: 8px 6px;
   }
   .actions {
     margin-top: 18px;

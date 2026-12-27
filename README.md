@@ -2,13 +2,13 @@
 
 **Change one line in a screenshot, PDF or image-only deck. Keep editing it in PowerPoint.**
 
-[Try the date change](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en) · [Try a two-page PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=en) · [Edited PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [Offline editor](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [中文说明](README.zh-CN.md)
+[Try the date change](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en) · [Try a two-page PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&mode=single&lang=en) · [Edited PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [Offline editor](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [中文说明](README.zh-CN.md)
 
 The event moved from May 14 to June 9. All you have is a flat image. [Open your file in single-line mode](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=en), click the date, type the replacement and export. The recipient can change the date again in PowerPoint. Everything else stays in the background.
 
 [![Selecting the date on an event poster, changing it to June 9 and exporting one PowerPoint text box](examples/one-line.gif)](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en)
 
-[Original PNG](examples/future-forms.png) · [Still preview](examples/editor-en.png) · [Open your own screenshot](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=en) · [Before and after in PowerPoint](https://zuythu3-sudo.github.io/slidepeel/fix-slide-text.html)
+[Original PNG](examples/future-forms.png) · [Still preview](examples/editor-en.png) · [Open your own screenshot](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=en) · [Compare the original, the background and the reopened slide](https://zuythu3-sudo.github.io/slidepeel/fix-slide-text.html)
 
 **Need to send the whole deck back?** [Try editing slide 2 in a three-slide PPTX](https://zuythu3-sudo.github.io/slidepeel/?demo=deck&lang=en). Select just slide 2, open it, click “May 14, 2027” and type “June 9, 2027”. Check **Export all 3 slides with the other pictures intact** and export. Open the result in PowerPoint and try changing 9 to 12. [Original picture deck](examples/picture-deck.pptx)
 
@@ -28,7 +28,7 @@ In a [45-slide test](examples/lecture45-zh.png), we edited slide 23. The 44 othe
 | --- | --- |
 | <img src="examples/future-forms.png" alt="Original date on the poster, May 14, 2027" width="440"> | <img src="examples/workshop-office-zh.png" alt="PowerPoint slide showing June 12 in Chinese" width="440"> |
 
-[Try the PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=en). Pick page 2 and click **Open selection**. After OCR, click “May 14, 2027”, choose **Only this line** and type “6 月 9 日” (June 9). Export or [download the one-slide PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/workshop-zh.pptx). The date is its only text box. The image on the right shows the slide after changing 9 to 12 in PowerPoint, saving and reopening it.
+[Try the PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&mode=single&lang=en). Pick page 2 and click **Open selection**. After OCR, click “May 14, 2027” and type “6 月 9 日” (June 9). Export or [download the one-slide PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/workshop-zh.pptx). The date is its only text box. The image on the right shows the slide after changing 9 to 12 in PowerPoint, saving and reopening it.
 
 ## Try it with your own slide
 

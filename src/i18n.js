@@ -34,6 +34,10 @@ const copy = {
     'Pick up to 10 pages. Only these pages will be exported, in their original order.',
     '最多选 10 页。导出只包含选中的页面，按原顺序排列。',
   ],
+  pickDeckNote: [
+    'Choose up to 10 slides to edit. If every slide is a single supported picture, you can export the whole deck after editing.',
+    '只选要改的页面，最多 10 页。若每页都是一张符合要求的图片，打开后可勾选「导出全部」保留其余页。',
+  ],
   picked: ['Selected', '已选'],
   unavailable: ['Unavailable', '无法打开'],
   previewError: [

@@ -143,6 +143,48 @@ test('single mode lets the user start on page two and leave page one intact', as
   expect(second).toContain('<a:t>July 12</a:t>')
 })
 
+test('a shared two-page PDF exercise keeps single-line mode without sharing edits', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (link) => {
+          window.shared = link
+        },
+      },
+    })
+  })
+  await page.goto('/?demo=pdf&mode=single&lang=zh&private=secret#personal')
+  await expect(page.locator('#picker-note')).toContainText('导出只包含选中的页面')
+  await page.locator('#thumbnails button[value="2"]').click()
+  await page.locator('#manual-pages').check()
+  await page.locator('#open-pages').click()
+  await expect(page.locator('#pageName')).toHaveText('workshop.pdf · 2')
+  await page.locator('#copy').click()
+  const shared = await page.evaluate(() => window.shared)
+  expect(shared).toBe('https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&mode=single&lang=zh')
+
+  // Follow the exact public query against the local build as a new recipient.
+  await page.goto('/' + new URL(shared).search)
+  await page.locator('#all-pages').click()
+  await page.locator('#open-pages').click()
+  await expectUnchangedPage(page)
+  await page.locator('#filmstrip button').nth(1).click()
+  await page.locator('#lines .entry button').filter({ hasText: date }).click()
+  await page.locator('#value').fill('6 月 15 日')
+  const deck = unzipSync(await download(page, '#export'))
+  expect(strFromU8(deck['ppt/slides/slide1.xml'])).not.toContain('<p:txBody>')
+  const second = strFromU8(deck['ppt/slides/slide2.xml'])
+  expect(second.match(/<p:txBody>/g)).toHaveLength(1)
+  expect(second).toContain('<a:t>6 月 15 日</a:t>')
+  await page.locator('#single').uncheck()
+  await page.locator('#copy').click()
+  expect(await page.evaluate(() => window.shared)).toBe(
+    'https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&lang=zh',
+  )
+})
+
 for (const method of ['drop', 'paste']) {
   test('single mode preserves the original lines on ' + method, async ({ page }) => {
     await page.goto(single)
