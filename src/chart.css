@@ -368,6 +368,51 @@ label select {
   grid-auto-columns: minmax(72px, 1fr);
   border-radius: 9px;
 }
+#pairing,
+#series,
+#pairing label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 14px;
+}
+#pairing {
+  justify-content: space-between;
+  margin-top: 10px;
+}
+#pairing label {
+  cursor: pointer;
+  gap: 4px;
+}
+#pair {
+  width: auto;
+  accent-color: var(--accent);
+}
+#series input {
+  width: 92px;
+  padding: 5px;
+}
+#series i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+#cells.pairs {
+  grid-template-rows: auto auto;
+  grid-auto-columns: minmax(84px, 1fr);
+}
+.pairs .cell {
+  border-right: 1px solid var(--edge);
+  border-radius: 0;
+}
+.pairs .cell:nth-child(even) {
+  border-top: none;
+}
+.pairs .cell input[type='number'] {
+  border-left: 4px solid var(--series);
+}
 .cell {
   border: 1px solid var(--edge);
   border-right: none;

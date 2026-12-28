@@ -89,7 +89,10 @@ export function detectBars({ width: w, height: h, data: px }) {
       )
       if (stacked) continue
       best = score
-      result = { horizontal, bars: group.map((a) => ({ ...a, length: length(a) })) }
+      result = {
+        horizontal,
+        bars: group.map((a) => ({ ...a, length: length(a) })),
+      }
     }
   }
   return result
@@ -138,8 +141,14 @@ export function snapTick({ data, width, height }, horizontal, position) {
   return found
 }
 
-export function csv(rows) {
+export function csv(rows, series) {
   const quote = (s) => '"' + (/^[\s]*[=+@-]/.test(s) ? "'" : '') + s.replaceAll('"', '""') + '"'
+  if (series) {
+    const lines = ['Category,' + series.map(quote).join(',')]
+    for (let i = 0; i < rows.length; i += 2)
+      lines.push([quote(rows[i].label), rows[i].value, rows[i + 1].value].join(','))
+    return '\uFEFF' + lines.join('\r\n') + '\r\n'
+  }
   return (
     '\uFEFFCategory,Value\r\n' +
     rows.map((a) => quote(a.label) + ',' + a.value).join('\r\n') +

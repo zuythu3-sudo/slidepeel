@@ -2,11 +2,19 @@ import PptxGenJS from 'pptxgenjs'
 import { unzipSync } from 'fflate'
 
 export const theme = ['5045D5', '097C72', 'D55728', '25599A']
-export async function exportChart({ title, rows, kind, color }) {
+export function palette(color) {
+  return [color, color === theme[2] ? theme[3] : theme[2]]
+}
+export async function exportChart({ title, rows, kind, color, series }) {
   if (
     !rows ||
     rows.length < 2 ||
     rows.length > 40 ||
+    (series &&
+      (series.length !== 2 ||
+        rows.length % 2 ||
+        rows.length < 4 ||
+        series.some((s) => !s.trim()))) ||
     !['bar', 'line'].includes(kind) ||
     !theme.includes(color) ||
     rows.some((x) => !Number.isFinite(x.value) || x.value < 0 || x.value > 1e12 || !x.label.trim())
@@ -37,7 +45,14 @@ export async function exportChart({ title, rows, kind, color }) {
     })
   slide.addChart(
     deck.ChartType[kind],
-    [{ name: 'Value', labels: rows.map((x) => clean(x.label)), values: rows.map((x) => x.value) }],
+    (series || ['Value']).map((name, i) => {
+      const data = series ? rows.filter((_, j) => j % 2 === i) : rows
+      return {
+        name: clean(name),
+        labels: data.map((x) => clean(x.label)),
+        values: data.map((x) => x.value),
+      }
+    }),
     {
       x: 0.5,
       y: deck.title ? 1.34 : 0.6,
@@ -45,7 +60,8 @@ export async function exportChart({ title, rows, kind, color }) {
       h: deck.title ? 5.65 : 6.35,
       barDir: 'col',
       barGrouping: 'clustered',
-      showLegend: false,
+      showLegend: !!series,
+      legendPos: 'b',
       showTitle: false,
       showValue: rows.length <= 16,
       showLabel: false,
@@ -53,7 +69,7 @@ export async function exportChart({ title, rows, kind, color }) {
       dataLabelFormatCode: 'General',
       dataLabelColor: '26314D',
       dataLabelFormatBold: true,
-      chartColors: [color],
+      chartColors: series ? palette(color) : [color],
       catAxisLabelColor: '36435A',
       catAxisLabelFontSize: rows.length <= 10 ? 14 : 10,
       valGridLine: { color: 'E6E8EF', size: 0.7 },

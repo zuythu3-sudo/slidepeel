@@ -1,5 +1,6 @@
 import { detectBars, estimate, csv, snapTick } from './chart-scan.js'
-import { theme, exportChart, workbook } from './chart-deck.js'
+import { theme, exportChart, workbook, palette } from './chart-deck.js'
+import { vector } from './chart-vector.js'
 const $ = (id) => document.getElementById(id)
 const source = document.createElement('canvas'),
   scan = $('scan')
@@ -23,9 +24,15 @@ let detected,
 const tr = (en, cn) => (zh ? cn : en)
 const limit = 1e12
 const scaleFields = ['ref', 'known', 'base', 'precision']
+const paired = () => $('pair').checked
+const seriesNames = () => [$('first').value.trim(), $('second').value.trim()]
+const category = (i) => (paired() ? rows[i - (i % 2)].group : rows[i].label)
 const valid = () =>
   ready &&
-  rows.every((r) => r.label.trim() && Number.isFinite(r.value) && r.value >= 0 && r.value <= limit)
+  (!paired() || (seriesNames().every(Boolean) && new Set(seriesNames()).size === 2)) &&
+  rows.every(
+    (r, i) => category(i).trim() && Number.isFinite(r.value) && r.value >= 0 && r.value <= limit,
+  )
 function err(message = '') {
   $('error').hidden = !message
   $('error').textContent = message
@@ -156,7 +163,15 @@ function load(canvas, names) {
   source.getContext('2d').drawImage(canvas, 0, 0)
   const bars = raw.bars
   const longest = bars.reduce((n, b, i) => (b.length > bars[n].length ? i : n), 0)
-  rows = bars.map((b, i) => ({ label: names?.[i] || String(i + 1), value: b.length }))
+  $('pairing').hidden = sample || bars.length < 4 || bars.length % 2 !== 0
+  $('pair').checked = false
+  $('first').value = 'A'
+  $('second').value = 'B'
+  rows = bars.map((b, i) => ({
+    label: names?.[i] || String(i + 1),
+    group: String(1 + Math.floor(i / 2)),
+    value: b.length,
+  }))
   original = rows.map((r) => r.value)
   $('ref').replaceChildren(...rows.map((_, i) => new Option('#' + (i + 1), String(i))))
   $('ref').value = String(longest)
@@ -259,6 +274,8 @@ async function fromFile(file) {
   }
 }
 function refresh() {
+  $('series').hidden = !paired()
+  $('cells').classList.toggle('pairs', paired())
   $('ruler').hidden = !tick
   $('distance').textContent = tr('Reference height', '距基线') + ' · ' + tick + ' px'
   if (tick) $('ref').selectedOptions[0].textContent = tr('Axis tick', '刻度线')
@@ -288,17 +305,20 @@ function refresh() {
   $('restore').textContent = previousScale
     ? tr('Cancel calibration', '取消校准')
     : tr('Reset values', '还原数值')
-  $('tools').firstElementChild.textContent = tr(
-    'Paste two columns starting in a label cell',
-    '选中分类名后可粘贴表格的两列',
-  )
+  $('tools').firstElementChild.textContent = paired()
+    ? tr(
+        'Check order in each pair. Paste category, A, B in the first cell.',
+        '核对每组顺序。首格可粘贴分类、A、B 三列。',
+      )
+    : tr('Paste two columns starting in a label cell', '选中分类名后可粘贴表格的两列')
   $('cells').replaceChildren(
     ...rows.map((r, i) => {
       const cell = document.createElement('div')
       cell.className = 'cell'
       const label = document.createElement('input'),
         val = document.createElement('input')
-      label.value = r.label
+      label.value = category(i)
+      label.hidden = paired() && i % 2 === 1
       label.maxLength = 60
       label.required = true
       val.type = 'number'
@@ -308,7 +328,7 @@ function refresh() {
       val.max = limit
       val.value = r.value
       val.disabled = !ready
-      label.setAttribute('aria-label', tr('Label ', '分类 ') + (i + 1))
+      label.setAttribute('aria-label', tr('Label ', '分类 ') + (paired() ? i / 2 + 1 : i + 1))
       val.setAttribute('aria-label', tr('Value ', '数值 ') + (i + 1))
       for (const input of [label, val]) {
         input.onfocus = () => {
@@ -317,7 +337,7 @@ function refresh() {
           input.select()
         }
         input.oninput = () => {
-          r.label = label.value
+          if (input === label) r[paired() ? 'group' : 'label'] = label.value
           r.value = val.valueAsNumber
           downloaded = false
           draw()
@@ -328,28 +348,36 @@ function refresh() {
         if (!text.includes('\t') && !text.includes('\n')) return
         e.preventDefault()
         const parts = text.split(/\r?\n/).map((l) => l.split('\t'))
+        const step = paired() ? 2 : 1
         if (
-          parts.length + i > rows.length ||
+          parts.length * step + i > rows.length ||
           parts.some(
             (p) =>
               !p[0].trim() ||
               p[0].length > 60 ||
-              p.length > 2 ||
-              (p.length === 2 &&
-                (!ready || !p[1].trim() || !(Number(p[1]) >= 0 && Number(p[1]) <= limit))),
+              (p.length !== 1 && p.length !== step + 1) ||
+              p
+                .slice(1)
+                .some((v) => !ready || !v.trim() || !(Number(v) >= 0 && Number(v) <= limit)),
           )
         ) {
           err(
-            tr(
-              'Check the scale, row count and numbers. Paste names or two columns.',
-              '请核对标尺、行数和数值，可粘贴分类名或两列数据。',
-            ),
+            paired()
+              ? tr(
+                  'Paste category names or three columns with both values.',
+                  '请粘贴分类名或分类和两个数值共三列。',
+                )
+              : tr(
+                  'Check the scale, row count and numbers. Paste names or two columns.',
+                  '请核对标尺、行数和数值，可粘贴分类名或两列数据。',
+                ),
           )
           return
         }
-        parts.forEach(([name, v], j) => {
-          rows[i + j].label = name.trim()
-          if (v != null) rows[i + j].value = Number(v)
+        parts.forEach(([name, ...values], j) => {
+          const index = i + j * step
+          rows[index][paired() ? 'group' : 'label'] = name.trim()
+          values.forEach((v, k) => (rows[index + k].value = Number(v)))
         })
         downloaded = false
         err()
@@ -363,7 +391,8 @@ function refresh() {
 }
 
 const plot = $('plot')
-const x = (i) => 48 + (544 * (i + 0.5)) / rows.length
+const mid = (i) => 48 + (544 * (paired() ? i - (i % 2) + 1 : i + 0.5)) / rows.length
+const x = (i) => mid(i) + (paired() && kind === 'bar' ? ((i % 2 ? 1 : -1) * 180) / rows.length : 0)
 const y = (value) => 207 - (170 * value) / ceiling
 function node(tag, attrs, text) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag)
@@ -378,35 +407,64 @@ function draw() {
     Number.isFinite(r.value) && r.value <= limit && r.value >= 0 ? r.value : 0,
   )
   const max = Math.max(0.0001, ...vals)
+  const intervals = paired() ? 5 : 4
   if (!drag) {
-    const raw = (max * 1.12) / 4
+    const raw = (max * 1.12) / intervals
     const magnitude = 10 ** Math.floor(Math.log10(raw))
     const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((n) => n * magnitude >= raw) * magnitude
-    ceiling = step * 4
+    ceiling = step * intervals
   }
   const size = Math.min(55, 320 / rows.length),
     font = rows.length > 12 ? 11 : 14
   plot.replaceChildren()
-  for (let i = 0; i <= 4; i++) {
-    const v = (ceiling * i) / 4
-    node('line', { x1: 48, x2: 592, y1: y(v), y2: y(v), stroke: i ? '#e6e8ef' : '#b3bbcb' })
+  for (let i = 0; i <= intervals; i++) {
+    const v = (ceiling * i) / intervals
+    node('line', {
+      x1: 48,
+      x2: 592,
+      y1: y(v),
+      y2: y(v),
+      stroke: i ? '#e6e8ef' : '#b3bbcb',
+    })
     node(
       'text',
-      { x: 40, y: y(v) + 5, 'text-anchor': 'end', fill: '#798194', 'font-size': 12 },
-      Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 }).format(v),
+      {
+        x: 40,
+        y: y(v) + 5,
+        'text-anchor': 'end',
+        fill: '#798194',
+        'font-size': 12,
+      },
+      Intl.NumberFormat('en', {
+        notation: 'compact',
+        maximumFractionDigits: 2,
+      }).format(v),
     )
   }
-  if (kind === 'line')
-    node('polyline', {
-      points: vals.map((v, i) => x(i) + ',' + y(v)).join(' '),
-      fill: 'none',
-      stroke: '#' + color,
-      'stroke-linejoin': 'round',
-      'stroke-width': 3,
-    })
+  const colors = paired() ? palette(color) : [color]
+  for (const [j, ink] of colors.entries()) {
+    $('series').children[j].firstElementChild.style.backgroundColor = '#' + ink
+    if (kind === 'line')
+      node('polyline', {
+        points: vals
+          .map((v, i) => x(i) + ',' + y(v))
+          .filter((_, i) => i % colors.length === j)
+          .join(' '),
+        fill: 'none',
+        stroke: '#' + ink,
+        'stroke-linejoin': 'round',
+        'stroke-width': 3,
+      })
+  }
   const cells = $('cells').children
   let changes = 0
   vals.forEach((v, i) => {
+    const color = colors[i % colors.length]
+    cells[i].style.setProperty('--series', '#' + color)
+    cells[i].lastChild.setAttribute(
+      'aria-label',
+      paired() ? seriesNames()[i % 2] + ' · ' + category(i) : tr('Value ', '数值 ') + (i + 1),
+    )
     const changed = original[i] !== rows[i].value
     if (changed) changes++
     cells[i].classList.toggle('active', active === i)
@@ -436,7 +494,10 @@ function draw() {
       node(
         'text',
         {
-          x: cx,
+          x:
+            paired() && kind === 'line'
+              ? cx + (i % 2 ? 1 : -1) * Math.min(17, 180 / rows.length)
+              : cx,
           y: cy - 10,
           'font-size': font,
           'text-anchor': 'middle',
@@ -445,16 +506,20 @@ function draw() {
         },
         String(v),
       )
-    if (i % Math.ceil(rows.length / 12) === 0 || active === i) {
+    if (
+      i % colors.length === 0 &&
+      ((i / colors.length) % Math.ceil(rows.length / (12 * colors.length)) === 0 ||
+        (active != null && mid(active) === mid(i)))
+    ) {
       const chars = Math.max(
         2,
-        Math.floor((/[\u4e00-\u9fff]/.test(rows[i].label) ? 33 : 60) / rows.length),
+        Math.floor(((/[\u4e00-\u9fff]/.test(category(i)) ? 33 : 60) * colors.length) / rows.length),
       )
-      const label = rows[i].label
+      const label = category(i)
       node(
         'text',
         {
-          x: cx,
+          x: mid(i),
           y: 228,
           'font-size': font,
           'text-anchor': 'middle',
@@ -465,7 +530,7 @@ function draw() {
     }
     if (ready) {
       const hit = node('rect', {
-        x: cx - 260 / rows.length,
+        x: paired() ? mid(i) + (i % 2 ? 0 : -520) / rows.length : cx - 260 / rows.length,
         y: 14,
         width: 520 / rows.length,
         height: 202,
@@ -473,7 +538,8 @@ function draw() {
         'data-index': i,
       })
       const tooltip = document.createElementNS(plot.namespaceURI, 'title')
-      tooltip.textContent = rows[i].label + ' · ' + rows[i].value
+      tooltip.textContent =
+        category(i) + ' · ' + (paired() ? seriesNames()[i % 2] + ' · ' : '') + rows[i].value
       hit.append(tooltip)
     }
   })
@@ -485,21 +551,29 @@ function draw() {
   $('tip').textContent = !ready
     ? tr('Pixel lengths · set scale to export', '像素长度 · 请先校准再导出')
     : diff
-      ? rows[pos].label + '  ' + original[pos] + ' → ' + rows[pos].value
+      ? category(pos) +
+        (paired() ? ' · ' + seriesNames()[pos % 2] : '') +
+        '  ' +
+        original[pos] +
+        ' → ' +
+        rows[pos].value
       : changes
         ? tr(changes + ' changed · drag to adjust', changes + ' 项已修改 · 拖动继续调整')
         : tr('Drag up or down, or edit a cell', '上下拖动图形，或直接修改表格')
   $('try').textContent = sample
     ? tr('Try June → ', '试改六月 → ') + (rows[5].value === 45 ? 80 : 45)
     : tr('Round values', '取整')
-  for (const format of ['csv', 'xlsx', 'pptx']) $(format).disabled = !valid()
+  for (const format of ['svg', 'csv', 'xlsx', 'pptx']) $(format).disabled = !valid()
   $('result').textContent = downloaded
     ? tr('File ready', '已生成文件')
     : tr('Native chart + embedded Excel data', '原生图表 + 内嵌 Excel 数据')
   $('how').textContent = !ready
     ? tr('Calibrate the source before exporting.', '先用原图中的已知数值校准。')
     : !valid()
-      ? tr('Check names and nonnegative values.', '请检查分类名和非负数值。')
+      ? tr(
+          'Check labels, distinct series names and nonnegative values.',
+          '请检查分类名、两个不同的系列名和非负数值。',
+        )
       : tr(
           'In PowerPoint, right-click the chart and choose Edit Data.',
           '用 PowerPoint 打开，右键点击图表，选择「编辑数据」。',
@@ -513,9 +587,18 @@ plot.onpointerdown = (e) => {
   if (!ready || i === undefined || drag || e.button !== 0) return
   e.preventDefault()
   active = Number(i)
+  if (paired() && kind === 'line') {
+    const sibling = active ^ 1
+    const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(plot.getScreenCTM().inverse())
+    const distance = (k) => Math.abs(point.y - y(rows[k].value))
+    if (distance(sibling) < distance(active)) active = sibling
+  }
   drag = { id: e.pointerId, start: e.clientY, value: rows[active].value }
   plot.setPointerCapture(e.pointerId)
-  $('cells').children[active].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  $('cells').children[active].scrollIntoView({
+    block: 'nearest',
+    inline: 'nearest',
+  })
   draw()
 }
 plot.onpointermove = (e) => {
@@ -542,7 +625,11 @@ $('try').onclick = () => {
   } else rows.forEach((r) => (r.value = Math.round(r.value)))
   downloaded = false
   refresh()
-  if (sample) $('cells').lastElementChild.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  if (sample)
+    $('cells').lastElementChild.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    })
 }
 $('restore').onclick = () => {
   if (previousScale) return cancelScale()
@@ -665,6 +752,17 @@ document.ondrop = (e) => {
 }
 $('save').onclick = () => source.toBlob((b) => save(b, 'source.png'))
 $('demo').onclick = newDemo
+$('pair').onchange = () => {
+  active = undefined
+  downloaded = false
+  err()
+  refresh()
+}
+for (const id of ['first', 'second'])
+  $(id).oninput = () => {
+    downloaded = false
+    draw()
+  }
 $('locale').onclick = () => {
   zh = !zh
   lang()
@@ -672,18 +770,26 @@ $('locale').onclick = () => {
     $('title').value = tr('Workshop registrations', '工作坊报名人数')
   refresh()
 }
-for (const format of ['csv', 'xlsx', 'pptx'])
+for (const format of ['svg', 'csv', 'xlsx', 'pptx'])
   $(format).onclick = async () => {
     if (!valid()) return
     try {
-      const params = { title: $('title').value, rows: rows.map((r) => ({ ...r })), kind, color }
+      const params = {
+        title: $('title').value,
+        rows: rows.map((r, i) => ({ value: r.value, label: category(i) })),
+        kind,
+        color,
+        series: paired() ? seriesNames() : null,
+      }
       let bytes
-      if (format === 'csv') bytes = csv(params.rows)
+      if (format === 'svg') bytes = vector(params, ceiling, source.width / source.height)
+      else if (format === 'csv') bytes = csv(params.rows, params.series)
       else {
         bytes = await exportChart(params)
         if (format === 'xlsx') bytes = workbook(bytes)
       }
       const types = {
+        svg: 'image/svg+xml;charset=utf-8',
         csv: 'text/csv;charset=utf-8',
         xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',

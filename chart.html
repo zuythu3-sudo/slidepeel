@@ -115,6 +115,20 @@
             />
             <div id="swatches"></div>
           </div>
+          <div id="pairing" hidden>
+            <label
+              ><input type="checkbox" id="pair" />
+              <span data-zh="每两根相邻柱为一组">Pair adjacent bars</span></label
+            >
+            <div id="series" hidden>
+              <label
+                ><i></i><input id="first" maxlength="30" aria-label="Series 1" value="A"
+              /></label>
+              <label
+                ><i></i><input id="second" maxlength="30" aria-label="Series 2" value="B"
+              /></label>
+            </div>
+          </div>
           <svg
             id="plot"
             viewBox="0 0 600 238"
@@ -136,15 +150,16 @@
           <p id="how"></p>
         </div>
         <div class="actions">
-          <button id="csv">CSV ↓</button><button id="xlsx">Excel ↓</button
+          <button id="svg">SVG ↓</button><button id="csv">CSV ↓</button
+          ><button id="xlsx">Excel ↓</button
           ><button class="primary" id="pptx" data-zh="导出 PowerPoint ↓">PowerPoint ↓</button>
         </div>
       </div>
       <footer>
         <span
-          data-zh="适合单组实色柱形或条形图，线性刻度，2 至 40 根。请检查漏柱、零值和分类名。堆叠、负数、对数轴不适用。"
-          >Use 2–40 solid bars in one series on a linear scale. Check for missing bars, zeros and
-          labels. Avoid stacks, negatives and log scales.</span
+          data-zh="适合单系列或两两并排的实色柱形或条形图，线性刻度，2 至 40 根。请检查顺序、漏柱、零值和分类名。堆叠、负数、对数轴不适用。"
+          >Use 2–40 solid bars in one series or adjacent pairs on a linear scale. Check order,
+          missing bars, zeros and labels. Avoid stacks, negatives and log scales.</span
         >
         <a
           href="https://github.com/zuythu3-sudo/slidepeel"

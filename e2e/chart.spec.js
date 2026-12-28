@@ -87,9 +87,11 @@ test('custom horizontal chart uses real pixel lengths and a user-defined baselin
       el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
     })
   expect((await download(page, 'csv')).toString()).toContain('"Red",62\r\n"Blue",71\r\n"Green",0')
-  await page
-    .locator('#file')
-    .setInputFiles({ name: 'oops.png', mimeType: 'image/png', buffer: Buffer.from('bad') })
+  await page.locator('#file').setInputFiles({
+    name: 'oops.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('bad'),
+  })
   await expect(page.getByRole('alert')).toContainText('unchanged')
 })
 
@@ -98,13 +100,80 @@ test('read a gridline without knowing a bar, cancel restores prior edits', async
   await page.locator('#try').click()
   const original = page.locator('#scan')
   const box = await original.boundingBox()
-  await original.click({ position: { x: (box.width * 95) / 840, y: (box.height * 161) / 438 } })
+  await original.click({
+    position: { x: (box.width * 95) / 840, y: (box.height * 161) / 438 },
+  })
   await expect(page.locator('#ref')).toHaveValue('-1')
   await expect(page.locator('#pptx')).toBeDisabled()
   await page.locator('#restore').click()
   await expect(page.locator('.cell:last-child input[type=number]')).toHaveValue('45')
-  await original.click({ position: { x: (box.width * 95) / 840, y: (box.height * 161) / 438 } })
+  await original.click({
+    position: { x: (box.width * 95) / 840, y: (box.height * 161) / 438 },
+  })
   await page.locator('#known').fill('60')
   await page.locator('#apply').click()
   await expect(page.locator('.cell:last-child input[type=number]')).toHaveValue('80')
+})
+
+test('pair adjacent bars, reuse category names and keep both series editable', async ({ page }) => {
+  await page.goto('/chart.html?lang=en')
+  await page.evaluate(async () => {
+    const c = document.createElement('canvas')
+    c.width = 540
+    c.height = 360
+    const ctx = c.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, 540, 360)
+    ;[110, 90, 130, 150, 180, 120, 200, 160].forEach((h, i) => {
+      ctx.fillStyle = i % 2 ? '#d85e23' : '#24558d'
+      ctx.fillRect(42 + Math.floor(i / 2) * 120 + 42 * (i % 2), 290 - h, 42, h)
+    })
+    const data = new DataTransfer()
+    data.items.add(
+      new File([await new Promise((r) => c.toBlob(r))], 'pair.png', {
+        type: 'image/png',
+      }),
+    )
+    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data }))
+  })
+  await expect(page.locator('#count')).toContainText('8 bars')
+  await page.locator('#pair').check()
+  await expect(page.locator('#svg')).toBeDisabled()
+  await page.locator('#known').fill('20')
+  await page.locator('#apply').click()
+  await page.locator('#first').fill('2025')
+  await page.locator('#second').fill('2025')
+  await expect(page.locator('#pptx')).toBeDisabled()
+  await page.locator('#second').fill('2026')
+  await page.locator('#title').fill('A & B <chart>')
+  await page
+    .locator('.cell input')
+    .first()
+    .evaluate((el) => {
+      const data = new DataTransfer()
+      data.setData('text/plain', 'Q1\nQ2\nQ3\nQ4')
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
+    })
+  expect((await download(page, 'csv')).toString()).toContain(
+    'Category,"2025","2026"\r\n"Q1",11,9\r\n"Q2",13,15\r\n"Q3",18,12\r\n"Q4",20,16',
+  )
+  const svg = (await download(page, 'svg')).toString()
+  expect(svg).toContain('A &amp; B &lt;chart')
+  expect(svg).toContain('>Q4</text>')
+  expect(svg).not.toContain('<image')
+  const z = unzipSync(await download(page, 'pptx'))
+  const chart = strFromU8(z['ppt/charts/chart1.xml'])
+  expect(chart.match(/<c:ser>/g)).toHaveLength(2)
+  const book = unzipSync(z[Object.keys(z).find((k) => k.endsWith('.xlsx'))])
+  expect(strFromU8(book['xl/worksheets/sheet1.xml'])).toContain('<c r="C5"><v>16</v>')
+  await page.locator('#line').click()
+  await expect(page.locator('#plot polyline')).toHaveCount(2)
+  await page.locator('#pair').uncheck()
+  await page.locator('#pair').check()
+  await expect(page.locator('.cell input').first()).toHaveValue('Q1')
+  await page.setViewportSize({ width: 360, height: 760 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  await page.locator('#demo').click()
+  await expect(page.locator('#pair')).toBeHidden()
+  await expect(page.locator('#pair')).not.toBeChecked()
 })
