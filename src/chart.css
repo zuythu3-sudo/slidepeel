@@ -466,6 +466,14 @@ input.bad {
   margin-top: auto;
   padding-top: 4px;
 }
+#tools > span {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#tools .link {
+  flex: none;
+}
 #exports {
   margin-top: 18px;
   padding: 18px 22px;
