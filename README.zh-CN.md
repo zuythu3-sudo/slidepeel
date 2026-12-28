@@ -1,5 +1,19 @@
 # SlidePeel
 
+**一张柱状图截图，变成带 Excel 数据表的 PowerPoint 图表。** 也可以[只改截图中的一行字](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=zh)。两种操作都在本地浏览器完成。
+
+[试着拖动柱子](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=zh) · [直接下载改好的 PPTX](https://zuythu3-sudo.github.io/slidepeel/chart-example.pptx) · [English](README.md)
+
+[![六月数据从 80 改到 45，切换成折线图，再换配色](examples/chart-edit.gif)](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=zh)
+
+**先试一次。** 把六月从 80 拖到 45，切换到折线图。导出 PowerPoint，右键点图表，选择「编辑数据」。同一份数值也能单独下载成 Excel 或 CSV。
+
+**再试自己的图。** 截取一张只有一组实色柱的图，粘贴或拖入 PNG、JPEG 或 WebP。核对边框，点一根已知数值的柱子，或点柱子外的刻度线，填入对应数值和基线值后点击「应用标尺」。手动改分类名，也可以在第一个分类名上粘贴表格的两列数据。示例预先提供了分类名和标尺，自带图片需要手动校准和命名。
+
+读数按像素长度估算，输出图表重新排版。适用于线性刻度、2 至 40 根正值柱的单组柱形图或条形图。请核对短柱、零值和漏检。暂不支持堆叠、负数和多组数据。[图表工具](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=zh)是一个独立 HTML 文件，可保存后断网打开。
+
+## 修改课件里的一行字
+
 **把截图、PDF 或图片型 PPT 里的一行字变成可以继续编辑的 PowerPoint 文本框。**
 
 [在线试改日期](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=zh) · [试用两页 PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&mode=single&lang=zh) · [下载可编辑的 PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/workshop-zh.pptx) · [离线版](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [English](README.md)

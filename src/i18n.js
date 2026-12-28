@@ -1,4 +1,5 @@
 const copy = {
+  chartLink: ['Screenshot → editable chart ↗', '截图转可编辑图表 ↗'],
   dateIntro: [
     'May 14 → June 9. Compare with Original, then export and edit the date in PowerPoint.',
     '5 月 14 日 → 6 月 9 日。切换「原图」对比，导出后在 PowerPoint 里再改日期。',
@@ -262,5 +263,6 @@ export function translate(toggle = false) {
     ? 'https://zuythu3-sudo.github.io/slidepeel/'
     : './'
   document.getElementById('guide').href = base + (zh ? 'zh.html' : 'fix-slide-text.html')
+  document.getElementById('chart-link').href = base + 'chart.html?lang=' + (zh ? 'zh' : 'en')
   document.getElementById('language').value = zh ? 'chi_sim+eng' : 'eng'
 }

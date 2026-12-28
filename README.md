@@ -1,5 +1,19 @@
 # SlidePeel
 
+**Turn a bar chart screenshot into a PowerPoint chart with its own Excel workbook.** Or [edit just one line of text](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=en). Both run in your browser.
+
+[Try the live chart](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=en) · [Download the edited PowerPoint](https://zuythu3-sudo.github.io/slidepeel/chart-example.pptx) · [简体中文](README.zh-CN.md)
+
+[![Drag June down from 80 to 45, switch to a line chart and change the color](examples/chart-edit.gif)](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=en)
+
+**Try it in 20 seconds.** Drag June down from 80 to 45, then switch to a line chart. Export PowerPoint and right-click the chart → **Edit Data**. The same numbers are available as Excel or CSV.
+
+**Bring a real screenshot.** Paste a cropped PNG, JPEG or WebP of one series of solid bars or columns. Check the outlines. Select a known bar or click a gridline outside a bar, enter its value and the baseline, then click **Set scale**. Type category names or paste two columns from a spreadsheet into the first label. The demo supplies names and a reference value. Your screenshots need manual calibration and labels.
+
+Values are estimates from pixel lengths. Check the count and numbers against the original, especially for small, zero or missing bars. Use a linear axis and 2–40 positive bars. Stacks, negative bars and multiple series are unsupported. Output uses a fresh layout. The chart tool runs locally in a [standalone HTML file](https://zuythu3-sudo.github.io/slidepeel/chart.html) you can save for offline use.
+
+## Edit a line on a slide
+
 **Change one line in a screenshot, PDF or image-only deck. Keep editing it in PowerPoint.**
 
 [Try the date change](https://zuythu3-sudo.github.io/slidepeel/?demo=date&lang=en) · [Try a two-page PDF](https://zuythu3-sudo.github.io/slidepeel/?demo=pdf&mode=single&lang=en) · [Edited PPTX](https://zuythu3-sudo.github.io/slidepeel/examples/date-only.pptx) · [Offline editor](https://github.com/zuythu3-sudo/slidepeel/releases/latest) · [中文说明](README.zh-CN.md)

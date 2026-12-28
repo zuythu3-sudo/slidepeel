@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "node scripts/ocr-assets.js && vite --host 127.0.0.1",
-    "build": "node scripts/ocr-assets.js && vite build && node scripts/portable.js && node scripts/portable.js --full && node scripts/lab.js",
+    "build": "node scripts/ocr-assets.js && vite build && node scripts/portable.js && node scripts/portable.js --full && node scripts/lab.js && node scripts/portable.js --chart",
     "build:portable": "node scripts/ocr-assets.js && node scripts/portable.js && node scripts/portable.js --full",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test test/*.test.js",
