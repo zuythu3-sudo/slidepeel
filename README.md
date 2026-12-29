@@ -10,7 +10,7 @@
 
 **Bring a real screenshot.** Paste a cropped PNG, JPEG or WebP of solid bars or columns. Check the outlines. Select a known bar or click a gridline outside a bar, enter its value and the baseline, then click **Set scale**. Type category names or paste two columns from a spreadsheet into the first label. The demo supplies names and a reference value. Your screenshots need manual calibration and labels.
 
-**Comparing two series?** If the bars alternate A, B, A, B, select **Pair adjacent bars** after opening your image. Check the order and count first. Name both series and paste one category per line into the first label, or paste three columns (category, A, B). Export a two-series chart, or choose SVG for a redrawn chart with editable text. The SVG uses new axes, colors and layout.
+**Comparing two series?** If the bars alternate A, B, A, B, select **Pair adjacent bars** after opening your image. Check the order and count first. Name both series and paste one category per line into the first label, or paste three columns (category, A, B). Export a two-series chart, or choose SVG for a redrawn chart with editable text. The SVG uses new axes, colors and layout. [Try a two-series PNG and check the resulting PowerPoint and CSV](examples/paired/README.md).
 
 Values are estimates from pixel lengths. Check the count and numbers against the original, especially for small, zero or missing bars. Use a linear axis and 2–40 positive bars. Stacks, negative bars and groups larger than two are unsupported. Output uses a fresh layout. The chart tool runs locally in a [standalone HTML file](https://zuythu3-sudo.github.io/slidepeel/chart.html) you can save for offline use.
 
