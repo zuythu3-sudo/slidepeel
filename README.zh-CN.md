@@ -6,6 +6,8 @@
 
 [![拖动六月订单量，三页同时更新](examples/relay.gif)](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=zh)
 
+[看 15 秒实测视频](https://zuythu3-sudo.github.io/slidepeel/relay-zh.mp4) · [直接下载更新后的月报](https://zuythu3-sudo.github.io/slidepeel/relay-updated.pptx) · [反馈实测结果，无需传文件](https://github.com/zuythu3-sudo/slidepeel/issues/1)
+
 打开含原生图表、来源可信的 PPTX。手里只剩旧报告时，可以直接取出内嵌工作簿，用 Excel 改数，再导回比较。工具会核对工作表名、位置、系列和分类。选中一处变化，逐项勾选要同步的文字或表格，下载副本。只有示例预先选好了两处。
 
 页面显示数据摘录，导出时直接修改原文件里的对应内容，包括图表和内嵌工作簿。请在 PowerPoint 里复核排版。每次导出一个数据点，支持纵向范围中的直接数值，文件上限 32 MB。暂不处理外部链接、共用工作簿和公式单元格。不会建立永久链接。可保存[单文件网页](https://zuythu3-sudo.github.io/slidepeel/relay.html)离线使用。

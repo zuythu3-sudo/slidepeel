@@ -262,6 +262,7 @@ function build() {
   }
 }
 function render() {
+  $('follow').hidden = true
   const num = $('amount').valueAsNumber
   const valid =
     Number.isFinite(num) && Math.abs(num) < 1e15 && /^-?\d+(\.\d{1,8})?$/.test(String(num))
@@ -351,6 +352,7 @@ $('save').onclick = () => {
       matches.filter((m) => m.on),
     )
     download(out, '-updated.pptx', 'presentationml.presentation')
+    $('follow').hidden = false
     $('status').textContent = t(
       '✓ Reopened the copy. Chart and Excel values agree.',
       '✓ 已回读副本，图表和内嵌 Excel 数值一致。',

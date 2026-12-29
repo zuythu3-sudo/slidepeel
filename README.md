@@ -6,6 +6,8 @@
 
 [![Dragging June changes three slides, leaving support tickets alone](examples/relay.gif)](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=en)
 
+[Check the exported deck in PowerPoint](https://zuythu3-sudo.github.io/slidepeel/relay-updated.pptx) · [Share a result without sharing your deck](https://github.com/zuythu3-sudo/slidepeel/issues/1)
+
 Open a trusted PPTX with a native chart. You can extract its embedded workbook, edit it in Excel and compare it locally. Relay checks the sheet, address, series and category. Choose one change, review same-value matches, then download a new PPTX. On your files, text and table matches start unchecked. Only the example starts with two selections.
 
 The browser shows data excerpts. The export patches the existing file, including chart data and its embedded workbook. Review the layout in PowerPoint. One chart value per export, vertical ranges with literal numbers, 32 MB per input. External links, shared workbooks and formula cells are outside this workflow. No permanent links are added. Save the [standalone HTML](https://zuythu3-sudo.github.io/slidepeel/relay.html) for offline use.

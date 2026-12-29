@@ -508,6 +508,23 @@ summary {
   cursor: pointer;
   width: fit-content;
 }
+#follow:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 14px 18px;
+  font-size: 14px;
+  background: #e6f3ee;
+  border-radius: 12px;
+}
+#follow strong {
+  margin-right: auto;
+}
+#follow a {
+  color: var(--deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .books {
   display: grid;
   gap: 4px;

@@ -19,7 +19,13 @@ test('one value changes three slides, protected parts stay identical', async ({ 
   await expect(page.locator('.kpi b')).toHaveText('5,260')
   await expect(page.locator('.hit')).toHaveText('5,260')
   await expect(page.locator('#others b')).toHaveText('3,840')
+  await expect(page.locator('#follow')).toBeHidden()
   const out = unzipSync(await download(page, '#save'))
+  await expect(page.locator('#follow')).toBeVisible()
+  await expect(page.locator('#follow a').first()).toHaveAttribute(
+    'href',
+    'https://github.com/zuythu3-sudo/slidepeel/issues/1',
+  )
   const chart = 'ppt/charts/chart1.xml',
     first = 'ppt/slides/slide1.xml',
     table = 'ppt/slides/slide3.xml'
@@ -34,6 +40,7 @@ test('one value changes three slides, protected parts stay identical', async ({ 
   expect(xml(out, chart)).toContain('>5260<')
   expect(xml(unzipSync(out[book]), sheet)).toContain('>5260<')
   await page.click('#reset')
+  await expect(page.locator('#follow')).toBeHidden()
   await expect(page.locator('.kpi b')).toHaveText('3,840')
   await page.setViewportSize({ width: 375, height: 850 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)

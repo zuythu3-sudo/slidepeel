@@ -12,6 +12,19 @@
       content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline' 'self'; img-src data:; connect-src 'self' ws://127.0.0.1:*"
     />
     <title>SlidePeel Relay · Update a PowerPoint report from Excel</title>
+    <link rel="canonical" href="https://zuythu3-sudo.github.io/slidepeel/relay.html" />
+    <meta
+      property="og:title"
+      content="SlidePeel Relay · Update one number across an existing PowerPoint report"
+    />
+    <meta
+      property="og:description"
+      content="Try the four-slide report. Update orders in the headline, chart and table. Keep support tickets unchanged. Runs locally."
+    />
+    <meta
+      property="og:image"
+      content="https://zuythu3-sudo.github.io/slidepeel/relay-preview.png"
+    />
     <link rel="stylesheet" href="./src/relay.css" />
     <script type="module" src="./src/relay.js"></script>
   </head>
@@ -86,6 +99,26 @@
           ></button>
         </div>
       </section>
+      <aside id="follow" hidden>
+        <strong
+          data-en="In PowerPoint, right-click the chart and choose Edit Data."
+          data-zh="在 PowerPoint 中右键图表，选「编辑数据」核对结果。"
+        ></strong>
+        <a
+          href="https://github.com/zuythu3-sudo/slidepeel/issues/1"
+          target="_blank"
+          rel="noreferrer"
+          data-en="Share a result without your file ↗"
+          data-zh="反馈使用结果，无需传文件 ↗"
+        ></a>
+        <a
+          href="https://github.com/zuythu3-sudo/slidepeel"
+          target="_blank"
+          rel="noreferrer"
+          data-en="Useful? Star on GitHub ☆"
+          data-zh="有帮助？在 GitHub 点星 ☆"
+        ></a>
+      </aside>
       <p id="error" role="alert"></p>
       <footer>
         <span
