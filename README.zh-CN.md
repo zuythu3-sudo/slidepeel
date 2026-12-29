@@ -12,6 +12,8 @@
 
 **对比两年数据。** 如果每个分类下都有并排的 A、B 两根柱子，先核对柱数、顺序，再勾选「每两根相邻柱为一组」。填入两个系列名，首格可粘贴一列分类名或三列数据（分类、A、B）。导出后，Excel 和 PPT 中会保留两个系列。也可导出重新排版的 SVG，文字仍可编辑，坐标轴与配色会重绘。 [下载双系列原图，对照 PPT 和 CSV 检查两组数据](examples/paired/README.md)。
 
+[看 18 秒演示](https://zuythu3-sudo.github.io/slidepeel/paired-zh.mp4) · [下载修改后的图表](https://zuythu3-sudo.github.io/slidepeel/paired-zh.pptx)。二月销售额从 4 调到 7，成本仍为 3。
+
 读数按像素长度估算，输出图表重新排版。适用于线性刻度、2 至 40 根正值柱的单系列或两两并排的柱形图或条形图。请核对短柱、零值和漏检。暂不支持堆叠、负数和三个以上系列。[图表工具](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=zh)是一个独立 HTML 文件，可保存后断网打开。
 
 ## 修改课件里的一行字
