@@ -1,5 +1,17 @@
 # SlidePeel
 
+**Relay · Change one Excel cell across an existing PowerPoint report.** Drag the June bar or try the new workbook. Watch the headline, chart and table move together. Slide 4 has the same number for a different metric. It stays at 3,840.
+
+[Open Relay](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=en) · [Original PPTX](examples/relay.pptx) · [New Excel file](examples/june.xlsx) · [简体中文](README.zh-CN.md)
+
+[![Dragging June changes three slides, leaving support tickets alone](examples/relay.gif)](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=en)
+
+Open a trusted PPTX with a native chart. You can extract its embedded workbook, edit it in Excel and compare it locally. Relay checks the sheet, address, series and category. Choose one change, review same-value matches, then download a new PPTX. On your files, text and table matches start unchecked. Only the example starts with two selections.
+
+The browser shows data excerpts. The export patches the existing file, including chart data and its embedded workbook. Review the layout in PowerPoint. One chart value per export, vertical ranges with literal numbers, 32 MB per input. External links, shared workbooks and formula cells are outside this workflow. No permanent links are added. Save the [standalone HTML](https://zuythu3-sudo.github.io/slidepeel/relay.html) for offline use.
+
+## Edit a screenshot
+
 **Turn a bar chart screenshot into a PowerPoint chart with its own Excel workbook.** Or [edit just one line of text](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=en). Both run in your browser.
 
 [Try the live chart](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=en) · [Edit Sales without changing Costs](https://zuythu3-sudo.github.io/slidepeel/chart.html?demo=pairs&lang=en) · [Download the edited PowerPoint](https://zuythu3-sudo.github.io/slidepeel/chart-example.pptx) · [简体中文](README.zh-CN.md)

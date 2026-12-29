@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Update a PowerPoint chart, its embedded Excel workbook and matching numbers in slides and tables. Open a PPTX, review the matches and save a copy locally."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline' 'self'; img-src data:; connect-src 'self' ws://127.0.0.1:*"
+    />
+    <title>SlidePeel Relay · Update a PowerPoint report from Excel</title>
+    <link rel="stylesheet" href="./src/relay.css" />
+    <script type="module" src="./src/relay.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong><i></i>SlidePeel <em>Relay</em></strong>
+        <nav>
+          <span data-en="Local only" data-zh="仅本机处理"></span
+          ><a href="https://github.com/zuythu3-sudo/slidepeel" target="_blank" rel="noreferrer"
+            >GitHub ↗</a
+          ><button id="lang"></button
+          ><button class="dark" id="open" data-en="Open PPTX ↑" data-zh="打开 PPTX ↑"></button>
+        </nav>
+      </header>
+      <input hidden id="file" type="file" accept=".pptx" /><input
+        hidden
+        id="book"
+        type="file"
+        accept=".xlsx"
+      />
+      <section class="hero">
+        <div>
+          <h1 data-en="One cell. Across your deck." data-zh="改一格，整份月报一起动。"></h1>
+          <p
+            data-en="Pick a chart value. Review matching text and tables. Save an editable copy."
+            data-zh="选择图表里的一个数，核对要同步的文字和表格，另存为可编辑的 PPTX。"
+          ></p>
+        </div>
+        <button id="try"></button>
+      </section>
+      <section id="panel" hidden>
+        <div class="source">
+          <label
+            ><small id="source"></small
+            ><select id="point" aria-label="Chart data"></select
+          ></label>
+          <div id="edit">
+            <small id="cell"></small>
+            <div>
+              <s id="old"></s><b>→</b
+              ><input id="amount" type="number" step="any" aria-label="New value" />
+            </div>
+          </div>
+          <div class="dial">
+            <small data-en="Drag to preview" data-zh="拖动试改"></small
+            ><input id="dial" type="range" aria-label="Preview" />
+          </div>
+          <div class="books">
+            <button id="compare" data-en="Compare XLSX ↑" data-zh="对比新 Excel ↑"></button
+            ><button
+              id="extract"
+              data-en="Extract original XLSX ↓"
+              data-zh="取出原始 Excel ↓"
+            ></button>
+          </div>
+        </div>
+        <div class="meta">
+          <strong id="count"></strong
+          ><span data-en="Data excerpts · check each match" data-zh="数据摘录 · 请逐项确认"></span
+          ><button id="reset" data-en="↶ Reset" data-zh="↶ 重置"></button>
+        </div>
+        <div id="pages"></div>
+        <div id="others"></div>
+        <div class="bottom">
+          <span role="status" id="status"></span
+          ><button
+            id="save"
+            class="dark"
+            data-en="Save updated PPTX ↓"
+            data-zh="下载更新后的 PPTX ↓"
+          ></button>
+        </div>
+      </section>
+      <p id="error" role="alert"></p>
+      <footer>
+        <span
+          data-en="One chart value per export · embedded Excel, vertical data, literal numbers only · 32 MB"
+          data-zh="每次导出一个图表数据点 · 支持内嵌 Excel 的纵向数值列，跳过公式 · 32 MB 以内"
+        ></span>
+        <div>
+          <a id="before" download="relay.pptx" data-en="Original PPTX ↓" data-zh="原始 PPTX ↓"></a
+          ><a id="after" download="june.xlsx" data-en="New XLSX ↓" data-zh="新 Excel ↓"></a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

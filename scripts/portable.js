@@ -8,6 +8,8 @@ import { build } from 'vite'
 const root = new URL('../', import.meta.url)
 const full = process.argv.includes('--full')
 const chart = process.argv.includes('--chart')
+const relay = process.argv.includes('--relay')
+const page = relay ? 'relay.html' : chart ? 'chart.html' : 'index.html'
 const { output } = await build({
   root: fileURLToPath(root),
   configFile: false,
@@ -25,7 +27,7 @@ const { output } = await build({
     modulePreload: false,
     license: { fileName: 'licenses.txt' },
     rolldownOptions: {
-      ...(chart ? { input: fileURLToPath(new URL('chart.html', root)) } : {}),
+      ...(chart || relay ? { input: fileURLToPath(new URL(page, root)) } : {}),
       output: { codeSplitting: false },
     },
   },
@@ -111,7 +113,7 @@ const notices = [license, single('licenses.txt').source, ...extraLicenses]
 
 // Callbacks preserve dollar signs in bundled JavaScript and CSS. A hash allows
 // only this build's inline module. The full build can also load local blobs.
-let html = single(chart ? 'chart.html' : 'index.html')
+let html = single(page)
   .source.replace(/<p id="portable"[^>]*>[\s\S]*?<\/p>/, '')
   .replace(
     /<meta\s+http-equiv="Content-Security-Policy"[^>]*>/i,
@@ -146,6 +148,6 @@ assert(html.includes(csp), 'Missing portable CSP')
 assert(!/(?:href|src)="\.\//.test(html), 'Unexpected relative resource in portable document')
 const folder = new URL('dist/', root)
 await mkdir(folder, { recursive: true })
-const name = chart ? 'chart.html' : full ? 'SlidePeel-Full.html' : 'SlidePeel.html'
+const name = relay ? page : chart ? 'chart.html' : full ? 'SlidePeel-Full.html' : 'SlidePeel.html'
 await writeFile(new URL(name, folder), html)
 console.log('Built dist/%s (%d bytes)', name, Buffer.byteLength(html))
