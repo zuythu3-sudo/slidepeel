@@ -1,6 +1,7 @@
 import { detectBars, estimate, csv, snapTick } from './chart-scan.js'
 import { theme, exportChart, workbook, palette } from './chart-deck.js'
 import { vector } from './chart-vector.js'
+import pairedImage from '../examples/paired/sales-costs.png?inline'
 const $ = (id) => document.getElementById(id)
 const source = document.createElement('canvas'),
   scan = $('scan')
@@ -136,10 +137,31 @@ function newDemo() {
     ctx.fillText(labels[i], x + 35, 410)
     ctx.fillText(v, x + 35, 366 - h)
   })
-  load(c, labels)
+  load(c, labels, 'single')
 }
-function load(canvas, names) {
+async function pairedDemo() {
+  const job = ++ticket
+  const image = new Image()
+  image.src = pairedImage
+  try {
+    await image.decode()
+    if (job !== ticket) return
+    const c = document.createElement('canvas')
+    c.width = image.naturalWidth
+    c.height = image.naturalHeight
+    c.getContext('2d').drawImage(image, 0, 0)
+    load(c, ['Jan', 'Feb', 'Mar'], 'pairs')
+  } catch {
+    if (job === ticket) {
+      newDemo()
+      err(tr('Paired sample could not load.', '双组示例未能加载。'))
+    }
+  }
+}
+function load(canvas, names, demo = null) {
   const raw = detectBars(canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height))
+  const grouped = demo === 'pairs'
+  if (demo && raw?.bars.length !== 6) throw Error('Unexpected demo bar count')
   if (!raw) {
     err(
       tr(
@@ -154,7 +176,7 @@ function load(canvas, names) {
   previousScale = null
   calibration = null
   tick = 0
-  sample = !!names
+  sample = demo
   drag = null
   active = undefined
   show = true
@@ -163,22 +185,27 @@ function load(canvas, names) {
   source.getContext('2d').drawImage(canvas, 0, 0)
   const bars = raw.bars
   const longest = bars.reduce((n, b, i) => (b.length > bars[n].length ? i : n), 0)
-  $('pairing').hidden = sample || bars.length < 4 || bars.length % 2 !== 0
-  $('pair').checked = false
-  $('first').value = 'A'
-  $('second').value = 'B'
+  $('pairing').hidden = sample === 'single' || bars.length < 4 || bars.length % 2 !== 0
+  $('pair').checked = grouped
+  $('first').value = grouped ? 'Sales' : 'A'
+  $('second').value = grouped ? 'Costs' : 'B'
+  if (sample) color = grouped ? theme[3] : theme[0]
   rows = bars.map((b, i) => ({
-    label: names?.[i] || String(i + 1),
-    group: String(1 + Math.floor(i / 2)),
+    label: grouped ? String(i + 1) : names?.[i] || String(i + 1),
+    group: grouped ? names[Math.floor(i / 2)] : String(1 + Math.floor(i / 2)),
     value: b.length,
   }))
   original = rows.map((r) => r.value)
   $('ref').replaceChildren(...rows.map((_, i) => new Option('#' + (i + 1), String(i))))
   $('ref').value = String(longest)
-  $('known').value = sample ? '80' : ''
+  $('known').value = grouped ? '6' : sample ? '80' : ''
   $('base').value = '0'
   $('precision').value = sample ? '0' : '1'
-  $('title').value = sample ? tr('Workshop registrations', '工作坊报名人数') : tr('Chart', '图表')
+  $('title').value = grouped
+    ? tr('Sales and costs', '销售额与成本')
+    : sample
+      ? tr('Workshop registrations', '工作坊报名人数')
+      : tr('Chart', '图表')
   ready = false
   downloaded = false
   kind = 'bar'
@@ -560,9 +587,14 @@ function draw() {
       : changes
         ? tr(changes + ' changed · drag to adjust', changes + ' 项已修改 · 拖动继续调整')
         : tr('Drag up or down, or edit a cell', '上下拖动图形，或直接修改表格')
-  $('try').textContent = sample
-    ? tr('Try June → ', '试改六月 → ') + (rows[5].value === 45 ? 80 : 45)
-    : tr('Round values', '取整')
+  $('try').textContent =
+    sample === 'pairs' && paired()
+      ? (category(2) === 'Feb' && seriesNames()[0] === 'Sales'
+          ? tr('Feb Sales → ', '二月销售额 → ')
+          : tr('Bar 3 → ', '第 3 根 → ')) + (rows[2].value === 7 ? 4 : 7)
+      : sample === 'single'
+        ? tr('Try June → ', '试改六月 → ') + (rows[5].value === 45 ? 80 : 45)
+        : tr('Round values', '取整')
   for (const format of ['svg', 'csv', 'xlsx', 'pptx']) $(format).disabled = !valid()
   $('result').textContent = downloaded
     ? tr('File ready', '已生成文件')
@@ -619,14 +651,17 @@ plot.onlostpointercapture = () => {
   draw()
 }
 $('try').onclick = () => {
-  if (sample) {
+  if (sample === 'pairs' && paired()) {
+    active = 2
+    rows[2].value = rows[2].value === 7 ? 4 : 7
+  } else if (sample === 'single') {
     active = 5
     rows[5].value = rows[5].value === 45 ? 80 : 45
   } else rows.forEach((r) => (r.value = Math.round(r.value)))
   downloaded = false
   refresh()
-  if (sample)
-    $('cells').lastElementChild.scrollIntoView({
+  if (sample && active != null)
+    $('cells').children[active].scrollIntoView({
       block: 'nearest',
       inline: 'nearest',
     })
@@ -752,6 +787,7 @@ document.ondrop = (e) => {
 }
 $('save').onclick = () => source.toBlob((b) => save(b, 'source.png'))
 $('demo').onclick = newDemo
+$('pairsDemo').onclick = pairedDemo
 $('pair').onchange = () => {
   active = undefined
   downloaded = false
@@ -768,6 +804,8 @@ $('locale').onclick = () => {
   lang()
   if (sample && ['Workshop registrations', '工作坊报名人数'].includes($('title').value))
     $('title').value = tr('Workshop registrations', '工作坊报名人数')
+  if (sample === 'pairs' && ['Sales and costs', '销售额与成本'].includes($('title').value))
+    $('title').value = tr('Sales and costs', '销售额与成本')
   refresh()
 }
 for (const format of ['svg', 'csv', 'xlsx', 'pptx'])
@@ -802,4 +840,5 @@ for (const format of ['svg', 'csv', 'xlsx', 'pptx'])
     }
   }
 lang()
-newDemo()
+if (new URLSearchParams(location.search).get('demo') === 'pairs') pairedDemo()
+else newDemo()

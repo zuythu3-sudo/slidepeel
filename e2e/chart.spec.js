@@ -177,3 +177,34 @@ test('pair adjacent bars, reuse category names and keep both series editable', a
   await expect(page.locator('#pair')).toBeHidden()
   await expect(page.locator('#pair')).not.toBeChecked()
 })
+
+test('paired deep link edits only February Sales, with the sample embedded', async ({ page }) => {
+  const requests = []
+  page.on('request', (r) => requests.push(r.url()))
+  await page.goto('/chart.html?lang=zh&demo=pairs')
+  await expect(page.locator('#try')).toHaveText('二月销售额 → 7')
+  await expect(page.locator('#pair')).toBeChecked()
+  await expect(page.locator('#title')).toHaveValue('销售额与成本')
+  expect(requests.filter((s) => s.startsWith('http') && !s.includes('chart.html'))).toEqual([])
+  const values = () =>
+    page.locator('.cell input[type=number]').evaluateAll((els) => els.map((el) => el.valueAsNumber))
+  expect(await values()).toEqual([1, 2, 4, 3, 6, 5])
+  await page.setViewportSize({ width: 360, height: 760 })
+  await page.locator('#try').click()
+  expect(await values()).toEqual([1, 2, 7, 3, 6, 5])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  const deck = unzipSync(await download(page, 'pptx'))
+  const sheet = strFromU8(
+    unzipSync(deck[Object.keys(deck).find((k) => k.endsWith('.xlsx'))])['xl/worksheets/sheet1.xml'],
+  )
+  expect(sheet).toContain('<c r="B3"><v>7</v>')
+  expect(sheet).toContain('<c r="C3"><v>3</v>')
+  await page.locator('#locale').click()
+  await expect(page.locator('#title')).toHaveValue('Sales and costs')
+  await page.locator('#try').click()
+  expect(await values()).toEqual([1, 2, 4, 3, 6, 5])
+  await page.locator('#demo').click()
+  await expect(page.locator('#pair')).not.toBeChecked()
+  await page.locator('#pairsDemo').click()
+  await expect(page.locator('#try')).toHaveText('Feb Sales → 7')
+})

@@ -1,6 +1,6 @@
 # When a chart imports with two bars of the same color
 
-[Original PNG](sales-costs.png) · [Editable PowerPoint](sales-costs.pptx) · [Data](sales-costs.csv) · [SVG](sales-costs.svg)
+[Try the live example](https://zuythu3-sudo.github.io/slidepeel/chart.html?demo=pairs&lang=en) · [Original PNG](sales-costs.png) · [Editable PowerPoint](sales-costs.pptx) · [Data](sales-costs.csv) · [SVG](sales-costs.svg)
 
 ![Screenshot and two series in the SlidePeel editor](sales-costs-preview.png)
 

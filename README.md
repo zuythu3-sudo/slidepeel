@@ -2,7 +2,7 @@
 
 **Turn a bar chart screenshot into a PowerPoint chart with its own Excel workbook.** Or [edit just one line of text](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=en). Both run in your browser.
 
-[Try the live chart](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=en) · [Download the edited PowerPoint](https://zuythu3-sudo.github.io/slidepeel/chart-example.pptx) · [简体中文](README.zh-CN.md)
+[Try the live chart](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=en) · [Edit Sales without changing Costs](https://zuythu3-sudo.github.io/slidepeel/chart.html?demo=pairs&lang=en) · [Download the edited PowerPoint](https://zuythu3-sudo.github.io/slidepeel/chart-example.pptx) · [简体中文](README.zh-CN.md)
 
 [![Drag June down from 80 to 45, switch to a line chart and change the color](examples/chart-edit.gif)](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=en)
 

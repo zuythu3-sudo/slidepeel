@@ -2,7 +2,7 @@
 
 **一张柱状图截图，变成带 Excel 数据表的 PowerPoint 图表。** 也可以[只改截图中的一行字](https://zuythu3-sudo.github.io/slidepeel/?mode=single&lang=zh)。两种操作都在本地浏览器完成。
 
-[试着拖动柱子](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=zh) · [直接下载改好的 PPTX](https://zuythu3-sudo.github.io/slidepeel/chart-example.pptx) · [English](README.md)
+[试着拖动柱子](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=zh) · [双组练习，只改销售额](https://zuythu3-sudo.github.io/slidepeel/chart.html?demo=pairs&lang=zh) · [直接下载改好的 PPTX](https://zuythu3-sudo.github.io/slidepeel/chart-example.pptx) · [English](README.md)
 
 [![六月数据从 80 改到 45，切换成折线图，再换配色](examples/chart-edit.gif)](https://zuythu3-sudo.github.io/slidepeel/chart.html?lang=zh)
 
