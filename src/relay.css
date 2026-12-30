@@ -697,6 +697,39 @@ summary {
   }
 }
 
+#review:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 5%;
+  padding: 14px 24px;
+  background: var(--ink);
+  border-radius: 16px;
+  margin: 0 0 12px;
+  color: #fff;
+}
+#review strong {
+  font-size: clamp(22px, 2vw, 30px);
+  color: var(--lime);
+}
+#review small {
+  color: #cde6db;
+}
+#verdict {
+  margin-left: auto;
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  #review:not([hidden]) {
+    padding: 14px 17px;
+    justify-content: space-between;
+  }
+  #verdict {
+    margin: 0;
+    width: 100%;
+    font-size: 13px;
+  }
+}
 #batch {
   margin-top: 14px;
   padding: 12px 16px;

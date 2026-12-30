@@ -1,5 +1,9 @@
 # SlidePeel
 
+**总额都是 10 万美元，哪家店才是第一？** [亲自核对三店月报](https://zuythu3-sudo.github.io/slidepeel/relay.html?demo=stores&lang=zh) · [14 秒演示](https://zuythu3-sudo.github.io/slidepeel/stores-zh.mp4) · [原始月报](examples/stores.pptx) · [销售修订表](examples/stores.xlsx)
+
+点「对比修订表」观察排名变化。试着取消一项修改，或者让表格漏同步一行，看看两种情况各有什么提示。这个虚构的三店案例借鉴了[总额不变的报表验收练习](https://github.com/harvic/mianmi-ai-tutorials/issues/26)。
+
 **Relay · 一次更新旧月报里的多个指标。** 试用修订表，五月订单变为 3,180，六月订单变为 5,260，六月目标变为 4,800，第四页同样写着 3,840 的客服工单保留原值。
 
 [打开中文版](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=zh) · [原始 PPTX](examples/monthly.pptx) · [新 Excel](examples/revisions.xlsx) · [English](README.md)

@@ -1,17 +1,29 @@
-import demo from '../examples/monthly.pptx?url&inline'
-import revisions from '../examples/revisions.xlsx?url&inline'
+import monthly from '../examples/monthly.pptx?url&inline'
+import updatesFile from '../examples/revisions.xlsx?url&inline'
+import storesDeck from '../examples/stores.pptx?url&inline'
+import storesFile from '../examples/stores.xlsx?url&inline'
 import { openDeck, display } from './relay-engine.js'
 const $ = (id) => document.getElementById(id)
-const lang = new URLSearchParams(location.search).get('lang') || navigator.language
+const params = new URLSearchParams(location.search)
+const stores = params.get('demo') === 'stores'
+const demo = stores ? storesDeck : monthly
+const revisions = stores ? storesFile : updatesFile
+const demoName = stores ? 'stores.pptx' : 'monthly.pptx'
+const lang = params.get('lang') || navigator.language
 const zh = lang.startsWith('zh')
 const t = (en, cn) => (zh ? cn : en)
 document.documentElement.lang = t('en', 'zh-CN')
 for (const e of document.querySelectorAll('[data-en]'))
   e.textContent = t(e.dataset.en, e.dataset.zh)
 $('lang').textContent = t('中文', 'EN')
-$('lang').onclick = () => (location.search = '?lang=' + t('zh', 'en'))
+$('lang').onclick = () =>
+  (location.search = (stores ? '?demo=stores&' : '?') + 'lang=' + t('zh', 'en'))
 $('before').href = demo
 $('after').href = revisions
+if (stores) {
+  $('before').download = demoName
+  $('after').download = 'stores.xlsx'
+}
 const bytes = (url) => Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0))
 const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 8 })
 const make = (tag, cls, str = '') => {
@@ -71,9 +83,11 @@ function choose() {
   )
   $('source').textContent = name + ' / ' + t(deck.pages + ' slides', deck.pages + ' 页')
   select(
-    sample
-      ? deck.points.findIndex((p) => p.name === 'Orders' && p.label === 'Jun')
-      : options.length - 1,
+    sample && stores
+      ? 0
+      : sample
+        ? deck.points.findIndex((p) => p.name === 'Orders' && p.label === 'Jun')
+        : options.length - 1,
   )
 }
 function edit(row, next) {
@@ -128,9 +142,24 @@ function load(data, filename, isSample = false) {
   deck = next
   name = filename
   sample = isSample
+  if (stores) {
+    const h = document.querySelector('.hero h1'),
+      p = document.querySelector('.hero p')
+    h.textContent = sample
+      ? t('Same total. Same leader?', '总额没变，第一名还是它吗？')
+      : h.dataset[t('en', 'zh')]
+    p.textContent = sample
+      ? t(
+          'Compare the revised sales file. Check which store leads before sharing the report.',
+          '三家店，两份报表。对比修订后的 Excel，看看哪家店的销售额最高。',
+        )
+      : p.dataset[t('en', 'zh')]
+  }
   choose()
   $('try').textContent = sample
-    ? t('Try 3 changes   →', '试试同时改 3 项  →')
+    ? stores
+      ? t('Compare revisions   →', '对比修订表 →')
+      : t('Try 3 changes   →', '试试同时改 3 项  →')
     : t('Reload example', '重新打开示例')
   $('panel').hidden = false
 }
@@ -355,6 +384,30 @@ function build() {
 function validNumber(num) {
   return Number.isFinite(num) && Math.abs(num) < 1e15 && /^-?\d+(\.\d{1,8})?$/.test(String(num))
 }
+function reviewStores() {
+  $('review').hidden = !(stores && sample)
+  if ($('review').hidden) return
+  const values = options.map((row) => (row.include ? row.next : row.point.old))
+  const total = values.reduce((sum, n) => sum + n, 0)
+  const highest = Math.max(...values)
+  const previous = Math.max(...options.map((row) => row.point.old))
+  const sameLeaders = options.every(
+    (row, i) => (row.point.old === previous) === (values[i] === highest),
+  )
+  const names = options.filter((_, i) => values[i] === highest).map((row) => row.point.label)
+  $('sales').textContent = '$' + fmt(total)
+  $('leader').textContent = names.join(' / ')
+  const missing = chosen().filter((row) => !row.matches?.some((m) => m.table && m.on)).length
+  $('verdict').textContent = missing
+    ? t('Review the table. Unsynced rows: ' + missing, '请复核表格，还有 ' + missing + ' 行未同步')
+    : !pending.size
+      ? t('Original report', '原始月报')
+      : total !== options.reduce((sum, row) => sum + row.point.old, 0)
+        ? t('Total changed. Check edits.', '总额已变化，请核对改动')
+        : sameLeaders
+          ? t('Total unchanged', '总额未变')
+          : t('Same total, new leader', '总额没变，排名已变')
+}
 function render() {
   $('follow').hidden = true
   const num = $('amount').valueAsNumber
@@ -381,6 +434,7 @@ function render() {
   $('dial').value = valid ? num : point.old
   for (const fn of updates) fn(next)
   batchUI(rows, conflict)
+  reviewStores()
   const count = rows.length
     ? pages.size
     : new Set([point.group.page, ...matches.filter((m) => m.on).map((m) => m.page)]).size
@@ -410,8 +464,9 @@ $('point').onchange = (e) => select(+e.target.value)
 $('reset').onclick = () => choose()
 $('try').onclick = () => {
   try {
-    if (sample) compare(bytes(revisions), !matchMedia('(prefers-reduced-motion: reduce)').matches)
-    else load(bytes(demo), 'monthly.pptx', true)
+    if (sample)
+      compare(bytes(revisions), !stores && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    else load(bytes(demo), demoName, true)
   } catch (e) {
     fail(e)
   }
@@ -481,4 +536,4 @@ $('save').onclick = () => {
     fail(e)
   }
 }
-load(bytes(demo), 'monthly.pptx', true)
+load(bytes(demo), demoName, true)

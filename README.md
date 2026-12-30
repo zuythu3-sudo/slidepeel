@@ -1,5 +1,9 @@
 # SlidePeel
 
+**Both reports show $100,000. Which store actually leads?** [Check three stores](https://zuythu3-sudo.github.io/slidepeel/relay.html?demo=stores&lang=en) · [14-second walkthrough](https://zuythu3-sudo.github.io/slidepeel/stores-en.mp4) · [Original report](examples/stores.pptx) · [Revised sales](examples/stores.xlsx)
+
+Compare the two versions. The total stays the same while the leading store changes. Deselect a single correction or leave a table row unsynced to see what a reviewer should catch. This fictional example adapts the [unchanged-total exercise idea](https://github.com/harvic/mianmi-ai-tutorials/issues/26) to a three-store monthly review.
+
 **Relay · Update multiple metrics in an existing PowerPoint report.** Try three changes at once. May orders rise to 3,180, June orders to 5,260 and the June target to 4,800. Slide 4 has the same number for a different metric. It stays at 3,840.
 
 [Open Relay](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=en) · [Original PPTX](examples/monthly.pptx) · [New Excel file](examples/revisions.xlsx) · [简体中文](README.zh-CN.md)
