@@ -1,16 +1,16 @@
 # SlidePeel
 
-**Relay · Change one Excel cell across an existing PowerPoint report.** Drag the June bar or try the new workbook. Watch the headline, chart and table move together. Slide 4 has the same number for a different metric. It stays at 3,840.
+**Relay · Update multiple metrics in an existing PowerPoint report.** Try three changes at once. May orders rise to 3,180, June orders to 5,260 and the June target to 4,800. Slide 4 has the same number for a different metric. It stays at 3,840.
 
-[Open Relay](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=en) · [Original PPTX](examples/relay.pptx) · [New Excel file](examples/june.xlsx) · [简体中文](README.zh-CN.md)
+[Open Relay](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=en) · [Original PPTX](examples/monthly.pptx) · [New Excel file](examples/revisions.xlsx) · [简体中文](README.zh-CN.md)
 
-[![Dragging June changes three slides, leaving support tickets alone](examples/relay.gif)](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=en)
+[![Three edits update three slides, leaving support tickets alone](examples/batch-en.gif)](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=en)
 
-[Check the exported deck in PowerPoint](https://zuythu3-sudo.github.io/slidepeel/relay-updated.pptx) · [Share a result without sharing your deck](https://github.com/zuythu3-sudo/slidepeel/issues/1)
+[Watch the demo](https://zuythu3-sudo.github.io/slidepeel/batch-en.mp4) · [Check the exported deck in PowerPoint](https://zuythu3-sudo.github.io/slidepeel/batch-updated.pptx) · [Share a result without sharing your deck](https://github.com/zuythu3-sudo/slidepeel/issues/1)
 
-Open a trusted PPTX with a native chart. You can extract its embedded workbook, edit it in Excel and compare it locally. Relay checks the sheet, address, series and category. Choose one change, review same-value matches, then download a new PPTX. On your files, text and table matches start unchecked. Only the example starts with two selections.
+Open a trusted PPTX with a native chart. You can extract its embedded workbook, edit it in Excel and compare it locally. Relay checks the sheet, address, series and category. Compare a workbook or edit several values from the dropdown. Review each change, uncheck any you want to exclude, then save one PPTX. A new comparison replaces the list. On your files, text and table matches start unchecked. If two metrics claim the same occurrence, clear one match to continue.
 
-The browser shows data excerpts. The export patches the existing file, including chart data and its embedded workbook. Review the layout in PowerPoint. One chart value per export, vertical ranges with literal numbers, 32 MB per input. External links, shared workbooks and formula cells are outside this workflow. No permanent links are added. Save the [standalone HTML](https://zuythu3-sudo.github.io/slidepeel/relay.html) for offline use.
+The browser shows data excerpts. The export patches the existing file, including chart data and its embedded workbook. Review the layout in PowerPoint. Vertical ranges with literal numbers, 32 MB per input. External links, shared workbooks and formula cells are outside this workflow. No permanent links are added. Save the [standalone HTML](https://zuythu3-sudo.github.io/slidepeel/relay.html) for offline use.
 
 ## Edit a screenshot
 

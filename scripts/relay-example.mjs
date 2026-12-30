@@ -1,6 +1,7 @@
 import pptxgen from 'pptxgenjs'
 import { zipSync, unzipSync, strFromU8, strToU8 } from 'fflate'
 import { writeFile } from 'node:fs/promises'
+const batch = process.argv.includes('--batch')
 const d = new pptxgen()
 d.layout = 'LAYOUT_WIDE'
 d.author = 'SlidePeel'
@@ -55,20 +56,24 @@ const b = slide(2, 'SHIPPED ORDERS')
 txt(b, 'Orders by month', 0.62, 1.32, 12, 0.75, 34)
 const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
   values = [1260, 1720, 1550, 2620, 2450, 3840]
-b.addChart(d.ChartType.bar, [{ name: 'Orders', labels, values }], {
+const series = [{ name: 'Orders', labels, values }]
+if (batch) series.push({ name: 'Target', labels, values: [1500, 1800, 2000, 2500, 2800, 4100] })
+b.addChart(d.ChartType.bar, series, {
   x: 0.56,
   y: 2.28,
   w: 12.02,
   h: 4.14,
   barDir: 'col',
   barGrouping: 'clustered',
-  chartColors: [deep],
-  showLegend: false,
+  chartColors: [deep, '88BCA5'],
+  showLegend: batch,
+  legendPos: 'b',
+  legendFontSize: 14,
   showValue: true,
   dataLabelFormatCode: '#,##0',
   dataLabelColor: ink,
   dataLabelFormatBold: true,
-  dataLabelFormatFontSize: 14,
+  dataLabelFormatFontSize: batch ? 12 : 14,
   dataLabelPosition: 'outEnd',
   showTitle: false,
   valAxisMinVal: 0,
@@ -85,6 +90,7 @@ const table = [
   ['May', '2,450', '103', '97%'],
   ['Jun', '3,840', '126', '99%'],
 ]
+if (batch) ['Target', '2,500', '2,800', '4,100'].forEach((v, i) => (table[i][2] = v))
 c.addTable(
   table.map((r, i) =>
     r.map((text, j) => ({
@@ -117,11 +123,14 @@ txt(e, '3,840', 1.04, 2.94, 5.7, 1.45, 76)
 txt(e, 'Support tickets', 7, 3.04, 5, 1, 26)
 txt(e, 'Separate team, separate measure.', 7, 4.05, 5.22, 0.64, 16, { bold: false })
 const deck = new Uint8Array(await d.write({ outputType: 'arraybuffer', compression: true }))
-await writeFile('examples/relay.pptx', deck)
+await writeFile(batch ? 'examples/monthly.pptx' : 'examples/relay.pptx', deck)
 const files = unzipSync(deck)
 const book = unzipSync(files[Object.keys(files).find((k) => k.endsWith('.xlsx'))])
 const key = 'xl/worksheets/sheet1.xml'
 const xml = strFromU8(book[key])
 if (!xml.includes('<v>3840</v>')) throw Error('Unexpected workbook')
-book[key] = strToU8(xml.replace('<v>3840</v>', '<v>5260</v>'))
-await writeFile('examples/june.xlsx', zipSync(book))
+let revised = xml.replace('<v>3840</v>', '<v>5260</v>')
+if (batch)
+  revised = revised.replace('<v>2450</v>', '<v>3180</v>').replace('<v>4100</v>', '<v>4800</v>')
+book[key] = strToU8(revised)
+await writeFile(batch ? 'examples/revisions.xlsx' : 'examples/june.xlsx', zipSync(book))

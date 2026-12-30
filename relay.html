@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://zuythu3-sudo.github.io/slidepeel/relay.html" />
     <meta
       property="og:title"
-      content="SlidePeel Relay · Update one number across an existing PowerPoint report"
+      content="SlidePeel Relay · Update multiple metrics across an existing PowerPoint report"
     />
     <meta
       property="og:description"
@@ -23,7 +23,7 @@
     />
     <meta
       property="og:image"
-      content="https://zuythu3-sudo.github.io/slidepeel/relay-preview.png"
+      content="https://zuythu3-sudo.github.io/slidepeel/batch-preview.png"
     />
     <link rel="stylesheet" href="./src/relay.css" />
     <script type="module" src="./src/relay.js"></script>
@@ -48,10 +48,10 @@
       />
       <section class="hero">
         <div>
-          <h1 data-en="One cell. Across your deck." data-zh="改一格，整份月报一起动。"></h1>
+          <h1 data-en="One export. Multiple updates." data-zh="改一批数字，出一份月报。"></h1>
           <p
-            data-en="Pick a chart value. Review matching text and tables. Save an editable copy."
-            data-zh="选择图表里的一个数，核对要同步的文字和表格，另存为可编辑的 PPTX。"
+            data-en="Compare an Excel file or edit several values. Review the matches and save one PPTX."
+            data-zh="导入 Excel 或逐项改数，核对联动的图表、文字和表格，一次导出。"
           ></p>
         </div>
         <button id="try"></button>
@@ -81,6 +81,17 @@
               data-zh="取出原始 Excel ↓"
             ></button>
           </div>
+        </div>
+        <div id="batch" hidden>
+          <div class="batchTitle">
+            <strong id="tally"></strong
+            ><span
+              data-en="Select a change to review its matches"
+              data-zh="点选改动核对同步位置，取消勾选可排除"
+            ></span
+            ><button id="include"></button>
+          </div>
+          <div id="changes"></div>
         </div>
         <div class="meta">
           <strong id="count"></strong
@@ -122,12 +133,12 @@
       <p id="error" role="alert"></p>
       <footer>
         <span
-          data-en="One chart value per export · embedded Excel, vertical data, literal numbers only · 32 MB"
-          data-zh="每次导出一个图表数据点 · 支持内嵌 Excel 的纵向数值列，跳过公式 · 32 MB 以内"
+          data-en="Batch edits · embedded Excel, vertical data, literal numbers only · 32 MB"
+          data-zh="多项同时更新 · 支持内嵌 Excel 的纵向数值列，跳过公式 · 32 MB 以内"
         ></span>
         <div>
-          <a id="before" download="relay.pptx" data-en="Original PPTX ↓" data-zh="原始 PPTX ↓"></a
-          ><a id="after" download="june.xlsx" data-en="New XLSX ↓" data-zh="新 Excel ↓"></a>
+          <a id="before" download="monthly.pptx" data-en="Original PPTX ↓" data-zh="原始 PPTX ↓"></a
+          ><a id="after" download="revisions.xlsx" data-en="New XLSX ↓" data-zh="新 Excel ↓"></a>
         </div>
       </footer>
     </main>

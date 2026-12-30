@@ -8,14 +8,18 @@ async function download(page, selector) {
   const [file] = await Promise.all([page.waitForEvent('download'), page.click(selector)])
   return readFile(await file.path())
 }
-test('one value changes three slides, protected parts stay identical', async ({ page }) => {
+test('three changes across two metrics reach PowerPoint, protected parts stay identical', async ({
+  page,
+}) => {
   await page.goto('/relay.html?lang=zh')
   await page.context().setOffline(true)
-  const files = unzipSync(await readFile(example))
+  const files = unzipSync(await readFile('examples/monthly.pptx'))
   const book = Object.keys(files).find((k) => k.endsWith('.xlsx'))
   expect((await download(page, '#extract')).equals(Buffer.from(files[book]))).toBe(true)
   await page.click('#try')
   await expect(page.locator('#amount')).toHaveValue('5260')
+  await expect(page.locator('#changes input:checked')).toHaveCount(3)
+  await expect(page.locator('.revised')).toHaveText(['3,180', '4,800'])
   await expect(page.locator('.kpi b')).toHaveText('5,260')
   await expect(page.locator('.hit')).toHaveText('5,260')
   await expect(page.locator('#others b')).toHaveText('3,840')
@@ -39,6 +43,22 @@ test('one value changes three slides, protected parts stay identical', async ({ 
   expect(xml(out, table)).toContain('5,260')
   expect(xml(out, chart)).toContain('>5260<')
   expect(xml(unzipSync(out[book]), sheet)).toContain('>5260<')
+  for (const [n, text] of [
+    [3180, '3,180'],
+    [4800, '4,800'],
+  ]) {
+    expect(xml(out, table)).toContain(text)
+    expect(xml(out, chart)).toContain('>' + n + '<')
+    expect(xml(unzipSync(out[book]), sheet)).toContain('>' + n + '<')
+  }
+  await page.locator('#changes input').last().click()
+  const partial = unzipSync(await download(page, '#save'))
+  expect(xml(partial, chart)).toContain('>4100<')
+  expect(xml(partial, table)).toContain('4,100')
+  expect(xml(partial, chart)).toContain('>3180<')
+  await page.click('#include')
+  await page.click('#include')
+  await expect(page.locator('#save')).toBeDisabled()
   await page.click('#reset')
   await expect(page.locator('#follow')).toBeHidden()
   await expect(page.locator('.kpi b')).toHaveText('3,840')
@@ -92,4 +112,35 @@ test('drag a bar and preserve formula input', async ({ page }) => {
   })
   await expect(page.locator('#point option')).toHaveCount(5)
   await expect(page.locator('#cell')).toContainText('B6')
+})
+
+test('manual changes persist, conflicting text assignments block export', async ({ page }) => {
+  await page.goto('/relay.html?lang=en')
+  const files = unzipSync(await readFile(example))
+  const bookKey = Object.keys(files).find((k) => k.endsWith('.xlsx'))
+  const book = unzipSync(files[bookKey])
+  const chart = 'ppt/charts/chart1.xml'
+  book[sheet] = strToU8(xml(book, sheet).replace('>2450<', '>3840<'))
+  files[bookKey] = zipSync(book)
+  files[chart] = strToU8(xml(files, chart).replace('>2450<', '>3840<'))
+  await page.setInputFiles('#file', {
+    name: 'same.pptx',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(zipSync(files)),
+  })
+  await expect(page.locator('#point option')).toHaveCount(6)
+  await page.fill('#amount', '150')
+  await page.locator('#others input').first().click()
+  await page.selectOption('#point', '4')
+  await page.fill('#amount', '270')
+  await page.locator('#others input').first().click()
+  await expect(page.locator('#changes .clash')).toHaveCount(2)
+  await expect(page.locator('#save')).toBeDisabled()
+  await page.locator('#pages input').click()
+  await page.locator('#changes button').first().click()
+  await expect(page.locator('#amount')).toHaveValue('150')
+  const out = unzipSync(await download(page, '#save'))
+  expect(xml(out, 'ppt/slides/slide1.xml')).toContain('>150<')
+  expect(xml(out, chart)).toContain('>270<')
+  expect(xml(out, chart)).toContain('>150<')
 })

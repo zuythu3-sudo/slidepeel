@@ -1,5 +1,5 @@
-import demo from '../examples/relay.pptx?url&inline'
-import june from '../examples/june.xlsx?url&inline'
+import demo from '../examples/monthly.pptx?url&inline'
+import revisions from '../examples/revisions.xlsx?url&inline'
 import { openDeck, display } from './relay-engine.js'
 const $ = (id) => document.getElementById(id)
 const lang = new URLSearchParams(location.search).get('lang') || navigator.language
@@ -11,7 +11,7 @@ for (const e of document.querySelectorAll('[data-en]'))
 $('lang').textContent = t('中文', 'EN')
 $('lang').onclick = () => (location.search = '?lang=' + t('zh', 'en'))
 $('before').href = demo
-$('after').href = june
+$('after').href = revisions
 const bytes = (url) => Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0))
 const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 8 })
 const make = (tag, cls, str = '') => {
@@ -34,67 +34,133 @@ function stop() {
   cancelAnimationFrame(animation)
   playing = false
 }
+let current
+const pending = new Map()
+const chosen = () => Array.from(pending.values()).filter((row) => row.include)
+function initMatches(row) {
+  row.matches ??= deck.matches(row.point).map((m) => ({ ...m, on: sample && m.recommended }))
+  return row.matches
+}
 function select(i) {
   stop()
-  point = options[i].point
+  current = options[i]
+  point = current.point
   $('point').value = String(i)
-  matches = deck.matches(point).map((m) => ({ ...m, on: sample && m.recommended }))
+  matches = initMatches(current)
   $('old').textContent = fmt(point.old)
   $('cell').textContent = point.tab + '  /  ' + point.ref
   $('dial').min = Math.min(0, point.old * 2, -Math.abs(point.old) * 0.1)
   $('dial').max = Math.max(1, point.old * 2, Math.abs(point.old))
   $('dial').step = 'any'
-  $('amount').value = options[i].next ?? point.old
+  $('amount').value = current.next
   $('error').textContent = ''
   build()
   render()
 }
-function choose(list) {
-  options = list
+function choose() {
+  pending.clear()
+  options = deck.points.map((p, i) => ({ point: p, i, next: p.old, include: true }))
   $('point').replaceChildren(
     ...options.map(
-      ({ point: p, next }, i) =>
+      ({ point: p, i }) =>
         new Option(
-          page(p.group.page) +
-            '  ·  ' +
-            (p.name || p.tab) +
-            ' / ' +
-            p.label +
-            (next != null ? '  →  ' + fmt(next) : ''),
+          page(p.group.page) + ' · ' + (p.name || p.tab) + ' / ' + p.label + ' · ' + p.ref,
           i,
         ),
     ),
   )
-  $('source').textContent =
-    name +
-    '  /  ' +
-    t(deck.pages + ' slides', deck.pages + ' 页') +
-    (list[0].next != null
-      ? t(
-          '  /  ' + list.length + (list.length === 1 ? ' difference' : ' differences'),
-          '  /  ' + list.length + ' 处差异',
-        )
-      : '')
-  select(list[0].next != null ? 0 : list.length - 1)
+  $('source').textContent = name + ' / ' + t(deck.pages + ' slides', deck.pages + ' 页')
+  select(
+    sample
+      ? deck.points.findIndex((p) => p.name === 'Orders' && p.label === 'Jun')
+      : options.length - 1,
+  )
+}
+function edit(row, next) {
+  row.next = next
+  row.include = true
+  if (next === row.point.old) pending.delete(row.point)
+  else pending.set(row.point, row)
+}
+function batchUI(rows, conflict) {
+  $('batch').hidden = !pending.size
+  $('tally').textContent = t(
+    rows.length + ' of ' + pending.size + ' changes selected',
+    '已选 ' + rows.length + ' / ' + pending.size + ' 项',
+  )
+  const all = rows.length === pending.size
+  $('include').textContent = all ? t('Clear selection', '全不选') : t('Select all', '全选')
+  $('include').onclick = () => {
+    stop()
+    for (const row of pending.values()) row.include = !all
+    select(current.i)
+  }
+  const buttons = []
+  for (const row of pending.values()) {
+    const p = row.point
+    const el = make(
+      'div',
+      'change' +
+        (row === current ? ' active' : '') +
+        (row.include ? '' : ' muted') +
+        (conflict.has(row) ? ' clash' : ''),
+    )
+    const box = make('input', '')
+    box.type = 'checkbox'
+    box.checked = row.include
+    const label = page(p.group.page) + ' · ' + (p.name || p.tab) + ' / ' + p.label + ' · ' + p.ref
+    box.setAttribute('aria-label', label)
+    box.onchange = () => {
+      stop()
+      row.include = box.checked
+      select(current.i)
+    }
+    const btn = make('button', '')
+    btn.append(make('small', '', label), make('strong', '', fmt(p.old) + ' → ' + fmt(row.next)))
+    btn.onclick = () => select(row.i)
+    el.append(box, btn)
+    buttons.push(el)
+  }
+  $('changes').replaceChildren(...buttons)
 }
 function load(data, filename, isSample = false) {
   const next = openDeck(data)
   deck = next
   name = filename
   sample = isSample
-  choose(deck.points.map((point) => ({ point })))
+  choose()
   $('try').textContent = sample
-    ? t('Try June.xlsx   →', '试用新数据  June.xlsx  →')
+    ? t('Try 3 changes   →', '试试同时改 3 项  →')
     : t('Reload example', '重新打开示例')
   $('panel').hidden = false
 }
 function compare(data, animate = false) {
   const changes = deck.compare(data)
   if (!changes.length) throw Error('nomatch')
-  choose(changes)
+  if (
+    pending.size &&
+    !animate &&
+    !confirm(
+      t(
+        'Replace the current edits with this workbook comparison?',
+        '用这次 Excel 对比结果替换当前改动？',
+      ),
+    )
+  )
+    return
+  const previous = point
+  choose()
+  const byPoint = new Map(options.map((r) => [r.point, r]))
+  const primary = changes.find((c) => c.point === previous) ?? changes[0]
+  for (const { point: p, next } of changes) {
+    const row = byPoint.get(p)
+    edit(row, next)
+    if (sample) initMatches(row)
+  }
+  select(byPoint.get(primary.point).i)
   if (animate) {
     playing = true
-    const next = changes[0].next,
+    const next = primary.next,
       start = point.old
     const begin = performance.now()
     function tick(now) {
@@ -110,6 +176,10 @@ function compare(data, animate = false) {
 function fail(err) {
   $('error').textContent =
     {
+      conflict: t(
+        'Two changes target the same text. Uncheck one match.',
+        '两项改动指向同一个位置，请取消一处同步。',
+      ),
       size: t('File too large. Try a smaller report.', '文件过大，请用较小的月报。'),
       nochart: t(
         'No supported chart found. Try a PowerPoint chart with embedded Excel data.',
@@ -181,7 +251,13 @@ function build() {
       const i = series.indexOf(point),
         from = Math.min(Math.max(0, i - 3), Math.max(0, series.length - 6))
       const windowed = series.slice(from, from + 6)
-      const max = Math.max(1, ...windowed.map((p) => Math.abs(p.old)), Math.abs(point.old) * 1.46)
+      const max = Math.max(
+        1,
+        ...windowed.map((p) =>
+          Math.abs(p !== point && pending.get(p)?.include ? pending.get(p).next : p.old),
+        ),
+        Math.abs(point.old) * 1.46,
+      )
       body.classList.add('chart')
       const heading = make('h2', '', point.name || point.tab)
       if (point.old >= 0) {
@@ -213,7 +289,8 @@ function build() {
         col.append(bar, make('small', '', p.label))
         bars.append(col)
         updates.push((num) => {
-          const value = p === point ? num : p.old
+          const value = p === point ? num : pending.get(p)?.include ? pending.get(p).next : p.old
+          bar.classList.toggle('edited', value !== p.old)
           number.textContent = fmt(value)
           bar.style.height = (Math.abs(value) / Math.max(max, Math.abs(num))) * 76 + '%'
           bar.classList.toggle('negative', value < 0)
@@ -239,6 +316,20 @@ function build() {
         for (const c of subset(data[r].length, j, 4)) {
           const td = tr.insertCell()
           td.textContent = data[r][c]
+          const other = chosen().find(
+            (row) =>
+              row !== current &&
+              row.matches?.some(
+                (h) => h.on && h.table?.data === data && h.table.i === r && h.table.j === c,
+              ),
+          )
+          if (other) {
+            td.className = 'revised'
+            const link = other.matches.find(
+              (h) => h.on && h.table?.data === data && h.table.i === r && h.table.j === c,
+            )
+            td.textContent = display(link, other.next)
+          }
           if (r === i && c === j) {
             td.className = 'hit'
             updates.push((num) => (td.textContent = display(m, num)))
@@ -261,39 +352,66 @@ function build() {
     }
   }
 }
+function validNumber(num) {
+  return Number.isFinite(num) && Math.abs(num) < 1e15 && /^-?\d+(\.\d{1,8})?$/.test(String(num))
+}
 function render() {
   $('follow').hidden = true
   const num = $('amount').valueAsNumber
-  const valid =
-    Number.isFinite(num) && Math.abs(num) < 1e15 && /^-?\d+(\.\d{1,8})?$/.test(String(num))
-  const next = valid ? num : point.old
-  const changed = point.old !== next
-  const selected = matches.filter((m) => m.on)
-  const count = new Set([point.group.page, ...selected.map((m) => m.page)]).size
-  $('dial').value = next
+  const valid = validNumber(num) || (!pending.has(point) && num === point.old)
+  if (valid && !playing && current.next !== num) edit(current, num)
+  const rows = chosen()
+  const owners = new Map(),
+    conflict = new Set(),
+    pages = new Set()
+  for (const row of rows) {
+    pages.add(row.point.group.page)
+    for (const m of (row.matches ?? []).filter((h) => h.on)) {
+      pages.add(m.page)
+      if (owners.has(m.target)) {
+        conflict.add(row)
+        conflict.add(owners.get(m.target))
+      }
+      owners.set(m.target, row)
+    }
+  }
+  const invalid = rows.filter((row) => !validNumber(row.next))
+  for (const row of invalid) conflict.add(row)
+  const next = valid && current.include ? num : point.old
+  $('dial').value = valid ? num : point.old
   for (const fn of updates) fn(next)
+  batchUI(rows, conflict)
+  const count = rows.length
+    ? pages.size
+    : new Set([point.group.page, ...matches.filter((m) => m.on).map((m) => m.page)]).size
   $('count').textContent = t(count + ' linked slide' + (count === 1 ? '' : 's'), count + ' 页联动')
-  $('status').textContent = !valid
-    ? t('Enter a plain number with up to 8 decimals.', '请填写有效数字，最多 8 位小数。')
-    : changed
-      ? t(
-          'Updating ' + count + (count === 1 ? ' slide' : ' slides') + ' and the embedded workbook',
-          '即将更新 ' + count + ' 页和内嵌 Excel',
-        ) +
-        '     ·     ' +
-        fmt(point.old) +
-        '  →  ' +
-        fmt(next)
-      : t('Change a number to create a copy.', '修改数字后即可另存副本。')
-  $('panel').classList.toggle('changed', changed)
-  $('save').disabled = !changed || playing
+  $('status').textContent =
+    !valid || invalid.length
+      ? t('Enter a plain number with up to 8 decimals.', '请填写有效数字，最多 8 位小数。')
+      : conflict.size
+        ? t(
+            'One location, two changes. Review the red items and uncheck one match.',
+            '同一位置被分给了多个指标，请检查红色项并取消重复同步。',
+          )
+        : rows.length
+          ? t(
+              'Exporting ' +
+                rows.length +
+                ' chart values · ' +
+                owners.size +
+                ' text or table updates',
+              '本次导出 ' + rows.length + ' 个图表数值 · ' + owners.size + ' 处文字或表格同步',
+            )
+          : t('Change a number or select an edit to save a copy.', '改数或勾选改动后即可另存副本。')
+  $('panel').classList.toggle('changed', point.old !== next)
+  $('save').disabled = !valid || !rows.length || playing || conflict.size > 0
 }
 $('point').onchange = (e) => select(+e.target.value)
-$('reset').onclick = () => choose(deck.points.map((point) => ({ point })))
+$('reset').onclick = () => choose()
 $('try').onclick = () => {
   try {
-    if (sample) compare(bytes(june), !matchMedia('(prefers-reduced-motion: reduce)').matches)
-    else load(bytes(demo), 'relay.pptx', true)
+    if (sample) compare(bytes(revisions), !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    else load(bytes(demo), 'monthly.pptx', true)
   } catch (e) {
     fail(e)
   }
@@ -347,9 +465,11 @@ $('save').onclick = () => {
   stop()
   try {
     const out = deck.exportDeck(
-      point,
-      $('amount').valueAsNumber,
-      matches.filter((m) => m.on),
+      chosen().map((row) => ({
+        point: row.point,
+        next: row.next,
+        selected: (row.matches ?? []).filter((m) => m.on),
+      })),
     )
     download(out, '-updated.pptx', 'presentationml.presentation')
     $('follow').hidden = false
@@ -361,4 +481,4 @@ $('save').onclick = () => {
     fail(e)
   }
 }
-load(bytes(demo), 'relay.pptx', true)
+load(bytes(demo), 'monthly.pptx', true)

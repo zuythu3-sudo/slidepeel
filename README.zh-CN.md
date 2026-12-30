@@ -1,16 +1,16 @@
 # SlidePeel
 
-**Relay · 改一个 Excel 单元格，同步旧月报里的数字。** 拖动六月的柱子，或者试用新 Excel。前三页的订单量一起变，第四页同样写着 3,840 的客服工单保留原值。
+**Relay · 一次更新旧月报里的多个指标。** 试用修订表，五月订单变为 3,180，六月订单变为 5,260，六月目标变为 4,800，第四页同样写着 3,840 的客服工单保留原值。
 
-[打开中文版](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=zh) · [原始 PPTX](examples/relay.pptx) · [新 Excel](examples/june.xlsx) · [English](README.md)
+[打开中文版](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=zh) · [原始 PPTX](examples/monthly.pptx) · [新 Excel](examples/revisions.xlsx) · [English](README.md)
 
-[![拖动六月订单量，三页同时更新](examples/relay.gif)](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=zh)
+[![一次更新两个指标、三页月报](examples/batch-zh.gif)](https://zuythu3-sudo.github.io/slidepeel/relay.html?lang=zh)
 
-[看 15 秒实测视频](https://zuythu3-sudo.github.io/slidepeel/relay-zh.mp4) · [直接下载更新后的月报](https://zuythu3-sudo.github.io/slidepeel/relay-updated.pptx) · [反馈实测结果，无需传文件](https://github.com/zuythu3-sudo/slidepeel/issues/1)
+[看批量更新实测](https://zuythu3-sudo.github.io/slidepeel/batch-zh.mp4) · [直接下载更新后的月报](https://zuythu3-sudo.github.io/slidepeel/batch-updated.pptx) · [反馈实测结果，无需传文件](https://github.com/zuythu3-sudo/slidepeel/issues/1)
 
-打开含原生图表、来源可信的 PPTX。手里只剩旧报告时，可以直接取出内嵌工作簿，用 Excel 改数，再导回比较。工具会核对工作表名、位置、系列和分类。选中一处变化，逐项勾选要同步的文字或表格，下载副本。只有示例预先选好了两处。
+打开含原生图表、来源可信的 PPTX。手里只剩旧报告时，可以直接取出内嵌工作簿，用 Excel 改数，再导回比较。工具会核对工作表名、位置、系列和分类。也可用下拉菜单逐项改数。点击各项改动，勾选要同步的文字和表格，再下载一份副本。自己的文件默认不勾选文字和表格。同一个位置只能分配给一个指标。重新对比会替换当前改动。
 
-页面显示数据摘录，导出时直接修改原文件里的对应内容，包括图表和内嵌工作簿。请在 PowerPoint 里复核排版。每次导出一个数据点，支持纵向范围中的直接数值，文件上限 32 MB。暂不处理外部链接、共用工作簿和公式单元格。不会建立永久链接。可保存[单文件网页](https://zuythu3-sudo.github.io/slidepeel/relay.html)离线使用。
+页面显示数据摘录，导出时直接修改原文件里的对应内容，包括图表和内嵌工作簿。请在 PowerPoint 里复核排版。支持纵向范围中的直接数值，文件上限 32 MB。暂不处理外部链接、共用工作簿和公式单元格。不会建立永久链接。可保存[单文件网页](https://zuythu3-sudo.github.io/slidepeel/relay.html)离线使用。
 
 ## 修改截图
 

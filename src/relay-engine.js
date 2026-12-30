@@ -284,7 +284,7 @@ export function openDeck(bytes) {
               h.context.includes(label) &&
               h.line.trim() === h.raw),
         )
-        return { ...h, recommended }
+        return { ...h, target: h, recommended }
       })
   }
   function compare(data) {
@@ -304,30 +304,53 @@ export function openDeck(bytes) {
       return [{ point: p, next: +v.textContent }]
     })
   }
-  function exportDeck(p, num, selected) {
-    requireOk(points.includes(p) && numeric(String(num)) && p.old !== num)
-    const { part, chart, key } = p.group
-    const patches = new Map(selected.map((h) => [h.path, h.doc]))
-    const original = new Map()
-    for (const n of [p.cell, p.cache, ...selected.flatMap((h) => h.runs)])
-      original.set(n, n.textContent)
+  // Validate all assignments before touching the DOM. A text occurrence may
+  // belong to only one change even when several metrics share a prior value.
+  function exportDeck(changes) {
+    const assigned = new Set(),
+      pointsSeen = new Set(),
+      original = new Map()
+    const patches = new Map(),
+      workbooks = new Map(),
+      replacements = []
+    requireOk(changes.length)
+    for (const { point: p, next, selected } of changes) {
+      requireOk(points.includes(p) && !pointsSeen.has(p) && numeric(String(next)) && next !== p.old)
+      pointsSeen.add(p)
+      const { part, chart, key } = p.group
+      patches.set(part, chart)
+      if (!workbooks.has(key)) workbooks.set(key, new Map())
+      workbooks.get(key).set(p.sheet.path, p.sheet.doc)
+      for (const n of [p.cell, p.cache]) original.set(n, n.textContent)
+      for (const { target } of selected) {
+        requireOk(
+          hits.includes(target) && target.old === p.old && !assigned.has(target),
+          'conflict',
+        )
+        assigned.add(target)
+        patches.set(target.path, target.doc)
+        replacements.push({ target, next })
+        for (const n of target.runs) original.set(n, n.textContent)
+      }
+    }
     try {
-      p.cell.textContent = p.cache.textContent = String(num)
-      for (const hit of [...selected].sort((a, b) => b.index - a.index)) replaceHit(hit, num)
-      const files = {
-        ...pack.files,
-        [part]: save(chart),
-        [key]: zipSync({ ...books.get(key).files, [p.sheet.path]: save(p.sheet.doc) }),
+      for (const { point: p, next } of changes)
+        p.cell.textContent = p.cache.textContent = String(next)
+      // Right-to-left keeps the offsets valid when two numbers share a run.
+      replacements.sort((a, b) => b.target.index - a.target.index)
+      for (const { target, next } of replacements) replaceHit(target, next)
+      const files = { ...pack.files }
+      for (const [key, sheets] of workbooks) {
+        const inner = { ...books.get(key).files }
+        for (const [path, doc] of sheets) inner[path] = save(doc)
+        files[key] = zipSync(inner)
       }
       for (const [path, doc] of patches) files[path] = save(doc)
       const out = zipSync(files)
       const check = openDeck(out)
-      requireOk(
-        check.points.some(
-          (pt) => pt.ref === p.ref && pt.tab === p.tab && pt.group.part === part && pt.old === num,
-        ),
-        'verify',
-      )
+      const ids = (p) => JSON.stringify([p.group.part, p.tab, p.ref])
+      const actual = new Map(check.points.map((p) => [ids(p), p.old]))
+      for (const { point: p, next } of changes) requireOk(actual.get(ids(p)) === next, 'verify')
       return out
     } finally {
       for (const [n, v] of original) n.textContent = v
