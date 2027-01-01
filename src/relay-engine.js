@@ -258,10 +258,11 @@ export function openDeck(bytes) {
       const book = workbook(pack.files[key], budget)
       books.set(key, book)
       const refsSeen = new Set()
-      for (const ser of all(chart, 'ser')) {
+      const chartSeries = all(chart, 'ser')
+      for (const ser of chartSeries) {
         const series = seriesData(ser, book)
         if (!series.length) continue
-        const g = { series, page, key, chart, part }
+        const g = { series, page, key, chart, part, seriesCount: chartSeries.length }
         groups.push(g)
         for (const p of series) {
           const address = p.tab + '!' + p.ref

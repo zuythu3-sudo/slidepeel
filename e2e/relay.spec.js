@@ -19,6 +19,10 @@ test('three changes across two metrics reach PowerPoint, protected parts stay id
   await page.click('#try')
   await expect(page.locator('#amount')).toHaveValue('5260')
   await expect(page.locator('#changes input:checked')).toHaveCount(3)
+  await expect(page.locator('.gapItem b')).toHaveText([
+    '低于目标 350 → 高于目标 380',
+    '低于目标 260 → 高于目标 460',
+  ])
   await expect(page.locator('.revised')).toHaveText(['3,180', '4,800'])
   await expect(page.locator('.kpi b')).toHaveText('5,260')
   await expect(page.locator('.hit')).toHaveText('5,260')
@@ -52,6 +56,7 @@ test('three changes across two metrics reach PowerPoint, protected parts stay id
     expect(xml(unzipSync(out[book]), sheet)).toContain('>' + n + '<')
   }
   await page.locator('#changes input').last().click()
+  await expect(page.locator('#crossings')).toContainText('高于目标 1,160')
   const partial = unzipSync(await download(page, '#save'))
   expect(xml(partial, chart)).toContain('>4100<')
   expect(xml(partial, table)).toContain('4,100')
@@ -60,10 +65,39 @@ test('three changes across two metrics reach PowerPoint, protected parts stay id
   await page.click('#include')
   await expect(page.locator('#save')).toBeDisabled()
   await page.click('#reset')
+  await expect(page.locator('#crossings')).toBeHidden()
   await expect(page.locator('#follow')).toBeHidden()
   await expect(page.locator('.kpi b')).toHaveText('3,840')
   await page.setViewportSize({ width: 375, height: 850 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+})
+test('the shared target example opens on the revised result and resets cleanly', async ({
+  page,
+}) => {
+  await page.goto('/relay.html?demo=targets&lang=en')
+  await expect(page.locator('#crossings')).toContainText('260 below → 460 above')
+  await page.click('#try')
+  await expect(page.locator('#crossings')).toBeHidden()
+  await page.click('#try')
+  await expect(page.locator('#crossings')).toContainText('260 below → 460 above')
+  await page.setInputFiles('#file', 'examples/monthly.pptx')
+  await expect(page.locator('.hero h1')).toContainText('Update your monthly slides')
+  await expect(page.locator('#crossings')).toBeHidden()
+})
+test('a target crossing follows live edits in a user deck on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 810 })
+  await page.goto('/relay.html?lang=en')
+  await page.setInputFiles('#file', 'examples/monthly.pptx')
+  await page.selectOption('#point', '5')
+  await page.fill('#amount', '4100')
+  await expect(page.locator('#crossings')).toContainText('260 below → On target')
+  await page.fill('#amount', '4099')
+  await expect(page.locator('#crossings')).toBeHidden()
+  await page.fill('#amount', '4200')
+  await expect(page.locator('#crossings')).toContainText('260 below → 100 above')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+  await page.click('#include')
+  await expect(page.locator('#crossings')).toBeHidden()
 })
 test('PowerPoint sections do not add slides or disappear on export', async ({ page }) => {
   const files = unzipSync(await readFile('examples/monthly.pptx'))

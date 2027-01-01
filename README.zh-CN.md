@@ -1,5 +1,9 @@
 # SlidePeel
 
+**六月订单达标了吗？** [核对修订后的月报](https://zuythu3-sudo.github.io/slidepeel/relay.html?demo=targets&lang=zh)。原来比目标少 260，修订后多 460。如果漏改六月目标，就会显示多 1,160。
+
+当数值在低于目标、持平和高于目标之间变化时，Relay 会提示复核。适用于共用类别单元格且其中一个系列名为「目标」的双系列图表，以及勾选同步且具有「实际」「目标」列的表格。摘要、状态、差额和百分比仍需人工核对。
+
 **总额都是 10 万美元，哪家店才是第一？** [亲自核对三店月报](https://zuythu3-sudo.github.io/slidepeel/relay.html?demo=stores&lang=zh) · [14 秒演示](https://zuythu3-sudo.github.io/slidepeel/stores-zh.mp4) · [原始月报](examples/stores.pptx) · [销售修订表](examples/stores.xlsx)
 
 点「对比修订表」观察排名变化。试着取消一项修改，或者让表格漏同步一行，看看两种情况各有什么提示。这个虚构的三店案例借鉴了[总额不变的报表验收练习](https://github.com/harvic/mianmi-ai-tutorials/issues/26)。

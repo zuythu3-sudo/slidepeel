@@ -3,9 +3,11 @@ import updatesFile from '../examples/revisions.xlsx?url&inline'
 import storesDeck from '../examples/stores.pptx?url&inline'
 import storesFile from '../examples/stores.xlsx?url&inline'
 import { openDeck, display } from './relay-engine.js'
+import { chartPairs, targetChanges } from './target-review.js'
 const $ = (id) => document.getElementById(id)
 const params = new URLSearchParams(location.search)
 const stores = params.get('demo') === 'stores'
+const targets = params.get('demo') === 'targets'
 const demo = stores ? storesDeck : monthly
 const revisions = stores ? storesFile : updatesFile
 const demoName = stores ? 'stores.pptx' : 'monthly.pptx'
@@ -17,7 +19,8 @@ for (const e of document.querySelectorAll('[data-en]'))
   e.textContent = t(e.dataset.en, e.dataset.zh)
 $('lang').textContent = t('中文', 'EN')
 $('lang').onclick = () =>
-  (location.search = (stores ? '?demo=stores&' : '?') + 'lang=' + t('zh', 'en'))
+  (location.search =
+    (stores ? '?demo=stores&' : targets ? '?demo=targets&' : '?') + 'lang=' + t('zh', 'en'))
 $('before').href = demo
 $('after').href = revisions
 if (stores) {
@@ -34,6 +37,7 @@ const make = (tag, cls, str = '') => {
 }
 const page = (n) => t('Slide ' + n, '第 ' + n + ' 页')
 let deck,
+  pairs,
   point,
   options,
   matches,
@@ -140,8 +144,22 @@ function batchUI(rows, conflict) {
 function load(data, filename, isSample = false) {
   const next = openDeck(data)
   deck = next
+  pairs = chartPairs(deck.points)
   name = filename
   sample = isSample
+  if (targets) {
+    const h = document.querySelector('.hero h1')
+    const p = document.querySelector('.hero p')
+    h.textContent = sample
+      ? t('Did June beat its target?', '六月订单达标了吗？')
+      : h.dataset[t('en', 'zh')]
+    p.textContent = sample
+      ? t(
+          'Try toggling the June target. Check the gap before you rewrite the summary.',
+          '勾选或取消六月目标的改动，看看差额怎么变，再核对月报结论。',
+        )
+      : p.dataset[t('en', 'zh')]
+  }
   if (stores) {
     const h = document.querySelector('.hero h1'),
       p = document.querySelector('.hero p')
@@ -162,6 +180,7 @@ function load(data, filename, isSample = false) {
       : t('Try 3 changes   →', '试试同时改 3 项  →')
     : t('Reload example', '重新打开示例')
   $('panel').hidden = false
+  if (targets && sample) compare(bytes(revisions))
 }
 function compare(data, animate = false) {
   const changes = deck.compare(data)
@@ -408,8 +427,53 @@ function reviewStores() {
           ? t('Total unchanged', '总额未变')
           : t('Same total, new leader', '总额没变，排名已变')
 }
+function reviewTargets(rows) {
+  const box = $('crossings')
+  const changes = targetChanges(pairs, rows)
+  box.hidden = !changes.length
+  box.replaceChildren()
+  if (!changes.length) return
+  const gap = (n) => {
+    if (n === 0) return t('On target', '持平')
+    const value = fmt(Math.abs(n))
+    return n < 0
+      ? t(value + ' below', '低于目标 ' + value)
+      : t(value + ' above', '高于目标 ' + value)
+  }
+  const title = make('strong', '', t('Target check', '目标复核'))
+  const list = make('div', 'gapList')
+  for (const c of changes) {
+    const item = make('div', 'gapItem')
+    item.append(
+      make('span', '', page(c.page) + ' · ' + c.title),
+      make('b', '', gap(c.before) + ' → ' + gap(c.after)),
+    )
+    list.append(item)
+  }
+  const pages = new Set()
+  for (const row of rows) {
+    for (const m of row.matches ?? []) {
+      if (m.on && !m.table && m.line !== m.raw) pages.add(m.page)
+    }
+  }
+  const refs = Array.from(pages)
+    .sort((a, b) => a - b)
+    .map(page)
+    .join(t(', ', '、'))
+  const note = t(
+    'Review the wording' +
+      (refs ? ' on ' + refs : '') +
+      '. Percentages and summaries are not recalculated.',
+    '请复核' + (refs ? refs + '的' : '') + '结论和百分比。摘要与差额需手动更新。',
+  )
+  box.append(title, list, make('span', 'gapNote', note))
+}
 function render() {
   $('follow').hidden = true
+  if (targets && sample)
+    $('try').textContent = pending.size
+      ? t('Reset example', '还原示例')
+      : t('Try 3 changes   →', '试试同时改 3 项  →')
   const num = $('amount').valueAsNumber
   const valid = validNumber(num) || (!pending.has(point) && num === point.old)
   if (valid && !playing && current.next !== num) edit(current, num)
@@ -435,6 +499,7 @@ function render() {
   for (const fn of updates) fn(next)
   batchUI(rows, conflict)
   reviewStores()
+  reviewTargets(valid && !playing && !conflict.size ? rows : [])
   const count = rows.length
     ? pages.size
     : new Set([point.group.page, ...matches.filter((m) => m.on).map((m) => m.page)]).size
@@ -464,6 +529,7 @@ $('point').onchange = (e) => select(+e.target.value)
 $('reset').onclick = () => choose()
 $('try').onclick = () => {
   try {
+    if (targets && sample && pending.size) return choose()
     if (sample)
       compare(bytes(revisions), !stores && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     else load(bytes(demo), demoName, true)

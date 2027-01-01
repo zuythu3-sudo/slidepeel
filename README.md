@@ -1,5 +1,9 @@
 # SlidePeel
 
+**Did June beat its target?** [Review the revised monthly slides](https://zuythu3-sudo.github.io/slidepeel/relay.html?demo=targets&lang=en). Orders move from 260 below target to 460 above. Uncheck the June target change and the gap jumps to 1,160.
+
+Relay flags a change from below, on or above target in two-series charts with a shared category cell and a Target or Goal series. It also checks selected table rows with Actual and Target columns. Review the summary, status and percentages yourself before sending the deck.
+
 **Both reports show $100,000. Which store actually leads?** [Check three stores](https://zuythu3-sudo.github.io/slidepeel/relay.html?demo=stores&lang=en) · [14-second walkthrough](https://zuythu3-sudo.github.io/slidepeel/stores-en.mp4) · [Original report](examples/stores.pptx) · [Revised sales](examples/stores.xlsx)
 
 Compare the two versions. The total stays the same while the leading store changes. Deselect a single correction or leave a table row unsynced to see what a reviewer should catch. This fictional example adapts the [unchanged-total exercise idea](https://github.com/harvic/mianmi-ai-tutorials/issues/26) to a three-store monthly review.
