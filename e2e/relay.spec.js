@@ -65,6 +65,30 @@ test('three changes across two metrics reach PowerPoint, protected parts stay id
   await page.setViewportSize({ width: 375, height: 850 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
 })
+test('PowerPoint sections do not add slides or disappear on export', async ({ page }) => {
+  const files = unzipSync(await readFile('examples/monthly.pptx'))
+  const key = 'ppt/presentation.xml'
+  const sections = `<p:extLst><p:ext uri="{521415D9-36F7-43E2-AB2F-B90AF26B5E84}">
+    <p14:sectionLst xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main">
+      <p14:section name="Monthly" id="{A933D25A-6004-40BA-B57C-656F7B2849CC}">
+        <p14:sldIdLst><p14:sldId id="256"/><p14:sldId id="257"/>
+          <p14:sldId id="258"/><p14:sldId id="259"/></p14:sldIdLst>
+      </p14:section>
+    </p14:sectionLst>
+  </p:ext></p:extLst>`
+  files[key] = strToU8(xml(files, key).replace('</p:presentation>', sections + '</p:presentation>'))
+  await page.goto('/relay.html?lang=en')
+  await page.setInputFiles('#file', {
+    name: 'sections.pptx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    buffer: Buffer.from(zipSync(files)),
+  })
+  await expect(page.locator('#source')).toContainText('sections.pptx / 4 slides')
+  await page.fill('#amount', '5260')
+  const updated = unzipSync(await download(page, '#save'))
+  expect(xml(updated, key)).toEqual(xml(files, key))
+  expect(xml(updated, 'ppt/charts/chart1.xml')).toContain('>5260<')
+})
 test('user files need review, unrelated sheet labels do not match and repeat export is clean', async ({
   page,
 }) => {

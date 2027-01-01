@@ -224,7 +224,15 @@ export function openDeck(bytes) {
   const budget = { size: 0, count: 0 }
   const pack = pkg(bytes, budget)
   const root = 'ppt/presentation.xml'
-  const slides = all(pack.read(root), 'sldId').map((s) => pack.target(root, id(s)))
+  // Section metadata also has sldId elements, but those are not slide relationships.
+  const presentation = pack.read(root).documentElement
+  const children = (node, name) =>
+    Array.from(node.children).filter(
+      (el) => el.namespaceURI === presentation.namespaceURI && el.localName === name,
+    )
+  const [list] = children(presentation, 'sldIdLst')
+  requireOk(list)
+  const slides = children(list, 'sldId').map((s) => pack.target(root, id(s)))
   const hits = [],
     groups = [],
     books = new Map(),
