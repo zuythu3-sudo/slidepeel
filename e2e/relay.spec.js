@@ -4,6 +4,28 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 const example = 'examples/relay.pptx'
 const sheet = 'xl/worksheets/sheet1.xml'
 const xml = (files, key) => strFromU8(files[key])
+test('demo opens the installable monthly editor and the portable copy stays standalone', async ({
+  page,
+}) => {
+  await page.goto('/watch.html?lang=zh')
+  await page.click('#try')
+  await expect(page).toHaveURL(/\/monthly\/\?demo=targets&lang=zh$/)
+  await expect(page.locator('#crossings')).toContainText('460')
+  const client = await page.context().newCDPSession(page)
+  const { data, errors, url } = await client.send('Page.getAppManifest')
+  expect(errors).toEqual([])
+  const manifest = JSON.parse(data)
+  expect(new URL(manifest.start_url, url).href).toBe(new URL('./', page.url()).href)
+  expect(manifest.display).toBe('standalone')
+  for (const icon of manifest.icons) {
+    const image = await page.request.get(new URL(icon.src, url).href)
+    expect(image.ok()).toBe(true)
+    const bytes = await image.body()
+    expect(`${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`).toBe(icon.sizes)
+  }
+  await page.goto('/relay.html')
+  await expect(page.locator('link[rel=manifest]')).toHaveCount(0)
+})
 async function download(page, selector) {
   const [file] = await Promise.all([page.waitForEvent('download'), page.click(selector)])
   return readFile(await file.path())

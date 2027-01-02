@@ -74,6 +74,7 @@
       document.querySelector('#try').href = 'relay.html?demo=targets&lang=zh'
       video.setAttribute('aria-label', '月报更新演示')
     }
+    if (location.protocol !== 'file:') document.querySelector('#try').href = 'monthly/?demo=targets&lang=' + lang
     video.poster = 'replace-' + lang + '.jpg'
     video.muted = true
     video.src = 'replace-' + lang + '.mp4'

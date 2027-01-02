@@ -1,0 +1,19 @@
+{
+  "name": "SlidePeel Relay",
+  "short_name": "SlidePeel",
+  "description": "Review Excel updates in monthly PowerPoint charts, text and tables.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#115b4b",
+  "background_color": "#f6f7f1",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Review targets", "url": "./?demo=targets" },
+    { "name": "Compare stores", "url": "./?demo=stores" }
+  ]
+}

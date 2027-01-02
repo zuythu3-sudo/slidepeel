@@ -150,4 +150,21 @@ const folder = new URL('dist/', root)
 await mkdir(folder, { recursive: true })
 const name = relay ? page : chart ? 'chart.html' : full ? 'SlidePeel-Full.html' : 'SlidePeel.html'
 await writeFile(new URL(name, folder), html)
+// Keep the downloadable file self-contained. Only the hosted edition
+// requests installation metadata, scoped to the monthly editor.
+if (relay) {
+  const app = new URL('monthly/', folder)
+  await mkdir(app, { recursive: true })
+  const hosted = html
+    .replace(csp, csp.replace('img-src', "manifest-src 'self'; img-src 'self'"))
+    .replace(
+      '</head>',
+      `  <meta name="theme-color" content="#115b4b">
+    <link rel="manifest" href="./app.webmanifest">
+    <link rel="icon" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+  </head>`,
+    )
+  await writeFile(new URL('index.html', app), hosted)
+}
 console.log('Built dist/%s (%d bytes)', name, Buffer.byteLength(html))

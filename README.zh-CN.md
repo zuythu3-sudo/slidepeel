@@ -2,6 +2,8 @@
 
 [看 13 秒演示](https://zuythu3-sudo.github.io/slidepeel/watch.html?lang=zh) · 订单和客服工单都是 3,840，怎样只改订单？
 
+每月都要更新？打开[月报编辑器](https://zuythu3-sudo.github.io/slidepeel/monthly/?lang=zh)，从支持安装的浏览器菜单添加到桌面。启动时需要联网。要完全离线使用，请另存[单文件版](https://zuythu3-sudo.github.io/slidepeel/relay.html)。
+
 **六月订单达标了吗？** [核对修订后的月报](https://zuythu3-sudo.github.io/slidepeel/relay.html?demo=targets&lang=zh)。原来比目标少 260，修订后多 460。如果漏改六月目标，就会显示多 1,160。
 
 当数值在低于目标、持平和高于目标之间变化时，Relay 会提示复核。适用于共用类别单元格且其中一个系列名为「目标」的双系列图表，以及勾选同步且具有「实际」「目标」列的表格。摘要、状态、差额和百分比仍需人工核对。
