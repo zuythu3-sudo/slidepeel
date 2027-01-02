@@ -1,5 +1,7 @@
 # SlidePeel
 
+[Watch the 13-second demo](https://zuythu3-sudo.github.io/slidepeel/watch.html?lang=en) · Change 3,840 orders without touching 3,840 support tickets.
+
 **Did June beat its target?** [Review the revised monthly slides](https://zuythu3-sudo.github.io/slidepeel/relay.html?demo=targets&lang=en). Orders move from 260 below target to 460 above. Uncheck the June target change and the gap jumps to 1,160.
 
 Relay flags a change from below, on or above target in two-series charts with a shared category cell and a Target or Goal series. It also checks selected table rows with Actual and Target columns. Review the summary, status and percentages yourself before sending the deck.
